@@ -5,8 +5,24 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:VisualizerApp"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
+        Title="C# Syntax Analyzer" Height="600" Width="1000">
     <Grid>
-
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        
+        <Button Grid.Row="0" Content="Analyze Sample Code" 
+                Click="AnalyzeButton_Click" 
+                Margin="10" Padding="10,5"/>
+        
+        <TextBox Grid.Row="1" x:Name="OutputTextBox" 
+                 Margin="10" 
+                 TextWrapping="Wrap" 
+                 VerticalScrollBarVisibility="Auto"
+                 IsReadOnly="True"
+                 FontFamily="Consolas"
+                 Background="#1E1E1E"
+                 Foreground="#D4D4D4"/>
     </Grid>
 </Window>
