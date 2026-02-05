@@ -46,8 +46,10 @@ public class Car
         Type = type;
     }
 
-    public void DisplayInfo()
+    public void DisplayInfo(ConsoleColor color = ConsoleColor.Green)
     {
+        // set display color
+        Console.ForegroundColor = color;
         Console.WriteLine($""Manufacturer: {Manufacturer}"");
         Console.WriteLine($""Car Name: {Year} {Make} {Model}"");
         Console.WriteLine(""Additional specs:"")
@@ -77,35 +79,66 @@ public class Car
             Console.WriteLine($"\t{u.Name}");
         }
 
-        // traverse to the first member
-        var firstMember = root.Members[0];
-        Console.WriteLine($"The first member is {firstMember.Kind()}.");
-
-        // investigate the Hello World namespace
+        // query for the namespace declaration
         // use BaseNamespaceDeclarationSyntax to cover both kinds of namespaces
-        if (firstMember is not BaseNamespaceDeclarationSyntax helloWorldNamespace) return;
+        var namespaceDeclaration = (from ns in root.DescendantNodes()
+                                   .OfType<BaseNamespaceDeclarationSyntax>()
+                                   select ns
+                                   ).FirstOrDefault();
+
+        if (namespaceDeclaration == null)
+        {
+            Console.WriteLine("No namespace found!");
+            return;
+        }
+
+        Console.WriteLine($"The first namespace is {namespaceDeclaration.Kind()}.");
 
         // Determine the namespace type
-        Console.WriteLine($"There are {helloWorldNamespace.Members.Count} members declared in this namespace.");
-        Console.WriteLine($"The first member is a {helloWorldNamespace.Members[0].Kind()}");
+        Console.WriteLine($"There are {namespaceDeclaration.Members.Count} members declared in this namespace.");
+        // demonstrate that the first element of the namespace is *not* a class
+        Console.WriteLine($"The first member is {namespaceDeclaration.Members[0].Kind()}");
 
-        // analyze the Program class
-        var programClass = helloWorldNamespace.Members[0] as ClassDeclarationSyntax;
-        if (programClass == null) return;
-        Console.WriteLine($"There are {programClass.Members.Count} members declared in the {programClass.Identifier} class.");
-        Console.WriteLine($"The first member is a {programClass.Members[0].Kind()}");
+        // query for the first class
+        var firstClass = (from cls in root.DescendantNodes()
+            .OfType<ClassDeclarationSyntax>()
+            select cls).FirstOrDefault();
+
+        if (firstClass == null)
+        {
+            Console.WriteLine("No class found!");
+            return;
+        }
+
+        // Analyze the class
+        Console.WriteLine($"The first class is {firstClass.Identifier}");
+        Console.WriteLine($"There are {firstClass.Members.Count} members declared in the {firstClass.Identifier} class.");
 
         // go into Main method
-        var mainMethod = programClass.Members[0] as MethodDeclarationSyntax;
-        if (mainMethod == null) return;
-        Console.WriteLine($"The return type of the {mainMethod.Identifier} method is {mainMethod.ReturnType}.");
-        Console.WriteLine($"The method has {mainMethod.ParameterList.Parameters.Count} parameters.");
-        foreach (var item in mainMethod.ParameterList.Parameters)
+        var methodDeclaration = (from cls in root.DescendantNodes()
+                                .OfType<MethodDeclarationSyntax>()
+                                where cls.Identifier.ValueText == "DisplayInfo"
+                                select cls).FirstOrDefault();
+        if (methodDeclaration == null)
+        {
+            Console.WriteLine("Method 'DisplayInfo' not found!");
+            return;
+        }
+        Console.WriteLine($"The return type of the {methodDeclaration.Identifier} method is {methodDeclaration.ReturnType}.");
+        Console.WriteLine($"The method has {methodDeclaration.ParameterList.Parameters.Count} parameters.");
+        foreach (var item in methodDeclaration.ParameterList.Parameters)
         {
             Console.WriteLine($"The type of the {item.Identifier} parameter is {item.Type}.");
         }
 
-        Console.WriteLine($"The body text of the {mainMethod?.Identifier} method follows:");
-        Console.WriteLine(mainMethod?.Body?.ToFullString());
+        Console.WriteLine($"The body text of the {methodDeclaration.Identifier} method follows:");
+        Console.WriteLine(methodDeclaration.Body?.ToFullString());
+
+        // query for arguments
+        var arguments = from md in root.DescendantNodes()
+                        .OfType<MethodDeclarationSyntax>()
+                        where methodDeclaration.Identifier.ValueText == "DisplayInfo"
+                        select methodDeclaration.ParameterList.Parameters.First();
+        Console.WriteLine($"Arguments: {arguments.First()}");
     }
 }
