@@ -5,4 +5,5 @@
   <Folder Name="/test/">
     <Project Path="test/Analyzer.Test/Analyzer.Test.csproj" />
   </Folder>
+  <Project Path="src/VisualizerApp/VisualizerApp.csproj" Id="14d6cf64-fdd7-4404-bff6-ed3ab4fce53d" />
 </Solution>
