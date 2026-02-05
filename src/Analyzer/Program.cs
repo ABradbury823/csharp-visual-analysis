@@ -15,13 +15,49 @@ using System.Collections;
 using System.Linq;
 using System.Text;
 
-namespace HelloWorld;
+namespace CoolCarz;
 
-public class Program
+public enum CarType
 {
-    public static void Main(string[] args)
+    Sedan,
+    Coupe,
+    Hatchback,
+    SUV,
+    Truck,
+    Convertible
+}
+
+public class Car
+{
+    private static readonly string Manufacturer = ""CoolCarz Motors."";
+
+    public const int NumberOfWheels = 4;
+
+    public string Make { get; private set; }
+    public string Model { get; private set; }
+    public int Year { get; private set; }
+    public CarType Type { get; private set; }
+
+    public Car(string make, string model, int year, CarType type)
     {
-        Console.WriteLine(""Hello, World!"");
+        Make = make;
+        Model = model;
+        Year = year;
+        Type = type;
+    }
+
+    public void DisplayInfo()
+    {
+        Console.WriteLine($""Manufacturer: {Manufacturer}"");
+        Console.WriteLine($""Car Name: {Year} {Make} {Model}"");
+        Console.WriteLine(""Additional specs:"")
+        console.WriteLine($""Number of Wheels: {NumberOfWheels}"");
+        Console.WriteLine($""- Type: {Type}"");
+    }
+
+    public static Car CreateDefaultCar()
+    {
+        return new Car(""Toyota"", ""Corolla"", 2020);
     }
 }";
 
