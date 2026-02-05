@@ -1,9 +1,10 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/Analyzer/Analyzer.csproj" />
+    <Project Path="src/VisualizerApp/VisualizerApp.csproj" Id="14d6cf64-fdd7-4404-bff6-ed3ab4fce53d" />
   </Folder>
   <Folder Name="/test/">
     <Project Path="test/Analyzer.Test/Analyzer.Test.csproj" />
+    <Project Path="test/VisualizerApp.Test/VisualizerApp.Test.csproj" Id="485e5244-499a-41dd-99cd-4ae9d1999dc1" />
   </Folder>
-  <Project Path="src/VisualizerApp/VisualizerApp.csproj" Id="14d6cf64-fdd7-4404-bff6-ed3ab4fce53d" />
 </Solution>
