@@ -5,24 +5,29 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:local="clr-namespace:VisualizerApp"
         mc:Ignorable="d"
-        Title="C# Syntax Analyzer" Height="600" Width="1000">
+        Title="C# Syntax Analyzer - UML Class Diagram" Height="600" Width="1000">
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
         
-        <Button Grid.Row="0" Content="Analyze Sample Code" 
+        <Button Grid.Row="0" Content="Generate UML Class Diagram" 
                 Click="AnalyzeButton_Click" 
-                Margin="10" Padding="10,5"/>
+                Margin="10" Padding="10,5"
+                FontSize="14"
+                FontWeight="SemiBold"/>
         
         <TextBox Grid.Row="1" x:Name="OutputTextBox" 
                  Margin="10" 
-                 TextWrapping="Wrap" 
+                 TextWrapping="NoWrap" 
                  VerticalScrollBarVisibility="Auto"
+                 HorizontalScrollBarVisibility="Auto"
                  IsReadOnly="True"
                  FontFamily="Consolas"
+                 FontSize="13"
                  Background="#1E1E1E"
-                 Foreground="#D4D4D4"/>
+                 Foreground="#D4D4D4"
+                 Padding="15"/>
     </Grid>
 </Window>
