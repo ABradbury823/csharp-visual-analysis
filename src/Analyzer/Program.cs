@@ -46,8 +46,10 @@ public class Program
         Console.WriteLine($"The first member is {firstMember.Kind()}.");
 
         // investigate the Hello World namespace
-        var helloWorldNamespace = firstMember as FileScopedNamespaceDeclarationSyntax;
-        if (helloWorldNamespace == null) return;
+        // use BaseNamespaceDeclarationSyntax to cover both kinds of namespaces
+        if (firstMember is not BaseNamespaceDeclarationSyntax helloWorldNamespace) return;
+
+        // Determine the namespace type
         Console.WriteLine($"There are {helloWorldNamespace.Members.Count} members declared in this namespace.");
         Console.WriteLine($"The first member is a {helloWorldNamespace.Members[0].Kind()}");
 
