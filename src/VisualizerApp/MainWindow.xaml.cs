@@ -74,8 +74,8 @@ public class Car
     }
 }";
 
-            string result = _analyzer.AnalyzeCode(sampleCode);
-            OutputTextBox.Text = result;
+            var result = _analyzer.AnalyzeCode(sampleCode);
+            //OutputTextBox.Text = result;
         }
     }
 }

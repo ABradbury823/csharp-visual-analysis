@@ -1,3 +1,4 @@
+using Analyzer.Models;
 using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -7,10 +8,8 @@ namespace Analyzer;
 
 public class SyntaxAnalyzerService
 {
-    public string AnalyzeCode(string sourceCode)
-    {
-        var output = new StringBuilder();
-        
+    public List<ClassDiagram> AnalyzeCode(string sourceCode)
+    {   
         var tree = CSharpSyntaxTree.ParseText(sourceCode);
         var root = tree.GetCompilationUnitRoot();
 
@@ -19,136 +18,176 @@ public class SyntaxAnalyzerService
             .OfType<ClassDeclarationSyntax>()
             .ToList();
 
-        if (!classes.Any())
-        {
-            output.AppendLine("No classes found!");
-            return output.ToString();
-        }
+        var classDiagrams = new List<ClassDiagram>();
 
-        // Generate UML-style diagram for each class
         foreach (var classDecl in classes)
         {
-            output.AppendLine(GenerateClassDiagram(classDecl));
-            output.AppendLine();
+            classDiagrams.Add(ExtractClassInfo(classDecl));
         }
 
-        return output.ToString();
+        return classDiagrams;
     }
 
-    private string GenerateClassDiagram(ClassDeclarationSyntax classDecl)
+    private ClassDiagram ExtractClassInfo(ClassDeclarationSyntax classDecl)
     {
-        var diagram = new StringBuilder();
-        var className = classDecl.Identifier.Text;
-        
-        // Calculate box width based on content
-        int maxWidth = className.Length + 4;
-        
-        // Get all members to calculate max width
-        var fields = classDecl.Members.OfType<FieldDeclarationSyntax>().ToList();
-        var properties = classDecl.Members.OfType<PropertyDeclarationSyntax>().ToList();
-        var methods = classDecl.Members.OfType<MethodDeclarationSyntax>().ToList();
-        
-        // Calculate max width from all members
-        foreach (var field in fields)
+        return new ClassDiagram
         {
-            foreach (var variable in field.Declaration.Variables)
-            {
-                string fieldStr = $"{GetVisibilitySymbol(field.Modifiers)} {variable.Identifier.Text} : {field.Declaration.Type}";
-                maxWidth = Math.Max(maxWidth, fieldStr.Length + 2);
-            }
-        }
-        
-        foreach (var prop in properties)
-        {
-            string propStr = $"{GetVisibilitySymbol(prop.Modifiers)} {prop.Identifier.Text} : {prop.Type}";
-            maxWidth = Math.Max(maxWidth, propStr.Length + 2);
-        }
-        
-        foreach (var method in methods)
-        {
-            string methodStr = FormatMethod(method);
-            maxWidth = Math.Max(maxWidth, methodStr.Length + 2);
-        }
-        
-        // Limit max width for readability
-        maxWidth = Math.Min(maxWidth, 80);
-        
-        // Top border
-        diagram.AppendLine("+" + new string('-', maxWidth) + "+");
-        
-        // Class name (centered)
-        diagram.AppendLine("|" + CenterText(className, maxWidth) + "|");
-        
-        // Separator after class name
-        diagram.AppendLine("+" + new string('-', maxWidth) + "+");
-        
-        // Fields section
-        if (fields.Any())
-        {
-            foreach (var field in fields)
-            {
-                foreach (var variable in field.Declaration.Variables)
-                {
-                    string fieldStr = $"{GetVisibilitySymbol(field.Modifiers)} {variable.Identifier.Text} : {field.Declaration.Type}";
-                    if (field.Modifiers.Any(m => m.Text == "static"))
-                        fieldStr += " {static}";
-                    if (field.Modifiers.Any(m => m.Text == "const"))
-                        fieldStr += " {const}";
-                    if (field.Modifiers.Any(m => m.Text == "readonly"))
-                        fieldStr += " {readonly}";
-                        
-                    diagram.AppendLine("| " + PadRight(fieldStr, maxWidth - 1) + "|");
-                }
-            }
-        }
-        
-        // Properties section
-        if (properties.Any())
-        {
-            foreach (var prop in properties)
-            {
-                string propStr = $"{GetVisibilitySymbol(prop.Modifiers)} {prop.Identifier.Text} : {prop.Type}";
-                if (prop.Modifiers.Any(m => m.Text == "static"))
-                    propStr += " {static}";
-                    
-                diagram.AppendLine("| " + PadRight(propStr, maxWidth - 1) + "|");
-            }
-        }
-        
-        // Separator before methods
-        if (methods.Any() && (fields.Any() || properties.Any()))
-        {
-            diagram.AppendLine("+" + new string('-', maxWidth) + "+");
-        }
-        
-        // Methods section
-        if (methods.Any())
-        {
-            foreach (var method in methods)
-            {
-                string methodStr = FormatMethod(method);
-                diagram.AppendLine("| " + PadRight(methodStr, maxWidth - 1) + "|");
-            }
-        }
-        
-        // Bottom border
-        diagram.AppendLine("+" + new string('-', maxWidth) + "+");
-        
-        return diagram.ToString();
+            Name = classDecl.Identifier.Text,
+            Fields = ExtractFields(classDecl),
+            Properties = ExtractProperties(classDecl),
+            Methods = ExtractMethods(classDecl)
+        };
     }
 
-    private string GetVisibilitySymbol(SyntaxTokenList modifiers)
+    private List<Field> ExtractFields(ClassDeclarationSyntax classDecl)
+    {
+        var fields = new List<Field>();
+        var fieldDeclarations = classDecl.Members.OfType<FieldDeclarationSyntax>();
+
+        foreach(var fieldDecl in fieldDeclarations)
+        {
+            foreach(var variable in fieldDecl.Declaration.Variables)
+            {
+                fields.Add(new Field
+                {
+                    Name = variable.Identifier.Text,
+                    Type = fieldDecl.Declaration.Type.ToString(),
+                    Visibility = GetVisibilitySymbol(fieldDecl.Modifiers),
+                    IsStatic = fieldDecl.Modifiers.Any(m => m.Text == "static"),
+                    IsConstant = fieldDecl.Modifiers.Any(m => m.Text == "const"),
+                    IsReadOnly = fieldDecl.Modifiers.Any(m => m.Text == "readonly"),
+                    DefaultValue = variable.Initializer?.Value.ToString()
+                });
+            }
+        }
+
+        return fields;
+    }
+
+    private List<Property> ExtractProperties(ClassDeclarationSyntax classDecl)
+    {
+        throw new NotImplementedException();
+    }
+
+    private List<Method> ExtractMethods(ClassDeclarationSyntax classDecl)
+    {
+        throw new NotImplementedException();
+    }
+
+    //private ClassDiagram GenerateClassDiagram(ClassDeclarationSyntax classDecl)
+    //{
+    //    var diagram = new StringBuilder();
+    //    var className = classDecl.Identifier.Text;
+        
+    //    // Calculate box width based on content
+    //    int maxWidth = className.Length + 4;
+        
+    //    // Get all members to calculate max width
+    //    var fields = classDecl.Members.OfType<FieldDeclarationSyntax>().ToList();
+    //    var properties = classDecl.Members.OfType<PropertyDeclarationSyntax>().ToList();
+    //    var methods = classDecl.Members.OfType<MethodDeclarationSyntax>().ToList();
+        
+    //    // Calculate max width from all members
+    //    foreach (var field in fields)
+    //    {
+    //        foreach (var variable in field.Declaration.Variables)
+    //        {
+    //            string fieldStr = $"{GetVisibilitySymbol(field.Modifiers)} {variable.Identifier.Text} : {field.Declaration.Type}";
+    //            maxWidth = Math.Max(maxWidth, fieldStr.Length + 2);
+    //        }
+    //    }
+        
+    //    foreach (var prop in properties)
+    //    {
+    //        string propStr = $"{GetVisibilitySymbol(prop.Modifiers)} {prop.Identifier.Text} : {prop.Type}";
+    //        maxWidth = Math.Max(maxWidth, propStr.Length + 2);
+    //    }
+        
+    //    foreach (var method in methods)
+    //    {
+    //        string methodStr = FormatMethod(method);
+    //        maxWidth = Math.Max(maxWidth, methodStr.Length + 2);
+    //    }
+        
+    //    // Limit max width for readability
+    //    maxWidth = Math.Min(maxWidth, 80);
+        
+    //    // Top border
+    //    diagram.AppendLine("+" + new string('-', maxWidth) + "+");
+        
+    //    // Class name (centered)
+    //    diagram.AppendLine("|" + CenterText(className, maxWidth) + "|");
+        
+    //    // Separator after class name
+    //    diagram.AppendLine("+" + new string('-', maxWidth) + "+");
+        
+    //    // Fields section
+    //    if (fields.Any())
+    //    {
+    //        foreach (var field in fields)
+    //        {
+    //            foreach (var variable in field.Declaration.Variables)
+    //            {
+    //                string fieldStr = $"{GetVisibilitySymbol(field.Modifiers)} {variable.Identifier.Text} : {field.Declaration.Type}";
+    //                if (field.Modifiers.Any(m => m.Text == "static"))
+    //                    fieldStr += " {static}";
+    //                if (field.Modifiers.Any(m => m.Text == "const"))
+    //                    fieldStr += " {const}";
+    //                if (field.Modifiers.Any(m => m.Text == "readonly"))
+    //                    fieldStr += " {readonly}";
+                        
+    //                diagram.AppendLine("| " + PadRight(fieldStr, maxWidth - 1) + "|");
+    //            }
+    //        }
+    //    }
+        
+    //    // Properties section
+    //    if (properties.Count != 0)
+    //    {
+    //        foreach (var prop in properties)
+    //        {
+    //            string propStr = $"{GetVisibilitySymbol(prop.Modifiers)} {prop.Identifier.Text} : {prop.Type}";
+    //            if (prop.Modifiers.Any(m => m.Text == "static"))
+    //                propStr += " {static}";
+                    
+    //            diagram.AppendLine("| " + PadRight(propStr, maxWidth - 1) + "|");
+    //        }
+    //    }
+        
+    //    // Separator before methods
+    //    if (methods.Count != 0 && (fields.Count != 0|| properties.Count != 0))
+    //    {
+    //        diagram.AppendLine("+" + new string('-', maxWidth) + "+");
+    //    }
+        
+    //    // Methods section
+    //    if (methods.Count != 0)
+    //    {
+    //        foreach (var method in methods)
+    //        {
+    //            string methodStr = FormatMethod(method);
+    //            diagram.AppendLine("| " + PadRight(methodStr, maxWidth - 1) + "|");
+    //        }
+    //    }
+        
+    //    // Bottom border
+    //    diagram.AppendLine("+" + new string('-', maxWidth) + "+");
+        
+    //    return diagram.ToString();
+    //}
+
+    private Visibility GetVisibilitySymbol(SyntaxTokenList modifiers)
     {
         if (modifiers.Any(m => m.Text == "public"))
-            return "+";
+            return Visibility.Public;
         if (modifiers.Any(m => m.Text == "private"))
-            return "-";
+            return Visibility.Private;
         if (modifiers.Any(m => m.Text == "protected"))
-            return "#";
+            return Visibility.Protected;
         if (modifiers.Any(m => m.Text == "internal"))
-            return "~";
+            return Visibility.Internal;
         
-        return "-"; // default to private
+        return Visibility.Private; // default to private
     }
 
     private string FormatMethod(MethodDeclarationSyntax method)
