@@ -74,15 +74,12 @@ public class SyntaxAnalyzerService
         {
             var visibility = GetVisibilitySymbol(propDecl.Modifiers);
 
-            // Fix CS8602: Check if AccessorList is not null before accessing Accessors
-            var accessors = propDecl.AccessorList != null
-                ? propDecl.AccessorList.Accessors.Select(accessor => new PropertyAccessor
+            var accessors = propDecl.AccessorList?.Accessors.Select(accessor => new PropertyAccessor
                     {
                         Type = GetAccessorType(accessor.Keyword),
                         // accessor visibility defaults to property visibility if not explicitly specified
                         Visibility = GetVisibilitySymbol(accessor.Modifiers, visibility),
-                    }).ToList()
-                : [];
+                    }).ToList();
 
             properties.Add(new Property
             {
@@ -100,7 +97,28 @@ public class SyntaxAnalyzerService
 
     private List<Method> ExtractMethods(ClassDeclarationSyntax classDecl)
     {
-        throw new NotImplementedException();
+        var methods = new List<Method>();
+        var methodDeclarations = classDecl.Members.OfType<MethodDeclarationSyntax>();
+
+        foreach(var methodDecl in methodDeclarations)
+        {
+            methods.Add(new Method
+            {
+                Name = methodDecl.Identifier.Text,
+                ReturnType = methodDecl.ReturnType.ToString(),
+                Parameters = methodDecl.ParameterList.Parameters.Select(param => new Parameter
+                {
+                    Name = param.Identifier.Text,
+                    Type = param.Type?.ToString(),
+                    DefaultValue = param.Default?.Value.ToString()
+                }).ToList(),
+                Visibility = GetVisibilitySymbol(methodDecl.Modifiers),
+                IsStatic = methodDecl.Modifiers.Any(m => m.Text == "static")
+                
+            });
+        }
+
+        return methods;
     }
 
     //private ClassDiagram GenerateClassDiagram(ClassDeclarationSyntax classDecl)

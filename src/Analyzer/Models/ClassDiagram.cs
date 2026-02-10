@@ -17,9 +17,9 @@ public record Field
     public required string Name { get; init; }
     public required string Type { get; init; }
     public required Visibility Visibility { get; init; }
-    public bool IsStatic { get; init; }
-    public bool IsConstant { get; init; }
-    public bool IsReadOnly { get; init; }
+    public bool IsStatic { get; init; } = false;
+    public bool IsConstant { get; init; } = false;
+    public bool IsReadOnly { get; init; } = false;
     public string? DefaultValue { get; init; }
 }
 
@@ -28,8 +28,8 @@ public record Property
     public required string Name { get; init; }
     public required string Type { get; init; }
     public required Visibility Visibility { get; init; }
-    public required List<PropertyAccessor> Accessors { get; init; }
-    public bool IsStatic { get; init; }
+    public List<PropertyAccessor>? Accessors { get; init; }
+    public bool IsStatic { get; init; } = false;
     public string? DefaultValue { get; init; }
 }
 
@@ -44,13 +44,21 @@ public record Method
     public required string Name { get; init; }
     public required string ReturnType { get; init; }
     public required List<Parameter> Parameters { get; init; }
+    public required Visibility Visibility { get; init; }
+    public bool IsStatic { get; init; } = false;
+    public bool IsAbstract { get; init; } = false;
+    public bool IsVirtual { get; init; } = false;
+    public bool IsOverride { get; init; } = false;
 }
 
 public record Parameter
 {
     public required string Name { get; init; }
-    public required string Type { get; init; }
+    public string? Type { get; init; }
     public string? DefaultValue { get; init; }
+    public bool IsOptional { get; init; } = false;
+    public bool IsRef { get; init; } = false;
+    public bool IsOut { get; init; } = false;
 }
 
 public enum AccessorType
