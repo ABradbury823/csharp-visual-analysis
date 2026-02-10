@@ -68,7 +68,7 @@ public class Car
         Console.WriteLine("Hello from Analyzer!\n");
 
         SyntaxAnalyzerService analyzer = new SyntaxAnalyzerService();
-        Console.WriteLine(analyzer.AnalyzeCode(programText));
+        Console.WriteLine(SyntaxAnalyzerService.AnalyzeCode(programText));
     }
         //    var tree = CSharpSyntaxTree.ParseText(programText);
         //    var root = tree.GetCompilationUnitRoot();

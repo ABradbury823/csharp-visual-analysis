@@ -9,7 +9,13 @@ namespace Analyzer;
 
 public class SyntaxAnalyzerService
 {
-    public List<ClassDiagram> AnalyzeCode(string sourceCode)
+    /// <summary>
+    /// Analyzes the specified C# source code and extracts class diagrams representing each class definition found.
+    /// </summary>
+    /// <param name="sourceCode">The C# source code to analyze. Cannot be null or empty.</param>
+    /// <returns>A list of <see cref="ClassDiagram"/> objects, each representing a class found in the source code. The list is
+    /// empty if no classes are present.</returns>
+    public static List<ClassDiagram> AnalyzeCode(string sourceCode)
     {   
         var tree = CSharpSyntaxTree.ParseText(sourceCode);
         var root = tree.GetCompilationUnitRoot();
@@ -29,7 +35,14 @@ public class SyntaxAnalyzerService
         return classDiagrams;
     }
 
-    private ClassDiagram ExtractClassInfo(ClassDeclarationSyntax classDecl)
+    /// <summary>
+    /// Extracts class information from the specified class declaration syntax node and creates a corresponding class
+    /// diagram representation.
+    /// </summary>
+    /// <param name="classDecl">The syntax node representing the class declaration to extract information from. Cannot be null.</param>
+    /// <returns>A ClassDiagram object containing the name, fields, properties, and methods extracted from the specified class
+    /// declaration.</returns>
+    private static ClassDiagram ExtractClassInfo(ClassDeclarationSyntax classDecl)
     {
         return new ClassDiagram
         {
@@ -40,7 +53,13 @@ public class SyntaxAnalyzerService
         };
     }
 
-    private List<Field> ExtractFields(ClassDeclarationSyntax classDecl)
+    /// <summary>
+    /// Extracts information about all fields declared in the specified class declaration.
+    /// </summary>
+    /// <param name="classDecl">The class declaration syntax node from which to extract field information. Cannot be null.</param>
+    /// <returns>A list of <see cref="Field"/> objects representing each field declared in the class. The list is empty if the
+    /// class contains no fields.</returns>
+    private static List<Field> ExtractFields(ClassDeclarationSyntax classDecl)
     {
         var fields = new List<Field>();
         var fieldDeclarations = classDecl.Members.OfType<FieldDeclarationSyntax>();
@@ -65,7 +84,13 @@ public class SyntaxAnalyzerService
         return fields;
     }
 
-    private List<Property> ExtractProperties(ClassDeclarationSyntax classDecl)
+    /// <summary>
+    /// Extracts the properties defined in the specified class declaration.
+    /// </summary>
+    /// <param name="classDecl">The class declaration syntax node from which to extract property information.</param>
+    /// <returns>A list of Property objects representing the properties declared in the class. The list is empty if the class
+    /// contains no properties.</returns>
+    private static List<Property> ExtractProperties(ClassDeclarationSyntax classDecl)
     {
         var properties = new List<Property>();
         var propertyDeclarations = classDecl.Members.OfType<PropertyDeclarationSyntax>();
@@ -95,7 +120,13 @@ public class SyntaxAnalyzerService
         return properties;
     }
 
-    private List<Method> ExtractMethods(ClassDeclarationSyntax classDecl)
+    /// <summary>
+    /// Extracts all method declarations from the specified class declaration syntax node.
+    /// </summary>
+    /// <param name="classDecl">The class declaration syntax node from which to extract method information. Cannot be null.</param>
+    /// <returns>A list of Method objects representing each method declared in the specified class. The list will be empty if the
+    /// class contains no methods.</returns>
+    private static List<Method> ExtractMethods(ClassDeclarationSyntax classDecl)
     {
         var methods = new List<Method>();
         var methodDeclarations = classDecl.Members.OfType<MethodDeclarationSyntax>();
@@ -121,109 +152,16 @@ public class SyntaxAnalyzerService
         return methods;
     }
 
-    //private ClassDiagram GenerateClassDiagram(ClassDeclarationSyntax classDecl)
-    //{
-    //    var diagram = new StringBuilder();
-    //    var className = classDecl.Identifier.Text;
-        
-    //    // Calculate box width based on content
-    //    int maxWidth = className.Length + 4;
-        
-    //    // Get all members to calculate max width
-    //    var fields = classDecl.Members.OfType<FieldDeclarationSyntax>().ToList();
-    //    var properties = classDecl.Members.OfType<PropertyDeclarationSyntax>().ToList();
-    //    var methods = classDecl.Members.OfType<MethodDeclarationSyntax>().ToList();
-        
-    //    // Calculate max width from all members
-    //    foreach (var field in fields)
-    //    {
-    //        foreach (var variable in field.Declaration.Variables)
-    //        {
-    //            string fieldStr = $"{GetVisibilitySymbol(field.Modifiers)} {variable.Identifier.Text} : {field.Declaration.Type}";
-    //            maxWidth = Math.Max(maxWidth, fieldStr.Length + 2);
-    //        }
-    //    }
-        
-    //    foreach (var prop in properties)
-    //    {
-    //        string propStr = $"{GetVisibilitySymbol(prop.Modifiers)} {prop.Identifier.Text} : {prop.Type}";
-    //        maxWidth = Math.Max(maxWidth, propStr.Length + 2);
-    //    }
-        
-    //    foreach (var method in methods)
-    //    {
-    //        string methodStr = FormatMethod(method);
-    //        maxWidth = Math.Max(maxWidth, methodStr.Length + 2);
-    //    }
-        
-    //    // Limit max width for readability
-    //    maxWidth = Math.Min(maxWidth, 80);
-        
-    //    // Top border
-    //    diagram.AppendLine("+" + new string('-', maxWidth) + "+");
-        
-    //    // Class name (centered)
-    //    diagram.AppendLine("|" + CenterText(className, maxWidth) + "|");
-        
-    //    // Separator after class name
-    //    diagram.AppendLine("+" + new string('-', maxWidth) + "+");
-        
-    //    // Fields section
-    //    if (fields.Any())
-    //    {
-    //        foreach (var field in fields)
-    //        {
-    //            foreach (var variable in field.Declaration.Variables)
-    //            {
-    //                string fieldStr = $"{GetVisibilitySymbol(field.Modifiers)} {variable.Identifier.Text} : {field.Declaration.Type}";
-    //                if (field.Modifiers.Any(m => m.Text == "static"))
-    //                    fieldStr += " {static}";
-    //                if (field.Modifiers.Any(m => m.Text == "const"))
-    //                    fieldStr += " {const}";
-    //                if (field.Modifiers.Any(m => m.Text == "readonly"))
-    //                    fieldStr += " {readonly}";
-                        
-    //                diagram.AppendLine("| " + PadRight(fieldStr, maxWidth - 1) + "|");
-    //            }
-    //        }
-    //    }
-        
-    //    // Properties section
-    //    if (properties.Count != 0)
-    //    {
-    //        foreach (var prop in properties)
-    //        {
-    //            string propStr = $"{GetVisibilitySymbol(prop.Modifiers)} {prop.Identifier.Text} : {prop.Type}";
-    //            if (prop.Modifiers.Any(m => m.Text == "static"))
-    //                propStr += " {static}";
-                    
-    //            diagram.AppendLine("| " + PadRight(propStr, maxWidth - 1) + "|");
-    //        }
-    //    }
-        
-    //    // Separator before methods
-    //    if (methods.Count != 0 && (fields.Count != 0|| properties.Count != 0))
-    //    {
-    //        diagram.AppendLine("+" + new string('-', maxWidth) + "+");
-    //    }
-        
-    //    // Methods section
-    //    if (methods.Count != 0)
-    //    {
-    //        foreach (var method in methods)
-    //        {
-    //            string methodStr = FormatMethod(method);
-    //            diagram.AppendLine("| " + PadRight(methodStr, maxWidth - 1) + "|");
-    //        }
-    //    }
-        
-    //    // Bottom border
-    //    diagram.AppendLine("+" + new string('-', maxWidth) + "+");
-        
-    //    return diagram.ToString();
-    //}
-
-    private Visibility GetVisibilitySymbol(SyntaxTokenList modifiers, Visibility defaultVis = Visibility.Private)
+    /// <summary>
+    /// Determines the visibility level based on the specified list of syntax modifiers.
+    /// </summary>
+    /// <param name="modifiers">A list of syntax tokens representing access modifiers to evaluate. Typically contains tokens such as "public",
+    /// "private", "protected", or "internal".</param>
+    /// <param name="defaultVis">The default visibility to return if no recognized access modifier is present in the list. Defaults to <see
+    /// cref="Visibility.Private"/>.</param>
+    /// <returns>A <see cref="Visibility"/> value corresponding to the first recognized access modifier in the list, or the
+    /// specified default visibility if none are found.</returns>
+    private static Visibility GetVisibilitySymbol(SyntaxTokenList modifiers, Visibility defaultVis = Visibility.Private)
     {
         if (modifiers.Any(m => m.Text == "public"))
             return Visibility.Public;
@@ -237,7 +175,14 @@ public class SyntaxAnalyzerService
         return defaultVis;
     }
 
-    private AccessorType GetAccessorType(SyntaxToken modifier)
+    /// <summary>
+    /// Determines the accessor type represented by the specified syntax token.
+    /// </summary>
+    /// <param name="modifier">The syntax token to evaluate. The token's text should be "get", "set", or "init" to correspond to a property
+    /// accessor.</param>
+    /// <returns>An AccessorType value that corresponds to the specified modifier. Returns AccessorType.Get if the modifier does
+    /// not match a known accessor.</returns>
+    private static AccessorType GetAccessorType(SyntaxToken modifier)
     {
         if (modifier.Text == "get")
             return AccessorType.Get;
@@ -247,58 +192,5 @@ public class SyntaxAnalyzerService
             return AccessorType.Init;
 
         return AccessorType.Get; // default to get
-    }
-
-    private string FormatMethod(MethodDeclarationSyntax method)
-    {
-        var sb = new StringBuilder();
-        sb.Append(GetVisibilitySymbol(method.Modifiers));
-        sb.Append(' ');
-        sb.Append(method.Identifier.Text);
-        sb.Append('(');
-        
-        var parameters = method.ParameterList.Parameters;
-        for (int i = 0; i < parameters.Count; i++)
-        {
-            var param = parameters[i];
-            sb.Append(param.Identifier.Text);
-            sb.Append(" : ");
-            sb.Append(param.Type);
-            
-            // Include default value if present
-            if (param.Default != null)
-            {
-                sb.Append(" = ");
-                sb.Append(param.Default.Value);
-            }
-            
-            if (i < parameters.Count - 1)
-                sb.Append(", ");
-        }
-        
-        sb.Append(") : ");
-        sb.Append(method.ReturnType);
-        
-        if (method.Modifiers.Any(m => m.Text == "static"))
-            sb.Append(" {static}");
-        
-        return sb.ToString();
-    }
-
-    private string CenterText(string text, int width)
-    {
-        int padding = width - text.Length;
-        int leftPadding = padding / 2;
-        int rightPadding = padding - leftPadding;
-        
-        return new string(' ', leftPadding) + text + new string(' ', rightPadding);
-    }
-
-    private string PadRight(string text, int width)
-    {
-        if (text.Length >= width)
-            return text.Substring(0, width);
-        
-        return text + new string(' ', width - text.Length);
     }
 }
