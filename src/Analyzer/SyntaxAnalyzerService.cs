@@ -3,6 +3,7 @@ using Microsoft.CodeAnalysis;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using System.Text;
+using System.Linq;
 
 namespace Analyzer;
 
@@ -66,7 +67,35 @@ public class SyntaxAnalyzerService
 
     private List<Property> ExtractProperties(ClassDeclarationSyntax classDecl)
     {
-        throw new NotImplementedException();
+        var properties = new List<Property>();
+        var propertyDeclarations = classDecl.Members.OfType<PropertyDeclarationSyntax>();
+
+        foreach(var propDecl in propertyDeclarations)
+        {
+            var visibility = GetVisibilitySymbol(propDecl.Modifiers);
+
+            // Fix CS8602: Check if AccessorList is not null before accessing Accessors
+            var accessors = propDecl.AccessorList != null
+                ? propDecl.AccessorList.Accessors.Select(accessor => new PropertyAccessor
+                    {
+                        Type = GetAccessorType(accessor.Keyword),
+                        // accessor visibility defaults to property visibility if not explicitly specified
+                        Visibility = GetVisibilitySymbol(accessor.Modifiers, visibility),
+                    }).ToList()
+                : [];
+
+            properties.Add(new Property
+            {
+                Name = propDecl.Identifier.Text,
+                Type = propDecl.Type.ToString(),
+                Visibility = visibility,
+                Accessors = accessors,
+                IsStatic = propDecl.Modifiers.Any(m => m.Text == "static"),
+                DefaultValue = propDecl.Initializer?.Value.ToString()
+            });
+        }
+
+        return properties;
     }
 
     private List<Method> ExtractMethods(ClassDeclarationSyntax classDecl)
@@ -176,18 +205,30 @@ public class SyntaxAnalyzerService
     //    return diagram.ToString();
     //}
 
-    private Visibility GetVisibilitySymbol(SyntaxTokenList modifiers)
+    private Visibility GetVisibilitySymbol(SyntaxTokenList modifiers, Visibility defaultVis = Visibility.Private)
     {
         if (modifiers.Any(m => m.Text == "public"))
             return Visibility.Public;
-        if (modifiers.Any(m => m.Text == "private"))
+        else if (modifiers.Any(m => m.Text == "private"))
             return Visibility.Private;
-        if (modifiers.Any(m => m.Text == "protected"))
+        else if (modifiers.Any(m => m.Text == "protected"))
             return Visibility.Protected;
-        if (modifiers.Any(m => m.Text == "internal"))
+        else if (modifiers.Any(m => m.Text == "internal"))
             return Visibility.Internal;
-        
-        return Visibility.Private; // default to private
+
+        return defaultVis;
+    }
+
+    private AccessorType GetAccessorType(SyntaxToken modifier)
+    {
+        if (modifier.Text == "get")
+            return AccessorType.Get;
+        else if (modifier.Text == "set")
+            return AccessorType.Set;
+        else if (modifier.Text == "init")
+            return AccessorType.Init;
+
+        return AccessorType.Get; // default to get
     }
 
     private string FormatMethod(MethodDeclarationSyntax method)
