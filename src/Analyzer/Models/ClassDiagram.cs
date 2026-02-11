@@ -11,6 +11,7 @@ public record ClassDiagram
     public required List<Method> Methods { get; init; }
 }
 
+[ExcludeFromCodeCoverage]
 public record Field
 {
     public required string Name { get; init; }
@@ -22,6 +23,7 @@ public record Field
     public string? DefaultValue { get; init; }
 }
 
+[ExcludeFromCodeCoverage]
 public record Property
 {
     public required string Name { get; init; }
@@ -32,12 +34,14 @@ public record Property
     public string? DefaultValue { get; init; }
 }
 
+[ExcludeFromCodeCoverage]
 public record PropertyAccessor
 {
     public required AccessorType Type { get; init; }
     public required Visibility Visibility { get; init; }
 }
 
+[ExcludeFromCodeCoverage]
 public record Method
 {
     public required string Name { get; init; }
@@ -50,6 +54,7 @@ public record Method
     public bool IsOverride { get; init; } = false;
 }
 
+[ExcludeFromCodeCoverage]
 public record Parameter
 {
     public required string Name { get; init; }
