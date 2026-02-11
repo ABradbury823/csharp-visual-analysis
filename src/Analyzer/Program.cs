@@ -1,9 +1,8 @@
-﻿using Microsoft.CodeAnalysis;
-using Microsoft.CodeAnalysis.CSharp;
-using Microsoft.CodeAnalysis.CSharp.Syntax;
+﻿using System.Diagnostics.CodeAnalysis;
 
 namespace Analyzer;
 
+[ExcludeFromCodeCoverage]
 public class Program
 {
     // note: there is a difference in the syntax tree when using
@@ -67,7 +66,6 @@ public class Car
     {
         Console.WriteLine("Hello from Analyzer!\n");
 
-        SyntaxAnalyzerService analyzer = new SyntaxAnalyzerService();
         Console.WriteLine(SyntaxAnalyzerService.AnalyzeCode(programText));
     }
         //    var tree = CSharpSyntaxTree.ParseText(programText);
@@ -144,4 +142,4 @@ public class Car
         //                    select methodDeclaration.ParameterList.Parameters.First();
         //    Console.WriteLine($"Arguments: {arguments.First()}");
         //}
-    }
+}

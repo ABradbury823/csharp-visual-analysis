@@ -1,9 +1,8 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Text;
+﻿using System.Diagnostics.CodeAnalysis;
 
 namespace Analyzer.Models;
 
+[ExcludeFromCodeCoverage]
 public record ClassDiagram
 {
     public required string Name { get; init; }
