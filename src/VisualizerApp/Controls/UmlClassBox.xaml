@@ -1,0 +1,46 @@
+﻿<UserControl x:Class="VisualizerApp.Controls.UmlClassBox"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:local="clr-namespace:VisualizerApp.Controls"
+             mc:Ignorable="d" 
+             d:DesignHeight="450" d:DesignWidth="800">
+    <Border BorderBrush="#333333" BorderThickness="2" Background="White" CornerRadius="3">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            
+            <!-- Class Name Header -->
+            <Border Grid.Row="0" Background="#4A90D9" Padding="10,8">
+                <TextBlock x:Name="ClassNameText"
+                           Text="ClassName"
+                           FontSize="16"
+                           FontWeight="Bold"
+                           Foreground="White"
+                           HorizontalAlignment="Center"/>
+            </Border>
+            
+            <!-- Separator after class name -->
+            <Rectangle Grid.Row="1" Height="2" Fill="#333333"/>
+
+            <!-- Fields Section -->
+            <StackPanel Grid.Row="2" x:Name="FieldsPanel" Margin="8,6">
+                <!-- Fields will be added dynamically in code-behind -->
+            </StackPanel>
+
+            <!-- Separator after fields -->
+            <Rectangle Grid.Row="3" Height="2" Fill="#333333"/>
+
+            <!-- Methods Section -->
+            <StackPanel Grid.Row="4" x:Name="MethodsPanel" Margin="8,6">
+                <!-- Methods will be added dynamically in code-behind -->
+            </StackPanel>
+        </Grid>
+    </Border>
+</UserControl>
