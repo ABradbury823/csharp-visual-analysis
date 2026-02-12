@@ -9,6 +9,8 @@ using System.Windows.Media.Imaging;
 using System.Windows.Navigation;
 using System.Windows.Shapes;
 using Analyzer;
+using Analyzer.Models;
+using VisualizerApp.Controls;
 
 namespace VisualizerApp
 {
@@ -74,8 +76,23 @@ public class Car
     }
 }";
 
-            var result = SyntaxAnalyzerService.AnalyzeCode(sampleCode);
-            //OutputTextBox.Text = result;
+            var classDiagrams = SyntaxAnalyzerService.AnalyzeCode(sampleCode);
+            RenderClassDiagrams(classDiagrams);
+        }
+
+        private void RenderClassDiagrams(List<ClassDiagram> classDiagrams)
+        {
+            DiagramCanvas.Children.Clear();
+
+            foreach (var classData in classDiagrams)
+            {
+                var classBox = new UmlClassBox();
+                classBox.SetClassData(classData);
+                classBox.Margin = new Thickness(10);
+                classBox.MinWidth = 250;
+
+                DiagramCanvas.Children.Add(classBox);
+            }
         }
     }
 }

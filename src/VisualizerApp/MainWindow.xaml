@@ -12,22 +12,26 @@
             <RowDefinition Height="*"/>
         </Grid.RowDefinitions>
         
-        <Button Grid.Row="0" Content="Generate UML Class Diagram" 
-                Click="AnalyzeButton_Click" 
-                Margin="10" Padding="10,5"
-                FontSize="14"
-                FontWeight="SemiBold"/>
-        
-        <TextBox Grid.Row="1" x:Name="OutputTextBox" 
-                 Margin="10" 
-                 TextWrapping="NoWrap" 
-                 VerticalScrollBarVisibility="Auto"
-                 HorizontalScrollBarVisibility="Auto"
-                 IsReadOnly="True"
-                 FontFamily="Consolas"
-                 FontSize="13"
-                 Background="#1E1E1E"
-                 Foreground="#D4D4D4"
-                 Padding="15"/>
+        <!-- Toolbar -->
+        <Border Grid.Row="0" Background="#F0F0F0" Padding="10">
+            <StackPanel Orientation="Horizontal">
+                <Button Content="Analyze Sample Code"
+                        Click="AnalyzeButton_Click"
+                        Padding="15,8"
+                        FontSize="14"
+                        FontWeight="SemiBold"/>
+            </StackPanel>
+        </Border>
+
+        <!-- Diagram Display Area -->
+        <ScrollViewer Grid.Row="1"
+                      HorizontalScrollBarVisibility="Auto"
+                      VerticalScrollBarVisibility="Auto"
+                      Background="#E8E8E8">
+            <WrapPanel x:Name="DiagramCanvas"
+                       Margin="20"
+                       HorizontalAlignment="Left"
+                       VerticalAlignment="Top"/>
+        </ScrollViewer>
     </Grid>
 </Window>

@@ -40,7 +40,7 @@ namespace VisualizerApp.Controls
             {
                 string visibility = GetVisibilitySymbol(field.Visibility);
                 string modifiers = GetFieldModifiers(field);
-                string displayText = $"{visibility} {field.Name} : {field.Type}{modifiers}";
+                string displayText = $"{visibility} {field.Name} : {field.Type} {{{modifiers}}}";
 
                 var textBlock = CreateMemberText(displayText, field.IsStatic);
                 FieldsPanel.Children.Add(textBlock);
@@ -61,7 +61,9 @@ namespace VisualizerApp.Controls
             {
                 string visibility = GetVisibilitySymbol(method.Visibility);
                 string parameters = FormatMethodParameters(method.Parameters);
-                string displayText = $"{visibility} {method.Name}({parameters}) : {method.ReturnType}";
+                string displayText = $"{visibility} {method.Name}({parameters})" +
+                    // only show return type if it's not void or unknown
+                    $"{(method.ReturnType != null && method.ReturnType != "void" ? $" : {method.ReturnType}" : "")}";
 
                 var textBlock = CreateMemberText(displayText, method.IsStatic);
                 MethodsPanel.Children.Add(textBlock);
