@@ -80,6 +80,13 @@ public class Car
             RenderClassData(classData);
         }
 
+        /// <summary>
+        /// Renders UML class boxes for the specified class data collection onto the diagram canvas, replacing any
+        /// existing content.
+        /// </summary>
+        /// <remarks>Each item in the collection is rendered as a separate UML class box. Existing diagram
+        /// elements are cleared before rendering the new class data.</remarks>
+        /// <param name="classData">A list of ClassData objects representing the classes to display. Cannot be null.</param>
         private void RenderClassData(List<ClassData> classData)
         {
             DiagramCanvas.Children.Clear();
