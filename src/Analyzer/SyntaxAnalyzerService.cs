@@ -14,9 +14,9 @@ public class SyntaxAnalyzerService
     /// Analyzes the specified C# source code and extracts class diagrams representing each class definition found.
     /// </summary>
     /// <param name="sourceCode">The C# source code to analyze. Cannot be null or empty.</param>
-    /// <returns>A list of <see cref="ClassDiagram"/> objects, each representing a class found in the source code. The list is
+    /// <returns>A list of <see cref="ClassData"/> objects, each representing a class found in the source code. The list is
     /// empty if no classes are present.</returns>
-    public static List<ClassDiagram> AnalyzeCode(string sourceCode)
+    public static List<ClassData> AnalyzeCode(string sourceCode)
     {   
         var tree = CSharpSyntaxTree.ParseText(sourceCode);
         var root = tree.GetCompilationUnitRoot();
@@ -26,11 +26,11 @@ public class SyntaxAnalyzerService
             .OfType<ClassDeclarationSyntax>()
             .ToList();
 
-        var classDiagrams = new List<ClassDiagram>();
+        var classDiagrams = new List<ClassData>();
 
         foreach (var classDecl in classes)
         {
-            classDiagrams.Add(new ClassDiagram
+            classDiagrams.Add(new ClassData
             {
                 Name = classDecl.Identifier.Text,
                 Fields = MemberExtractor.ExtractFields(classDecl),

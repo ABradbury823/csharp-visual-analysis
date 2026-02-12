@@ -18,7 +18,7 @@ namespace VisualizerApp.Controls
             InitializeComponent();
         }
 
-        public void SetClassData(ClassDiagram classData)
+        public void SetClassData(ClassData classData)
         {
             ClassNameText.Text = classData.Name;
 
@@ -26,7 +26,7 @@ namespace VisualizerApp.Controls
             RenderMethods(classData.Methods);
         }
 
-        private void RenderFields(List<Field> fields)
+        private void RenderFields(List<FieldData> fields)
         {
             FieldsPanel.Children.Clear();
 
@@ -47,7 +47,7 @@ namespace VisualizerApp.Controls
             }
         }
 
-        private void RenderMethods(List<Method> methods)
+        private void RenderMethods(List<MethodData> methods)
         {
             MethodsPanel.Children.Clear();
 
@@ -105,7 +105,7 @@ namespace VisualizerApp.Controls
             };
         }
 
-        private string GetFieldModifiers(Field field)
+        private string GetFieldModifiers(FieldData field)
         {
             var modifiers = new List<string>();
 
@@ -116,7 +116,7 @@ namespace VisualizerApp.Controls
             return string.Join(", ", modifiers);
         }
 
-        private string FormatMethodParameters(List<Parameter> parameters)
+        private string FormatMethodParameters(List<ParameterData> parameters)
         {
             return string.Join(", ", parameters.Select(p =>
                     // name: type, add default value if present

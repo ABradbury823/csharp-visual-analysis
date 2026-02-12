@@ -76,18 +76,18 @@ public class Car
     }
 }";
 
-            var classDiagrams = SyntaxAnalyzerService.AnalyzeCode(sampleCode);
-            RenderClassDiagrams(classDiagrams);
+            var classData = SyntaxAnalyzerService.AnalyzeCode(sampleCode);
+            RenderClassData(classData);
         }
 
-        private void RenderClassDiagrams(List<ClassDiagram> classDiagrams)
+        private void RenderClassData(List<ClassData> classData)
         {
             DiagramCanvas.Children.Clear();
 
-            foreach (var classData in classDiagrams)
+            foreach (var cd in classData)
             {
                 var classBox = new UmlClassBox();
-                classBox.SetClassData(classData);
+                classBox.SetClassData(cd);
                 classBox.Margin = new Thickness(10);
                 classBox.MinWidth = 250;
 

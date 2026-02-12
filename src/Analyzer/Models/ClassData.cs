@@ -3,16 +3,16 @@
 namespace Analyzer.Models;
 
 [ExcludeFromCodeCoverage]
-public record ClassDiagram
+public record ClassData
 {
     public required string Name { get; init; }
-    public required List<Field> Fields { get; init; }
-    public required List<Property> Properties { get; init; }
-    public required List<Method> Methods { get; init; }
+    public required List<FieldData> Fields { get; init; }
+    public required List<PropertyData> Properties { get; init; }
+    public required List<MethodData> Methods { get; init; }
 }
 
 [ExcludeFromCodeCoverage]
-public record Field
+public record FieldData
 {
     public required string Name { get; init; }
     public required string Type { get; init; }
@@ -24,29 +24,29 @@ public record Field
 }
 
 [ExcludeFromCodeCoverage]
-public record Property
+public record PropertyData
 {
     public required string Name { get; init; }
     public required string Type { get; init; }
     public required Visibility Visibility { get; init; }
-    public List<PropertyAccessor>? Accessors { get; init; }
+    public List<AccessorData>? Accessors { get; init; }
     public bool IsStatic { get; init; } = false;
     public string? DefaultValue { get; init; }
 }
 
 [ExcludeFromCodeCoverage]
-public record PropertyAccessor
+public record AccessorData
 {
     public required AccessorType Type { get; init; }
     public required Visibility Visibility { get; init; }
 }
 
 [ExcludeFromCodeCoverage]
-public record Method
+public record MethodData
 {
     public required string Name { get; init; }
     public required string ReturnType { get; init; }
-    public required List<Parameter> Parameters { get; init; }
+    public required List<ParameterData> Parameters { get; init; }
     public required Visibility Visibility { get; init; }
     public bool IsStatic { get; init; } = false;
     public bool IsAbstract { get; init; } = false;
@@ -55,7 +55,7 @@ public record Method
 }
 
 [ExcludeFromCodeCoverage]
-public record Parameter
+public record ParameterData
 {
     public required string Name { get; init; }
     public string? Type { get; init; }

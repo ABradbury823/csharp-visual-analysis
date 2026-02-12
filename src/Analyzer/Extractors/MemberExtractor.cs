@@ -9,18 +9,18 @@ namespace Analyzer.Extractors
         /// Extracts information about all fields declared in the specified class declaration.
         /// </summary>
         /// <param name="classDecl">The class declaration syntax node from which to extract field information. Cannot be null.</param>
-        /// <returns>A list of <see cref="Field"/> objects representing each field declared in the class. The list is empty if the
+        /// <returns>A list of <see cref="FieldData"/> objects representing each field declared in the class. The list is empty if the
         /// class contains no fields.</returns>
-        public static List<Field> ExtractFields(ClassDeclarationSyntax classDecl)
+        public static List<FieldData> ExtractFields(ClassDeclarationSyntax classDecl)
         {
-            var fields = new List<Field>();
+            var fields = new List<FieldData>();
             var fieldDeclarations = classDecl.Members.OfType<FieldDeclarationSyntax>();
 
             foreach (var fieldDecl in fieldDeclarations)
             {
                 foreach (var variable in fieldDecl.Declaration.Variables)
                 {
-                    fields.Add(new Field
+                    fields.Add(new FieldData
                     {
                         Name = variable.Identifier.Text,
                         Type = fieldDecl.Declaration.Type.ToString(),
@@ -42,23 +42,23 @@ namespace Analyzer.Extractors
         /// <param name="classDecl">The class declaration syntax node from which to extract property information.</param>
         /// <returns>A list of Property objects representing the properties declared in the class. The list is empty if the class
         /// contains no properties.</returns>
-        public static List<Property> ExtractProperties(ClassDeclarationSyntax classDecl)
+        public static List<PropertyData> ExtractProperties(ClassDeclarationSyntax classDecl)
         {
-            var properties = new List<Property>();
+            var properties = new List<PropertyData>();
             var propertyDeclarations = classDecl.Members.OfType<PropertyDeclarationSyntax>();
 
             foreach (var propDecl in propertyDeclarations)
             {
                 var visibility = VisibilityExtractor.GetVisibilitySymbol(propDecl.Modifiers);
 
-                var accessors = propDecl.AccessorList?.Accessors.Select(accessor => new PropertyAccessor
+                var accessors = propDecl.AccessorList?.Accessors.Select(accessor => new AccessorData
                 {
                     Type = VisibilityExtractor.GetAccessorType(accessor.Keyword),
                     // accessor visibility defaults to property visibility if not explicitly specified
                     Visibility = VisibilityExtractor.GetVisibilitySymbol(accessor.Modifiers, visibility),
                 }).ToList();
 
-                properties.Add(new Property
+                properties.Add(new PropertyData
                 {
                     Name = propDecl.Identifier.Text,
                     Type = propDecl.Type.ToString(),
@@ -78,18 +78,18 @@ namespace Analyzer.Extractors
         /// <param name="classDecl">The class declaration syntax node from which to extract method information. Cannot be null.</param>
         /// <returns>A list of Method objects representing each method declared in the specified class. The list will be empty if the
         /// class contains no methods.</returns>
-        public static List<Method> ExtractMethods(ClassDeclarationSyntax classDecl)
+        public static List<MethodData> ExtractMethods(ClassDeclarationSyntax classDecl)
         {
-            var methods = new List<Method>();
+            var methods = new List<MethodData>();
             var methodDeclarations = classDecl.Members.OfType<MethodDeclarationSyntax>();
 
             foreach (var methodDecl in methodDeclarations)
             {
-                methods.Add(new Method
+                methods.Add(new MethodData
                 {
                     Name = methodDecl.Identifier.Text,
                     ReturnType = methodDecl.ReturnType.ToString(),
-                    Parameters = methodDecl.ParameterList.Parameters.Select(param => new Parameter
+                    Parameters = methodDecl.ParameterList.Parameters.Select(param => new ParameterData
                     {
                         Name = param.Identifier.Text,
                         Type = param.Type?.ToString(),
