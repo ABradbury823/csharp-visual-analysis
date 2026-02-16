@@ -1,7 +1,7 @@
 <Solution>
   <Folder Name="/src/">
     <Project Path="src/Analyzer/Analyzer.csproj" />
-    <Project Path="src/FirstToolWindow/FirstToolWindow.csproj" Id="c2e63a6e-de3a-4964-8c3c-ce2c282edfc9" />
+    <Project Path="src/CSharpVisualizerExtension/CSharpVisualizerExtension.csproj" Id="50ae9399-849a-4f17-8d1a-ded928e56423" />
     <Project Path="src/VisualizerApp/VisualizerApp.csproj" Id="14d6cf64-fdd7-4404-bff6-ed3ab4fce53d" />
   </Folder>
   <Folder Name="/test/">
