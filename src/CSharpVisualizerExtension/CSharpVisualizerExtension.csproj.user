@@ -4,6 +4,8 @@
     <ExtensibilityEssentialsInstalled>true</ExtensibilityEssentialsInstalled>
   </PropertyGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)' == 'Debug|AnyCPU'">
-    <StartArguments>/rootsuffix Exp</StartArguments>
+    <StartArguments>/rootsuffix Exp /nosplash</StartArguments>
+    <RemoteDebugEnabled>false</RemoteDebugEnabled>
+    <DeployTargetInstanceId />
   </PropertyGroup>
 </Project>
