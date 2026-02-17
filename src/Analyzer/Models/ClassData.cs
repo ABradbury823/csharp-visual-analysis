@@ -5,64 +5,64 @@ namespace Analyzer.Models;
 [ExcludeFromCodeCoverage]
 public record ClassData
 {
-    public required string Name { get; init; }
-    public required List<FieldData> Fields { get; init; }
-    public required List<PropertyData> Properties { get; init; }
-    public required List<MethodData> Methods { get; init; }
+    public string Name { get; set; } = null!;
+    public List<FieldData> Fields { get; set; } = null!;
+    public List<PropertyData> Properties { get; set; } = null!;
+    public List<MethodData> Methods { get; set; } = null!;
 }
 
 [ExcludeFromCodeCoverage]
 public record FieldData
 {
-    public required string Name { get; init; }
-    public required string Type { get; init; }
-    public required Visibility Visibility { get; init; }
-    public bool IsStatic { get; init; } = false;
-    public bool IsConstant { get; init; } = false;
-    public bool IsReadOnly { get; init; } = false;
-    public string? DefaultValue { get; init; }
+    public string Name { get; set; } = null!;
+    public string Type { get; set; } = null!;
+    public Visibility Visibility { get; set; }
+    public bool IsStatic { get; set; } = false;
+    public bool IsConstant { get; set; } = false;
+    public bool IsReadOnly { get; set; } = false;
+    public string? DefaultValue { get; set; }
 }
 
 [ExcludeFromCodeCoverage]
 public record PropertyData
 {
-    public required string Name { get; init; }
-    public required string Type { get; init; }
-    public required Visibility Visibility { get; init; }
-    public List<AccessorData>? Accessors { get; init; }
-    public bool IsStatic { get; init; } = false;
-    public string? DefaultValue { get; init; }
+    public string Name { get; set; } = null!;
+    public string Type { get; set; } = null!;
+    public Visibility Visibility { get; set; }
+    public List<AccessorData>? Accessors { get; set; }
+    public bool IsStatic { get; set; } = false;
+    public string? DefaultValue { get; set; }
 }
 
 [ExcludeFromCodeCoverage]
 public record AccessorData
 {
-    public required AccessorType Type { get; init; }
-    public required Visibility Visibility { get; init; }
+    public AccessorType Type { get; set; }
+    public Visibility Visibility { get; set; }
 }
 
 [ExcludeFromCodeCoverage]
 public record MethodData
 {
-    public required string Name { get; init; }
-    public required string ReturnType { get; init; }
-    public required List<ParameterData> Parameters { get; init; }
-    public required Visibility Visibility { get; init; }
-    public bool IsStatic { get; init; } = false;
-    public bool IsAbstract { get; init; } = false;
-    public bool IsVirtual { get; init; } = false;
-    public bool IsOverride { get; init; } = false;
+    public string Name { get; set; } = null!;
+    public string ReturnType { get; set; } = null!;
+    public List<ParameterData> Parameters { get; set; } = null!;
+    public Visibility Visibility { get; set; }
+    public bool IsStatic { get; set; } = false;
+    public bool IsAbstract { get; set; } = false;
+    public bool IsVirtual { get; set; } = false;
+    public bool IsOverride { get; set; } = false;
 }
 
 [ExcludeFromCodeCoverage]
 public record ParameterData
 {
-    public required string Name { get; init; }
-    public string? Type { get; init; }
-    public string? DefaultValue { get; init; }
-    public bool IsOptional { get; init; } = false;
-    public bool IsRef { get; init; } = false;
-    public bool IsOut { get; init; } = false;
+    public string Name { get; set; } = null!;
+    public string? Type { get; set; }
+    public string? DefaultValue { get; set; }
+    public bool IsOptional { get; set; } = false;
+    public bool IsRef { get; set; } = false;
+    public bool IsOut { get; set; } = false;
 }
 
 public enum AccessorType
