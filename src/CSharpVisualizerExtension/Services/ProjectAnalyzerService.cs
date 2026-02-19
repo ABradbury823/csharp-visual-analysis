@@ -65,5 +65,15 @@ namespace CSharpVisualizerExtension.Services
 
             return classData;
         }
+
+        /// <summary>
+        /// Validates that the provided source code is not empty.
+        /// </summary>
+        /// <param name="sourceCode">The source code to validate.</param>
+        /// <returns>True if valid, false otherwise.</returns>
+        public bool ValidateSourceCode(string sourceCode)
+        {
+            return !string.IsNullOrWhiteSpace(sourceCode);
+        }
     }
 }

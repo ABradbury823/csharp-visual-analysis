@@ -1,5 +1,5 @@
-﻿using CSharpVisualizerExtension.Services;
-using System.Diagnostics.CodeAnalysis;
+﻿using Analyzer.Models;
+using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -7,15 +7,15 @@ namespace CSharpVisualizerExtension.ToolWindows
 {
     public partial class VisualizerWindowControl : UserControl
     {
-        private readonly ProjectAnalyzerService _projectAnalyzerService;
+        private readonly Services.ProjectAnalyzerService _projectAnalyzerService;
 
         public VisualizerWindowControl()
         {
             InitializeComponent();
-            _projectAnalyzerService = new ProjectAnalyzerService();
+            _projectAnalyzerService = new Services.ProjectAnalyzerService();
         }
 
-        [SuppressMessage(
+        [System.Diagnostics.CodeAnalysis.SuppressMessage(
             "Usage", 
             "VSTHRD100:Avoid async void methods", 
             Justification = "Event handler method requires void return type. Exceptions are handled in method.")]
@@ -72,19 +72,62 @@ public class Car
 
             try
             {
-                var classData = _projectAnalyzerService.AnalyzeCode(sampleCode);
-
-                var message = $"Found {classData.Count} class(es):\n";
-                foreach (var cls in classData)
+                if (!_projectAnalyzerService.ValidateSourceCode(sampleCode))
                 {
-                    message += $"- {cls.Name} ({cls.Methods.Count} methods, {cls.Fields.Count} fields)\n";
+                    await VS.MessageBox.ShowWarningAsync("Invalid Code", "Source code cannot be empty.");
+                    return;
                 }
 
-                await VS.MessageBox.ShowAsync("Analysis Results", message);
+                // TODO: change to file/directory analysis instead of hardcoded code analysis
+                var classData = _projectAnalyzerService.AnalyzeCode(sampleCode);
+
+                RenderClassData(classData);
             }
-            catch (System.Exception ex)
+            catch (System.IO.IOException iex)
             {
-                await VS.MessageBox.ShowErrorAsync("Analysis Failed", ex.Message);
+                await VS.MessageBox.ShowErrorAsync("Analysis Failed", iex.Message);
+            }
+            catch (Exception ex)
+            {
+                await VS.MessageBox.ShowErrorAsync("An unexpected error occurred during analysis.", ex.Message);
+            }
+        }
+
+        /// <summary>
+        /// Renders UML class boxes for the specified class data collection onto the diagram canvas, replacing any
+        /// existing content.
+        /// </summary>
+        /// <remarks>Each item in the collection is rendered as a separate UML class box. Existing diagram
+        /// elements are cleared before rendering the new class data.</remarks>
+        /// <param name="classData">A list of ClassData objects representing the classes to display. Cannot be null.</param>
+        private void RenderClassData(List<ClassData> classData)
+        {
+            DiagramCanvas.Children.Clear();
+
+            if(classData == null || classData.Count == 0)
+            {
+                var placeholderText = new TextBlock
+                {
+                    Text = "No class data to display.",
+                    FontSize = 14,
+                    FontStyle = FontStyles.Italic,
+                    Margin = new Thickness(20),
+                    Foreground = System.Windows.Media.Brushes.Gray,
+                    HorizontalAlignment = HorizontalAlignment.Center,
+                    VerticalAlignment = VerticalAlignment.Center
+                };
+                DiagramCanvas.Children.Add(placeholderText);
+                return;
+            }
+
+            foreach (var cd in classData)
+            {
+                var classBox = new Controls.UmlClassBox();
+                classBox.SetClassData(cd);
+                classBox.Margin = new Thickness(10);
+                classBox.MinWidth = 250;
+
+                DiagramCanvas.Children.Add(classBox);
             }
         }
     }

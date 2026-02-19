@@ -45,6 +45,9 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="Controls\UmlClassBox.xaml.cs">
+      <DependentUpon>UmlClassBox.xaml</DependentUpon>
+    </Compile>
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Commands\OpenVisualizerWindow.cs" />
     <Compile Include="CSharpVisualizerExtensionPackage.cs" />
@@ -80,6 +83,10 @@
   </ItemGroup>
   <ItemGroup>
     <Compile Include="ToolWindows\VisualizerWindow.cs" />
+    <Page Include="Controls\UmlClassBox.xaml">
+      <Generator>MSBuild:Compile</Generator>
+      <SubType>Designer</SubType>
+    </Page>
     <Page Include="ToolWindows\VisualizerWindowControl.xaml">
       <SubType>Designer</SubType>
       <Generator>MSBuild:Compile</Generator>
