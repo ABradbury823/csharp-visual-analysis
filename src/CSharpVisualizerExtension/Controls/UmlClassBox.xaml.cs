@@ -104,7 +104,6 @@ namespace CSharpVisualizerExtension.Controls
             var textBlock = new TextBlock
             {
                 Text = text,
-                FontFamily = new FontFamily("Consolas"),
                 FontSize = 12,
                 Margin = new Thickness(0, 2, 0, 2)
             };

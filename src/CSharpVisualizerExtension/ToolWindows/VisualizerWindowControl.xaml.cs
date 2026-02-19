@@ -112,7 +112,6 @@ public class Car
                     FontSize = 14,
                     FontStyle = FontStyles.Italic,
                     Margin = new Thickness(20),
-                    Foreground = System.Windows.Media.Brushes.Gray,
                     HorizontalAlignment = HorizontalAlignment.Center,
                     VerticalAlignment = VerticalAlignment.Center
                 };
