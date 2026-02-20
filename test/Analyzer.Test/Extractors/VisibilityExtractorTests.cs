@@ -1,6 +1,7 @@
 ﻿using Analyzer.Extractors;
 using Analyzer.Models;
 using Microsoft.CodeAnalysis.CSharp;
+using Shouldly;
 
 namespace Analyzer.Test.Extractors;
 
@@ -26,7 +27,7 @@ public class VisibilityExtractorTests
         var result = VisibilityExtractor.GetVisibilitySymbol(modifiers);
 
         // Assert
-        Assert.Equal(expectedVisibility, result);
+        result.ShouldBe(expectedVisibility);
     }
 
     [Fact]
@@ -42,7 +43,7 @@ public class VisibilityExtractorTests
         var result = VisibilityExtractor.GetVisibilitySymbol(modifiers);
 
         // Assert
-        Assert.Equal(Visibility.Private, result);
+        result.ShouldBe(Visibility.Private);
     }
 
     [Theory]
@@ -65,7 +66,7 @@ public class VisibilityExtractorTests
         var result = VisibilityExtractor.GetVisibilitySymbol(modifiers, defaultVis);
 
         // Assert
-        Assert.Equal(defaultVis, result);
+        result.ShouldBe(defaultVis);
     }
 
     [Theory]
@@ -83,7 +84,7 @@ public class VisibilityExtractorTests
         var result = VisibilityExtractor.GetAccessorType(modifier);
 
         // Assert
-        Assert.Equal(expectedAccessorType, result);
+        result.ShouldBe(expectedAccessorType);
     }
 
     [Fact]
@@ -96,6 +97,6 @@ public class VisibilityExtractorTests
         var result = VisibilityExtractor.GetAccessorType(modifier);
 
         // Assert
-        Assert.Equal(AccessorType.Get, result);
+        result.ShouldBe(AccessorType.Get);
     }
 }
