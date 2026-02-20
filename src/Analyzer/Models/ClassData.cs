@@ -29,7 +29,7 @@ public record PropertyData
     public string Name { get; set; } = null!;
     public string Type { get; set; } = null!;
     public Visibility Visibility { get; set; }
-    public List<AccessorData>? Accessors { get; set; }
+    public List<AccessorData> Accessors { get; set; } = null!;
     public bool IsStatic { get; set; } = false;
     public string? DefaultValue { get; set; }
 }

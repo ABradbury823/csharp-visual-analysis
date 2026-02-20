@@ -51,12 +51,15 @@ namespace Analyzer.Extractors
             {
                 var visibility = VisibilityExtractor.GetVisibilitySymbol(propDecl.Modifiers);
 
-                var accessors = propDecl.AccessorList?.Accessors.Select(accessor => new AccessorData
+                // if accessors are missing, this means an expression-bodied property, which has an implicit getter with the same visibility as the property itself
+                
+                var accessors = propDecl.AccessorList != null ? 
+                    propDecl.AccessorList.Accessors.Select(accessor => new AccessorData
                 {
                     Type = VisibilityExtractor.GetAccessorType(accessor.Keyword),
                     // accessor visibility defaults to property visibility if not explicitly specified
                     Visibility = VisibilityExtractor.GetVisibilitySymbol(accessor.Modifiers, visibility),
-                }).ToList();
+                }).ToList() : [new AccessorData { Type = AccessorType.Get, Visibility = visibility }];
 
                 properties.Add(new PropertyData
                 {
