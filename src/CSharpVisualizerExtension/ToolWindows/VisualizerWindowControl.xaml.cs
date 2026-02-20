@@ -1,4 +1,6 @@
-﻿using Analyzer.Models;
+﻿using Analyzer.Analyzers;
+using Analyzer.Extractors;
+using Analyzer.Models;
 using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
@@ -12,7 +14,22 @@ namespace CSharpVisualizerExtension.ToolWindows
         public VisualizerWindowControl()
         {
             InitializeComponent();
-            _projectAnalyzerService = new Services.ProjectAnalyzerService();
+
+            // TODO: extract this initialization to a different part of the codebase?
+
+            var fieldExtractor = new FieldExtractor();
+            var propertyExtractor = new PropertyExtractor();
+            var methodExtractor = new MethodExtractor();
+            var enumMemberExtractor = new EnumMemberExtractor();
+
+            var syntaxAnalyzer = new SyntaxAnalyzer(
+                new ClassAnalyzer(fieldExtractor, propertyExtractor, methodExtractor),
+                new StructAnalyzer(fieldExtractor, propertyExtractor, methodExtractor),
+                new InterfaceAnalyzer(propertyExtractor, methodExtractor),
+                new EnumAnalyzer(enumMemberExtractor));
+
+
+            _projectAnalyzerService = new Services.ProjectAnalyzerService(syntaxAnalyzer);
         }
 
         [System.Diagnostics.CodeAnalysis.SuppressMessage(

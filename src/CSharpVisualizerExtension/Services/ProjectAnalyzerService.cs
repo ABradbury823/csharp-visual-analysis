@@ -1,4 +1,4 @@
-﻿using Analyzer;
+﻿using Analyzer.Analyzers;
 using Analyzer.Models;
 using System.Collections.Generic;
 using System.IO;
@@ -6,8 +6,12 @@ using System.Threading.Tasks;
 
 namespace CSharpVisualizerExtension.Services
 {
-    internal class ProjectAnalyzerService
+    internal class ProjectAnalyzerService(ISyntaxAnalyzer syntaxAnalyzer)
     {
+
+        private readonly ISyntaxAnalyzer _syntaxAnalyzer = syntaxAnalyzer;
+
+        // TODO: refactor to return AnalysisResult
 
         /// <summary>
         /// Analyzes the specified C# source code and extracts information about the classes it contains.
@@ -17,7 +21,7 @@ namespace CSharpVisualizerExtension.Services
         /// classes are found.</returns>
         public List<ClassData> AnalyzeCode(string sourceCode)
         {
-            return SyntaxAnalyzerService.AnalyzeCode(sourceCode);
+            return _syntaxAnalyzer.AnalyzeCode(sourceCode).Classes;
         }
 
         /// <summary>
