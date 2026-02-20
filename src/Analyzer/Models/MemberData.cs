@@ -12,6 +12,37 @@ public record ClassData
 }
 
 [ExcludeFromCodeCoverage]
+public record StructData
+{
+    public string Name { get; set; } = null!;
+    public List<FieldData> Fields { get; set; } = null!;
+    public List<PropertyData> Properties { get; set; } = null!;
+    public List<MethodData> Methods { get; set; } = null!;
+}
+
+[ExcludeFromCodeCoverage]
+public record InterfaceData
+{
+    public string Name { get; set; } = null!;
+    public List<PropertyData> Properties { get; set; } = null!;
+    public List<MethodData> Methods { get; set; } = null!;
+}
+
+[ExcludeFromCodeCoverage]
+public record EnumData
+{
+    public string Name { get; set; } = null!;
+    public List<EnumMemberData> Members { get; set; } = null!;
+}
+
+[ExcludeFromCodeCoverage]
+public record EnumMemberData
+{
+    public string Name { get; set; } = null!;
+    public string? Value { get; set; }
+}
+
+[ExcludeFromCodeCoverage]
 public record FieldData
 {
     public string Name { get; set; } = null!;
