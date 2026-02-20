@@ -11,7 +11,7 @@ public class InterfaceAnalyzer(
     private readonly IPropertyExtractor _propertyExtractor = propertyExtractor;
     private readonly IMethodExtractor _methodExtractor = methodExtractor;
 
-    private const Visibility DefaultVisibility = Visibility.Public;
+    private const Visibility DefaultMemberVisibility = Visibility.Public;
 
     /// <summary>
     /// Determines whether this analyzer can handle the given member declaration. 
@@ -35,8 +35,8 @@ public class InterfaceAnalyzer(
         return new InterfaceData
         {
             Name = interfaceDecl.Identifier.Text,
-            Properties = _propertyExtractor.ExtractProperties(interfaceDecl, DefaultVisibility),
-            Methods = _methodExtractor.ExtractMethods(interfaceDecl, DefaultVisibility)
+            Properties = _propertyExtractor.ExtractProperties(interfaceDecl, DefaultMemberVisibility),
+            Methods = _methodExtractor.ExtractMethods(interfaceDecl, DefaultMemberVisibility)
         };
     }
 }

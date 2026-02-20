@@ -13,7 +13,7 @@ public class StructAnalyzer(
     private readonly IPropertyExtractor _propertyExtractor = propertyExtractor;
     private readonly IMethodExtractor _methodExtractor = methodExtractor;
 
-    private const Visibility DefaultVisibility = Visibility.Public;
+    private const Visibility DefaultMemberVisibility = Visibility.Public;
 
     /// <summary>
     /// Determines whether this analyzer can handle the given member declaration. 
@@ -37,9 +37,9 @@ public class StructAnalyzer(
         return new StructData
         {
             Name = structDecl.Identifier.Text,
-            Fields = _fieldExtractor.ExtractFields(structDecl, DefaultVisibility),
-            Properties = _propertyExtractor.ExtractProperties(structDecl, DefaultVisibility),
-            Methods = _methodExtractor.ExtractMethods(structDecl, DefaultVisibility)
+            Fields = _fieldExtractor.ExtractFields(structDecl, DefaultMemberVisibility),
+            Properties = _propertyExtractor.ExtractProperties(structDecl, DefaultMemberVisibility),
+            Methods = _methodExtractor.ExtractMethods(structDecl, DefaultMemberVisibility)
         };
     }
 }

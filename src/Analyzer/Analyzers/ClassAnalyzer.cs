@@ -13,7 +13,7 @@ public class ClassAnalyzer(
     private readonly IPropertyExtractor _propertyExtractor = propertyExtractor;
     private readonly IMethodExtractor _methodExtractor = methodExtractor;
 
-    private const Visibility DefaultVisibility = Visibility.Private;
+    private const Visibility DefaultMemberVisibility = Visibility.Private;
 
     /// <summary>
     /// Determines whether this analyzer can handle the given member declaration. 
@@ -37,9 +37,9 @@ public class ClassAnalyzer(
         return new ClassData
         {
             Name = classDecl.Identifier.Text,
-            Fields = _fieldExtractor.ExtractFields(classDecl, DefaultVisibility),
-            Properties = _propertyExtractor.ExtractProperties(classDecl, DefaultVisibility),
-            Methods = _methodExtractor.ExtractMethods(classDecl, DefaultVisibility)
+            Fields = _fieldExtractor.ExtractFields(classDecl, DefaultMemberVisibility),
+            Properties = _propertyExtractor.ExtractProperties(classDecl, DefaultMemberVisibility),
+            Methods = _methodExtractor.ExtractMethods(classDecl, DefaultMemberVisibility)
         };
     }
 }
