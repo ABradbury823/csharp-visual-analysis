@@ -96,11 +96,16 @@ namespace Analyzer.Extractors
                     {
                         Name = param.Identifier.Text,
                         Type = param.Type?.ToString(),
-                        DefaultValue = param.Default?.Value.ToString()
+                        DefaultValue = param.Default?.Value.ToString(),
+                        IsOptional = param.Default != null,
+                        IsRef = param.Modifiers.Any(m => m.Text == "ref"),
+                        IsOut = param.Modifiers.Any(m => m.Text == "out")
                     }).ToList(),
                     Visibility = VisibilityExtractor.GetVisibilitySymbol(methodDecl.Modifiers),
-                    IsStatic = methodDecl.Modifiers.Any(m => m.Text == "static")
-
+                    IsStatic = methodDecl.Modifiers.Any(m => m.Text == "static"),
+                    IsAbstract = methodDecl.Modifiers.Any(m => m.Text == "abstract"),
+                    IsVirtual = methodDecl.Modifiers.Any(m => m.Text == "virtual"),
+                    IsOverride = methodDecl.Modifiers.Any(m => m.Text == "override")
                 });
             }
 
