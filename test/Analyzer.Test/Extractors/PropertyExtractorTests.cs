@@ -161,8 +161,7 @@ public class PropertyExtractorTests
                 int Field;
                 int AnotherField;
 
-                int Property { get; set; }
-                
+                void Method() { }
             }";
         var classDecl = SyntaxHelper<ClassDeclarationSyntax>.GetMemberDeclaration(classCode);
         var defaultVisibility = SyntaxHelper<ClassDeclarationSyntax>.DefaultVisibility;
