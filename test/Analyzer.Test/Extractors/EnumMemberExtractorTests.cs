@@ -1,5 +1,6 @@
 ﻿using Analyzer.Extractors;
-using Microsoft.CodeAnalysis.CSharp;
+using Analyzer.Models;
+using Analyzer.Test.Utility;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Shouldly;
 
@@ -22,43 +23,56 @@ public class EnumMemberExtractorTests
         _extractor = new EnumMemberExtractor();
     }
 
-    private static EnumDeclarationSyntax GetEnumDeclaration(string sourceCode)
+    public static TheoryData<int, EnumMemberData> EnumMemberTestCases => new()
     {
-        var tree = CSharpSyntaxTree.ParseText(sourceCode, 
-            cancellationToken: TestContext.Current.CancellationToken);
-        var root = tree.GetRoot();
-        return root.DescendantNodes().OfType<EnumDeclarationSyntax>().First();
-    }
+        {
+            0, new EnumMemberData
+            {
+                Name = "FirstValue",
+                Value = null
+            }
+        },
+        {
+            1, new EnumMemberData
+            {
+                Name = "SecondValue",
+                Value = "2"
+            }
+        },
+        {
+            2, new EnumMemberData
+            {
+                Name = "ThirdValue",
+                Value = null
+            }
+        }
+    };
 
     [Fact]
     public void ExtractEnumMembers_ReturnsCorrectNumberOfMembers()
     {
         // Arrange
-        var enumDecl = GetEnumDeclaration(SampleEnumCode);
+        var enumDecl = SyntaxHelper<EnumDeclarationSyntax>.GetMemberDeclaration(SampleEnumCode);
 
         // Act
         var members = _extractor.ExtractEnumMembers(enumDecl);
 
         // Assert
-        members.Count.ShouldBe(3);
+        members.Count.ShouldBe(enumDecl.Members.Count);
     }
 
-    [Fact]
-    public void ExtractEnumMembers_ReturnsCorrectMemberNamesAndValues()
+    [Theory]
+    [MemberData(nameof(EnumMemberTestCases))]
+    public void ExtractEnumMembers_ReturnsCorrectMemberNamesAndValues(int index, EnumMemberData expected)
     {
         // Arrange
-        var enumDecl = GetEnumDeclaration(SampleEnumCode);
+        var enumDecl = SyntaxHelper<EnumDeclarationSyntax>.GetMemberDeclaration(SampleEnumCode);
 
         // Act
         var members = _extractor.ExtractEnumMembers(enumDecl);
 
         // Assert
-        members[0].Name.ShouldBe("FirstValue");
-        members[0].Value.ShouldBeNull();
-        members[1].Name.ShouldBe("SecondValue");
-        members[1].Value.ShouldBe("2");
-        members[2].Name.ShouldBe("ThirdValue");
-        members[2].Value.ShouldBeNull();
+        members[index].ShouldBe(expected);
     }
 
     [Fact]
@@ -69,12 +83,12 @@ public class EnumMemberExtractorTests
             public enum EmptyEnum
             {
             }";
-        var enumDecl = GetEnumDeclaration(emptyEnumCode);
+        var enumDecl = SyntaxHelper<EnumDeclarationSyntax>.GetMemberDeclaration(emptyEnumCode);
 
         // Act
         var members = _extractor.ExtractEnumMembers(enumDecl);
 
         // Assert
-        members.Count.ShouldBe(0);
+        members.ShouldBeEmpty();
     }
 }
