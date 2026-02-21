@@ -86,7 +86,7 @@ public class FieldExtractorTests
         var fields = _extractor.ExtractFields(classDecl, defaultVisibility);
 
         // Assert
-        fields.Count.ShouldBe(5);
+        fields.Count.ShouldBe(classDecl.Members.OfType<FieldDeclarationSyntax>().Count());
     }
 
     [Theory]
@@ -118,9 +118,9 @@ public class FieldExtractorTests
         var defaultVisibility = SyntaxHelper<InterfaceDeclarationSyntax>.DefaultVisibility;
 
         // Act
-        var members = _extractor.ExtractFields(interfaceDecl, defaultVisibility);
+        var fields = _extractor.ExtractFields(interfaceDecl, defaultVisibility);
 
         // Assert
-        members.ShouldBeEmpty();
+        fields.ShouldBeEmpty();
     }
 }

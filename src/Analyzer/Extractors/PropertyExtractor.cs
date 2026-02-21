@@ -29,7 +29,8 @@ public class PropertyExtractor() : IPropertyExtractor
                     Type = VisibilityExtractor.GetAccessorType(accessor.Keyword),
                     // accessor visibility defaults to property visibility if not explicitly specified
                     Visibility = VisibilityExtractor.GetVisibilitySymbol(accessor.Modifiers, visibility),
-                }).ToList() : [new AccessorData { Type = AccessorType.Get, Visibility = visibility }];
+                }).ToList() : 
+                [new AccessorData { Type = AccessorType.Get, Visibility = visibility }];
 
             properties.Add(new PropertyData
             {
