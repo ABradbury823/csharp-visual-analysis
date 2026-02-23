@@ -63,7 +63,8 @@ public class EnumAnalyzerTests
 
         // Assert
         result.Name.ShouldBe("TestEnum");
-        result.Members.Count.ShouldBe(2);
+        result.Members.ShouldContain(m => m.Name == "FirstValue");
+        result.Members.ShouldContain(m => m.Name == "SecondValue");
         enumMemberExtractorMock.Verify(e => e.ExtractEnumMembers(enumDecl), Times.Once);
     }
 
