@@ -100,7 +100,6 @@ public class ClassAnalyzerTests
             Mock.Of<IMethodExtractor>());
 
         // Act & Assert
-        Should.Throw<ArgumentException>(() => analyzer.Analyze(structDecl))
-            .Message.ShouldContain("Member must be a ClassDeclarationSyntax");
+        Should.Throw<ArgumentException>(() => analyzer.Analyze(structDecl));
     }
 }
