@@ -27,7 +27,6 @@ public class SyntaxAnalyzer(
         var root = tree.GetCompilationUnitRoot();
 
         // Get all classes in the code
-        // MAKE SURE THIS ACTUALLY RETIREVES THE RIGHT ELEMENTS OF THE FILE
         var members = root.DescendantNodes()
             .OfType<MemberDeclarationSyntax>()
             .ToList();
