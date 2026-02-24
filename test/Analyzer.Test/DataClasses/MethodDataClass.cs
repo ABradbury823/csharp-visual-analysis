@@ -51,26 +51,25 @@ public class SampleClass
             ReturnType = "string",
             Visibility = Visibility.Private,
             Parameters =
-                [
-                    new ParameterData
-                    {
-                        Name = "param",
-                        Type = "int"
-                    }
-                ]
+            [
+                new ParameterData
+                {
+                    Name = "param",
+                    Type = "int"
+                }
+            ]
         });
         Add(3, new MethodData
         {
             Name = "ProtectedOverrideMethod",
-                ReturnType = "void",
-                Visibility = Visibility.Protected,
-                IsOverride = true,
-                Parameters =
-                [
-                    // no parameters
-                ]
-            }
-        );
+            ReturnType = "void",
+            Visibility = Visibility.Protected,
+            IsOverride = true,
+            Parameters =
+            [
+                // no parameters
+            ]
+        });
         Add(4, new MethodData
         {
             Name = "InternalAbstractMethod",
