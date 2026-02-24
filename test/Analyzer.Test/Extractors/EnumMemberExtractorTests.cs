@@ -1,5 +1,6 @@
 ﻿using Analyzer.Extractors;
 using Analyzer.Models;
+using Analyzer.Test.DataClasses;
 using Analyzer.Test.Utility;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Shouldly;
@@ -10,43 +11,10 @@ public class EnumMemberExtractorTests
 {
     private readonly EnumMemberExtractor _extractor;
 
-    private const string SampleEnumCode = @"
-        public enum SampleEnum
-        {
-            FirstValue,
-            SecondValue = 2,
-            ThirdValue
-        }";
-
     public EnumMemberExtractorTests()
     {
         _extractor = new EnumMemberExtractor();
     }
-
-    public static TheoryData<int, EnumMemberData> EnumMemberTestCases => new()
-    {
-        {
-            0, new EnumMemberData
-            {
-                Name = "FirstValue",
-                Value = null
-            }
-        },
-        {
-            1, new EnumMemberData
-            {
-                Name = "SecondValue",
-                Value = "2"
-            }
-        },
-        {
-            2, new EnumMemberData
-            {
-                Name = "ThirdValue",
-                Value = null
-            }
-        }
-    };
 
     [Fact]
     public void ExtractEnumMembers_ReturnsCorrectNumberOfMembers()
@@ -62,11 +30,12 @@ public class EnumMemberExtractorTests
     }
 
     [Theory]
-    [MemberData(nameof(EnumMemberTestCases))]
+    [ClassData(typeof(EnumDataClass))]
     public void ExtractEnumMembers_ReturnsCorrectMemberNamesAndValues(int index, EnumMemberData expected)
     {
         // Arrange
-        var enumDecl = SyntaxHelper<EnumDeclarationSyntax>.GetMemberDeclaration(SampleEnumCode);
+        var enumDecl = SyntaxHelper<EnumDeclarationSyntax>.GetMemberDeclaration(
+            EnumDataClass.SampleEnumCode);
 
         // Act
         var members = _extractor.ExtractEnumMembers(enumDecl);
