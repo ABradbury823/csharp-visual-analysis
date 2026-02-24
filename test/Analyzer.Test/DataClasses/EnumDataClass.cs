@@ -2,7 +2,7 @@
 
 namespace Analyzer.Test.DataClasses;
 
-public class EnumDataClass :TheoryData<int, EnumMemberData>
+public class EnumDataClass : TheoryData<int, EnumMemberData>
 {
     public static readonly string SampleEnumCode = @"
 public enum SampleEnum

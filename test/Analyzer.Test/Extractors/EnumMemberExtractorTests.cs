@@ -20,7 +20,7 @@ public class EnumMemberExtractorTests
     public void ExtractEnumMembers_ReturnsCorrectNumberOfMembers()
     {
         // Arrange
-        var enumDecl = SyntaxHelper<EnumDeclarationSyntax>.GetMemberDeclaration(SampleEnumCode);
+        var enumDecl = SyntaxHelper<EnumDeclarationSyntax>.GetMemberDeclaration(EnumDataClass.SampleEnumCode);
 
         // Act
         var members = _extractor.ExtractEnumMembers(enumDecl);
