@@ -96,9 +96,9 @@ public class Car
                 }
 
                 // TODO: change to file/directory analysis instead of hardcoded code analysis
-                var classData = _projectAnalyzerService.AnalyzeCode(sampleCode);
+                var analysisResult = _projectAnalyzerService.AnalyzeCode(sampleCode);
 
-                RenderClassData(classData);
+                RenderClassData(analysisResult.Classes);
             }
             catch (System.IO.IOException iex)
             {
