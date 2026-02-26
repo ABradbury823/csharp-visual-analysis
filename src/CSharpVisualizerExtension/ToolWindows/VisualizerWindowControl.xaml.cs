@@ -2,6 +2,7 @@
 using Analyzer.Extractors;
 using Analyzer.Models;
 using System.Collections.Generic;
+using System.Security.Policy;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -38,65 +39,16 @@ namespace CSharpVisualizerExtension.ToolWindows
             Justification = "Event handler method requires void return type. Exceptions are handled in method.")]
         private async void AnalyzeButton_Click(object sender, RoutedEventArgs e)
         {
-            // TODO: will move over to loading a project/solution instead of analyzing hardcoded code
-
-            const string sampleCode = @"using System;
-using System.Collections;
-using System.Linq;
-using System.Text;
-
-namespace CoolCarz;
-
-public enum CarType
-{
-    Sedan,
-    Coupe,
-    Hatchback,
-    SUV,
-    Truck,
-    Convertible
-}
-
-public class Car
-{
-    private static readonly string Manufacturer = ""CoolCarz Motors."";
-
-    public const int NumberOfWheels = 4;
-
-    public string Make { get; private set; }
-    public string Model { get; private set; }
-    public int Year { get; private set; }
-    public CarType Type { get; private set; }
-
-    public Car(string make, string model, int year, CarType type)
-    {
-        Make = make;
-        Model = model;
-        Year = year;
-        Type = type;
-    }
-
-    public void DisplayInfo(ConsoleColor color = ConsoleColor.Green)
-    {
-        Console.ForegroundColor = color;
-        Console.WriteLine($""Manufacturer: {Manufacturer}"");
-        Console.WriteLine($""Car Name: {Year} {Make} {Model}"");
-        Console.WriteLine(""Additional specs:"");
-        Console.WriteLine($""Number of Wheels: {NumberOfWheels}"");
-        Console.WriteLine($""- Type: {Type}"");
-    }
-}";
-
             try
             {
-                if (!_projectAnalyzerService.ValidateSourceCode(sampleCode))
-                {
-                    await VS.MessageBox.ShowWarningAsync("Invalid Code", "Source code cannot be empty.");
-                    return;
-                }
+                // TODO: be able to validate source code files before analysis completes
+                //if (!_projectAnalyzerService.ValidateSourceCode(sampleCode))
+                //{
+                //    await VS.MessageBox.ShowWarningAsync("Invalid Code", "Source code cannot be empty.");
+                //    return;
+                //}
 
-                // TODO: change to file/directory analysis instead of hardcoded code analysis
-                var analysisResult = _projectAnalyzerService.AnalyzeCode(sampleCode);
+                var analysisResult = await _projectAnalyzerService.AnalyzeDirectoryAsync("./");
 
                 RenderClassData(analysisResult.Classes);
             }
