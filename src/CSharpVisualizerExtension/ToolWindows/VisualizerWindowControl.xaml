@@ -3,10 +3,6 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-             xmlns:imaging="clr-namespace:Microsoft.VisualStudio.Imaging;assembly=Microsoft.VisualStudio.Imaging"
-             xmlns:theming="clr-namespace:Microsoft.VisualStudio.PlatformUI;assembly=Microsoft.VisualStudio.Imaging"
-             xmlns:util="clr-namespace:Microsoft.VisualStudio.PlatformUI;assembly=Microsoft.VisualStudio.Utilities"
-             xmlns:catalog="clr-namespace:Microsoft.VisualStudio.Imaging;assembly=Microsoft.VisualStudio.ImageCatalog"
              xmlns:toolkit="clr-namespace:Community.VisualStudio.Toolkit;assembly=Community.VisualStudio.Toolkit"
              toolkit:Themes.UseVsTheme="True"
              mc:Ignorable="d"
@@ -20,21 +16,17 @@
         </Grid.RowDefinitions>
 
         <!-- Toolbar -->
-        <Border Grid.Row="0" Background="#F0F0F0" Padding="10">
+        <Border Grid.Row="0" Padding="10">
             <StackPanel Orientation="Horizontal">
                 <Button Content="Analyze Sample Code"
-                    Click="AnalyzeButton_Click"
-                    Padding="15,8"
-                    FontSize="14"
-                    FontWeight="SemiBold"/>
+                    Click="AnalyzeButton_Click"/>
             </StackPanel>
         </Border>
 
         <!-- Diagram Display Area -->
         <ScrollViewer Grid.Row="1"
                   HorizontalScrollBarVisibility="Auto"
-                  VerticalScrollBarVisibility="Auto"
-                  Background="#E8E8E8">
+                  VerticalScrollBarVisibility="Auto">
             <WrapPanel x:Name="DiagramCanvas"
                    Margin="20"
                    HorizontalAlignment="Left"

@@ -1,9 +1,11 @@
 ﻿using Analyzer.Models;
+using System.Collections.Generic;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 
-namespace VisualizerApp.Controls
+namespace CSharpVisualizerExtension.Controls
 {
     // alias Visibility due to name conflict with System.Windows.Visibility
     using AccessModifier = Analyzer.Models.Visibility;
@@ -102,7 +104,6 @@ namespace VisualizerApp.Controls
             var textBlock = new TextBlock
             {
                 Text = text,
-                FontFamily = new FontFamily("Consolas"),
                 FontSize = 12,
                 Margin = new Thickness(0, 2, 0, 2)
             };
