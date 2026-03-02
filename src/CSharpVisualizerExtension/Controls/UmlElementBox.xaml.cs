@@ -11,11 +11,23 @@ namespace CSharpVisualizerExtension.Controls
     using AccessModifier = Analyzer.Models.Visibility;
 
     /// <summary>
-    /// Interaction logic for UmlClassBox.xaml
+    /// Distinguishes between different types of UML elements that can be displayed 
+    /// in the UML diagram, such as classes, interfaces, structs, and enums.
     /// </summary>
-    public partial class UmlClassBox : UserControl
+    public enum UmlElementKind
     {
-        public UmlClassBox()
+        Class,
+        Interface,
+        Struct,
+        Enum
+    }
+
+    /// <summary>
+    /// Interaction logic for UmlElementBox.xaml
+    /// </summary>
+    public partial class UmlElementBox : UserControl
+    {
+        public UmlElementBox()
         {
             InitializeComponent();
         }

@@ -19,6 +19,8 @@ namespace CSharpVisualizerExtension
         {
             await this.RegisterCommandsAsync();
 
+            // TODO: move syntax analyzer service initialization here?
+
             this.RegisterToolWindows();
         }
     }
