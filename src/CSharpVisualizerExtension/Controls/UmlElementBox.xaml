@@ -15,37 +15,55 @@
     <Border BorderThickness="2" CornerRadius="3">
         <Grid>
             <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
-                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/> <!-- Header (stereotype + name) -->
+                <RowDefinition Height="Auto"/> <!-- Separator -->
+                <RowDefinition Height="Auto"/> <!-- Fields section -->
+                <RowDefinition Height="Auto"/> <!-- Methods section -->
+                <RowDefinition Height="Auto"/> <!-- Enum members section (hidden by default) -->
             </Grid.RowDefinitions>
             
-            <!-- Class Name Header -->
-            <Border Grid.Row="0" Background="#4A90D9" Padding="10,8">
-                <TextBlock x:Name="ClassNameText"
-                           Text="ClassName"
-                           FontSize="16"
-                           FontWeight="Bold"
-                           Foreground="White"
-                           HorizontalAlignment="Center"/>
+            <!-- Element Header Section -->
+            <Border Grid.Row="0" Padding="10,8">
+                <StackPanel x:Name="HeaderSection">
+                    <TextBlock x:Name="StereotypeText"
+                               Text="&lt;&lt;stereotype&gt;&gt;"
+                               FontSize="14"
+                               FontStyle="Italic"
+                               HorizontalAlignment="Center"
+                               Visibility="Collapsed"/>
+                    <TextBlock x:Name="ClassNameText"
+                               Text="ClassName"
+                               FontSize="16"
+                               FontWeight="Bold"
+                               HorizontalAlignment="Center"/>
+                </StackPanel>
             </Border>
             
             <!-- Separator after class name -->
             <Rectangle Grid.Row="1" Height="2"/>
 
-            <!-- Fields Section -->
-            <StackPanel Grid.Row="2" x:Name="FieldsPanel" Margin="8,6">
+            <!-- Fields Section (hidden by interfaces and enums) -->
+            <StackPanel Grid.Row="2" x:Name="FieldsSection">
+                <StackPanel  x:Name="FieldsPanel" Margin="8,6">
                 <!-- Fields will be added dynamically in code-behind -->
+                </StackPanel>
+
+                <!-- Separator after fields -->
+                <Rectangle Height="2" />
+            </StackPanel>
+            
+
+            <!-- Methods Section (hidden by enums) -->
+            <StackPanel Grid.Row="3" x:Name="MethodsSection">
+                <StackPanel x:Name="MethodsPanel" Margin="8,6">
+                    <!-- Methods will be added dynamically in code-behind -->
+                </StackPanel>
             </StackPanel>
 
-            <!-- Separator after fields -->
-            <Rectangle Grid.Row="3" Height="2" />
-
-            <!-- Methods Section -->
-            <StackPanel Grid.Row="4" x:Name="MethodsPanel" Margin="8,6">
-                <!-- Methods will be added dynamically in code-behind -->
+            <StackPanel Grid.Row="4" x:Name="EnumMembersSection" Visibility="Collapsed">
+                <StackPanel x:Name="EnumMembersPanel" Margin="8,6">
+                    <!-- Enum members will be added dynamically in code-behind -->
+                </StackPanel>
             </StackPanel>
         </Grid>
     </Border>
