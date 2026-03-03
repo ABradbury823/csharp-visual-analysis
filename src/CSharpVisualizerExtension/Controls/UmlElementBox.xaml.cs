@@ -31,6 +31,8 @@ namespace CSharpVisualizerExtension.Controls
         {
             InitializeComponent();
         }
+        
+        // TODO: does not currently display properties, but could be added in the future by adding a new section for properties and rendering them similarly to fields and methods
 
         /// <summary>
         /// Updates the UI to display the specified class data, including its name, fields, and methods.
@@ -38,10 +40,117 @@ namespace CSharpVisualizerExtension.Controls
         /// <param name="classData">The class data to display. Must not be null.</param>
         public void SetClassData(ClassData classData)
         {
-            ClassNameText.Text = classData.Name;
+            ConfigureElement(
+                UmlElementKind.Class, 
+                classData.Name, 
+                fields: classData.Fields, 
+                methods: classData.Methods);
+        }
 
-            RenderFields(classData.Fields);
-            RenderMethods(classData.Methods);
+        /// <summary>
+        /// Configures the element box to display the specified struct data, including its name, fields, and methods.
+        /// </summary>
+        /// <param name="structData">The struct data to display. Must not be null.</param>
+        public void SetStructData(StructData structData)
+        {
+            ConfigureElement(
+                UmlElementKind.Struct,
+                structData.Name,
+                fields: structData.Fields,
+                methods: structData.Methods);
+        }
+
+        /// <summary>
+        /// Configures the element box to display the specified interface data, including its name and methods.
+        /// </summary>
+        /// <param name="interfaceData">The interface data to display. Must not be null.</param>
+        public void SetInterfaceData(InterfaceData interfaceData)
+        {
+            ConfigureElement(
+                UmlElementKind.Interface,
+                interfaceData.Name,
+                methods: interfaceData.Methods);
+        }
+
+        /// <summary>
+        /// Configures the element box to display the specified enum data, including its name and member values.
+        /// </summary>
+        /// <param name="enumData">The enum data to display. Must not be null.</param>
+        public void SetEnumData(EnumData enumData)
+        {
+            ConfigureElement(
+                UmlElementKind.Enum,
+                enumData.Name,
+                enumMembers: enumData.Members);
+        }
+
+        /// <summary>
+        /// Helper method to configure the UI elements based on the specified UML element kind and its associated data, such as fields, methods, or enum members.
+        /// </summary>
+        /// <param name="kind">The kind of UML element to display.</param>
+        /// <param name="name">The name of the UML element.</param>
+        /// <param name="fields">A list of <see cref="FieldData"/> objects representing the fields of the UML element.</param>
+        /// <param name="methods">A list of <see cref="MethodData"/> objects representing the methods of the UML element.</param>
+        /// <param name="enumMembers">A list of <see cref="EnumMemberData"/> objects representing the enum members of the UML element.</param>
+        private void ConfigureElement(
+            UmlElementKind kind, 
+            string name,
+            List<FieldData> fields = null,
+            List<MethodData> methods = null,
+            List<EnumMemberData> enumMembers = null)
+        {
+            ElementNameText.Text = name;
+            SetStereotype(kind);
+
+            if(fields != null)
+            {
+                FieldsSection.Visibility = System.Windows.Visibility.Visible;
+                RenderFields(fields);
+            }
+            else
+            {
+                FieldsSection.Visibility = System.Windows.Visibility.Collapsed;
+            }
+
+            if (methods != null)
+            {
+                MethodsSection.Visibility = System.Windows.Visibility.Visible;
+                RenderMethods(methods);
+            }
+            else
+            {
+                MethodsSection.Visibility = System.Windows.Visibility.Collapsed;
+            }
+
+            if(enumMembers != null)
+            {
+                EnumMembersSection.Visibility = System.Windows.Visibility.Visible;
+                RenderEnumMembers(enumMembers);
+            }
+            else
+            {
+                EnumMembersSection.Visibility = System.Windows.Visibility.Collapsed;
+            }
+        }
+
+        /// <summary>
+        /// Sets the stereotype text based on the specified UML element kind, using standard UML notation for interfaces, structs, and enums.
+        /// </summary>
+        /// <remarks>For classes, no stereotype is applied. The stereotype text block is shown or hidden based on whether a stereotype is applicable to the given kind.</remarks>
+        /// <param name="kind">The kind of UML element for which to set the stereotype.</param>
+        private void SetStereotype(UmlElementKind kind)
+        {
+            string stereotype = kind switch
+            {
+                UmlElementKind.Interface => "«interface»",
+                UmlElementKind.Struct => "«struct»",
+                UmlElementKind.Enum => "«enum»",
+                _ => string.Empty
+            };
+            StereotypeText.Text = stereotype;
+            StereotypeText.Visibility = string.IsNullOrEmpty(stereotype) ?
+                System.Windows.Visibility.Collapsed : 
+                System.Windows.Visibility.Visible;
         }
 
         /// <summary>
@@ -73,6 +182,23 @@ namespace CSharpVisualizerExtension.Controls
         }
 
         /// <summary>
+        /// Returns a comma-separated list of modifiers that apply to the specified field.
+        /// </summary>
+        /// <param name="field">The field for which to retrieve the applicable modifiers.</param>
+        /// <returns>A comma-separated string containing the modifiers for the field, such as "static", "readonly", or "const".
+        /// Returns an empty string if the field has no modifiers.</returns>
+        private string GetFieldModifiers(FieldData field)
+        {
+            var modifiers = new List<string>();
+
+            if (field.IsStatic) modifiers.Add("static");
+            if (field.IsReadOnly) modifiers.Add("readonly");
+            if (field.IsConstant) modifiers.Add("const");
+
+            return string.Join(", ", modifiers);
+        }
+
+        /// <summary>
         /// Renders the list of methods in the methods panel, displaying each method's signature and visibility.
         /// </summary>
         /// <remarks>If the list is empty, a placeholder indicating that no methods are available is
@@ -98,6 +224,46 @@ namespace CSharpVisualizerExtension.Controls
 
                 var textBlock = CreateMemberText(displayText, method.IsStatic);
                 MethodsPanel.Children.Add(textBlock);
+            }
+        }
+
+        /// <summary>
+        /// Formats a list of method parameters into a single string representation suitable for display.
+        /// </summary>
+        /// <param name="parameters">A list of <see cref="ParameterData"/> objects representing the parameters to format. Each object should
+        /// specify the parameter name, type, and optionally a default value.</param>
+        /// <returns>A comma-separated string where each parameter is represented as 'name : type' and includes a default value
+        /// assignment if specified. Returns an empty string if the list is empty.</returns>
+        private string FormatMethodParameters(List<ParameterData> parameters)
+        {
+            return string.Join(", ", parameters.Select(p =>
+                    // name: type, add default value if present
+                    $"{p.Name} : {p.Type ?? "unknown"}" +
+                    $"{(p.DefaultValue != null ? $" = {p.DefaultValue}" : "")}"));
+        }
+
+        /// <summary>
+        /// Renders the list of enum members in the enum members panel, displaying each member's name and value (if available).
+        /// </summary>
+        /// <remarks>If the list is empty, a placeholder indicating that no enum members are available is
+        /// shown. This method clears any previously rendered enum members before displaying the new list.</remarks>
+        /// <param name="enumMembers">A list of <see cref="EnumMemberData"/> objects representing the enum members to display.</param>
+        private void RenderEnumMembers(List<EnumMemberData> enumMembers)
+        {
+            EnumMembersPanel.Children.Clear();
+
+            if (enumMembers.Count == 0)
+            {
+                EnumMembersPanel.Children.Add(CreateMemberText("(no members)", isPlaceholder: true));
+                return;
+            }
+
+            foreach (var member in enumMembers)
+            {
+                string displayText = member.Name +
+                    (member.Value != null ? $" = {member.Value}" : "");
+                var textBlock = CreateMemberText(displayText);
+                EnumMembersPanel.Children.Add(textBlock);
             }
         }
 
@@ -149,39 +315,6 @@ namespace CSharpVisualizerExtension.Controls
                 AccessModifier.Internal => "~",
                 _ => "-"
             };
-        }
-
-        /// <summary>
-        /// Returns a comma-separated list of modifiers that apply to the specified field.
-        /// </summary>
-        /// <param name="field">The field for which to retrieve the applicable modifiers.</param>
-        /// <returns>A comma-separated string containing the modifiers for the field, such as "static", "readonly", or "const".
-        /// Returns an empty string if the field has no modifiers.</returns>
-        private string GetFieldModifiers(FieldData field)
-        {
-            var modifiers = new List<string>();
-
-            if (field.IsStatic) modifiers.Add("static");
-            if (field.IsReadOnly) modifiers.Add("readonly");
-            if (field.IsConstant) modifiers.Add("const");
-
-            return string.Join(", ", modifiers);
-        }
-
-        /// <summary>
-        /// Formats a list of method parameters into a single string representation suitable for display.
-        /// </summary>
-        /// <param name="parameters">A list of <see cref="ParameterData"/> objects representing the parameters to format. Each object should
-        /// specify the parameter name, type, and optionally a default value.</param>
-        /// <returns>A comma-separated string where each parameter is represented as 'name : type' and includes a default value
-        /// assignment if specified. Returns an empty string if the list is empty.</returns>
-        private string FormatMethodParameters(List<ParameterData> parameters)
-        {
-            return string.Join(", ", parameters.Select(p =>
-                    // name: type, add default value if present
-                    $"{p.Name} : {p.Type ?? "unknown"}" +
-                    $"{(p.DefaultValue != null ? $" = {p.DefaultValue}" : "")}"
-                ));
         }
     }
 }

@@ -31,8 +31,8 @@
                                FontStyle="Italic"
                                HorizontalAlignment="Center"
                                Visibility="Collapsed"/>
-                    <TextBlock x:Name="ClassNameText"
-                               Text="ClassName"
+                    <TextBlock x:Name="ElementNameText"
+                               Text="ElementName"
                                FontSize="16"
                                FontWeight="Bold"
                                HorizontalAlignment="Center"/>
