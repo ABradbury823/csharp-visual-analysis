@@ -100,21 +100,97 @@ public class ProjectAnalyzerServiceTests
     }
     #endregion
 
+    #region AnalyzeDirectoryAsync
+
     [Fact]
-    public async Task AnalyzeDirectoryAsync_ThrowsException_WhenDirectoryDoesNotExist()
+    public async Task AnalyzeDirectoryAsync_ThrowsDirectoryNotFoundException_WhenDirectoryDoesNotExist()
     {
         // Arrange
-        var mockSyntaxAnalyzer = new Mock<ISyntaxAnalyzer>();
-        var projectAnalyzerService = new ProjectAnalyzerService(mockSyntaxAnalyzer.Object);
         var nonExistentDirectoryPath = "./this/directory/does/not/exist";
 
         // Act & Assert
         await Should.ThrowAsync<DirectoryNotFoundException>(async () =>
         {
-            await projectAnalyzerService.AnalyzeDirectoryAsync(nonExistentDirectoryPath);
+            await _service.AnalyzeDirectoryAsync(nonExistentDirectoryPath);
         });
-        mockSyntaxAnalyzer.Verify(sa => sa.AnalyzeCode(It.IsAny<string>()), Times.Never);
+        _syntaxAnalyzerMock.Verify(sa => sa.AnalyzeCode(It.IsAny<string>()), Times.Never);
     }
+
+    [Fact]
+    public async Task AnalyzeDirectoryAsync_ShouldAnalyzeAllCsFilesIncludingSubdirectories()
+    {
+        // Arrange
+        _syntaxAnalyzerMock
+            .Setup(sa => sa.AnalyzeCode(It.IsAny<string>()))
+            .Returns(new AnalysisResult());
+
+        // Act
+        var result = await _service.AnalyzeDirectoryAsync(TestDataDirectory);
+
+        // Assert — TestData contains SampleClass.cs, SampleEnum.cs, and SubFolder/SampleInterface.cs
+        _syntaxAnalyzerMock.Verify(sa => sa.AnalyzeCode(It.IsAny<string>()), Times.Exactly(4));
+    }
+
+    [Fact]
+    public async Task AnalyzeDirectoryAsync_ShouldAggregateResultsFromAllFiles()
+    {
+        // Arrange
+        var projectAnalyzerDataClass = new ProjectAnalyzerDataClass();
+        var expectedResult = projectAnalyzerDataClass.ToDictionary(kv => kv.Data.Item1, kv => kv.Data.Item2);
+        var classResult = expectedResult["SampleClass.cs"];
+        var structResult = expectedResult["SampleStruct.cs"];
+        var enumResult = expectedResult["SampleEnum.cs"];
+        var interfaceResult = expectedResult["SubFolder/SampleInterface.cs"];
+
+        _syntaxAnalyzerMock
+            .Setup(sa => sa.AnalyzeCode(It.Is<string>(s => s.Contains("class SampleClass"))))
+            .Returns(classResult);
+        _syntaxAnalyzerMock
+            .Setup(sa => sa.AnalyzeCode(It.Is<string>(s => s.Contains("struct SampleStruct"))))
+            .Returns(structResult);
+        _syntaxAnalyzerMock
+            .Setup(sa => sa.AnalyzeCode(It.Is<string>(s => s.Contains("enum SampleEnum"))))
+            .Returns(enumResult);
+        _syntaxAnalyzerMock 
+            .Setup(sa => sa.AnalyzeCode(It.Is<string>(s => s.Contains("interface ISampleInterface"))))
+            .Returns(interfaceResult);
+
+        // Act
+        var result = await _service.AnalyzeDirectoryAsync(TestDataDirectory);
+
+        // Assert
+        result.Classes.Count.ShouldBe(1);
+        result.Classes[0].Name.ShouldBe("SampleClass");
+
+        result.Structs.Count.ShouldBe(1);
+        result.Structs[0].Name.ShouldBe("SampleStruct");
+
+        result.Enums.Count.ShouldBe(1);
+        result.Enums[0].Name.ShouldBe("SampleEnum");
+
+        result.Interfaces.Count.ShouldBe(1);
+        result.Interfaces[0].Name.ShouldBe("ISampleInterface");
+    }
+
+    [Fact]
+    public async Task AnalyzeDirectoryAsync_ShouldReturnEmptyResult_WhenNoElementsFound()
+    {
+        // Arrange
+        _syntaxAnalyzerMock
+            .Setup(sa => sa.AnalyzeCode(It.IsAny<string>()))
+            .Returns(new AnalysisResult());
+
+        // Act
+        var result = await _service.AnalyzeDirectoryAsync(TestDataDirectory);
+
+        // Assert
+        result.Classes.ShouldBeEmpty();
+        result.Structs.ShouldBeEmpty();
+        result.Interfaces.ShouldBeEmpty();
+        result.Enums.ShouldBeEmpty();
+    }
+
+    #endregion
 
     #region ValidateSourceCode
     [Fact]
