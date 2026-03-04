@@ -8,35 +8,61 @@ namespace CSharpVisualizerExtension.Test.Services;
 
 public class ProjectAnalyzerServiceTests
 {
+    private const string TestDataDirectory = "TestData";
+
+    private readonly Mock<ISyntaxAnalyzer> _syntaxAnalyzerMock;
+    private readonly ProjectAnalyzerService _service;
+
+    public ProjectAnalyzerServiceTests()
+    {
+        _syntaxAnalyzerMock = new Mock<ISyntaxAnalyzer>();
+        _service = new ProjectAnalyzerService(_syntaxAnalyzerMock.Object);
+    }
+
+    #region AnalyzeCode
     [Fact]
     public void AnalyzeCode_ShouldReturnExpectedAnalysisResult()
     {
         // Arrange
-        var mockSyntaxAnalyzer = new Mock<ISyntaxAnalyzer>();
-        var expectedAnalysisResult = new AnalysisResult
+        var expectedResult = new AnalysisResult
         {
-            Classes =
-            [
-                new ClassData
-                {
-                    Name = "TestClass",
-                    Fields = [],
-                    Properties = [],
-                    Methods = []
-                }
-            ]
+            Classes = [new ClassData { Name = "TestClass", Fields = [], Properties = [], Methods = [] }],
+            Structs = [new StructData { Name = "TestStruct", Fields = [], Properties = [], Methods = [] }],
+            Interfaces = [new InterfaceData { Name = "ITestInterface", Properties = [], Methods = [] }],
+            Enums = [new EnumData { Name = "TestEnum", Members = [] }]
         };
-        mockSyntaxAnalyzer.Setup(sa => sa.AnalyzeCode(It.IsAny<string>())).Returns(expectedAnalysisResult);
-        var projectAnalyzerService = new ProjectAnalyzerService(mockSyntaxAnalyzer.Object);
+        _syntaxAnalyzerMock
+            .Setup(sa => sa.AnalyzeCode(It.IsAny<string>()))
+            .Returns(expectedResult);
         var sourceCode = "public class TestClass { }";
 
         // Act
-        var result = projectAnalyzerService.AnalyzeCode(sourceCode);
-        
+        var result = _service.AnalyzeCode(sourceCode);
+
         // Assert
-        result.ShouldBeSameAs(expectedAnalysisResult);
-        mockSyntaxAnalyzer.Verify(sa => sa.AnalyzeCode(sourceCode), Times.Once);
+        result.ShouldBeSameAs(expectedResult);
+        _syntaxAnalyzerMock.Verify(sa => sa.AnalyzeCode(sourceCode), Times.Once);
     }
+
+    [Fact]
+    public void AnalyzeCode_ShouldReturnEmptyAnalysisResult_WhenNoElements()
+    {
+        // Arrange
+        var emptyResult = new AnalysisResult();
+        _syntaxAnalyzerMock
+            .Setup(sa => sa.AnalyzeCode(It.IsAny<string>()))
+            .Returns(emptyResult);
+
+        // Act 
+        var result = _service.AnalyzeCode("// no types here");
+
+        // Assert
+        result.Classes.ShouldBeEmpty();
+        result.Structs.ShouldBeEmpty();
+        result.Interfaces.ShouldBeEmpty();
+        result.Enums.ShouldBeEmpty();
+    } 
+    #endregion
 
     [Fact]
     public async Task AnalyzeFileAsync_ThrowsException_WhenFileDoesNotExist()
