@@ -1,6 +1,7 @@
 ﻿using Analyzer.Analyzers;
 using Analyzer.Models;
 using CSharpVisualizerExtension.Services;
+using CSharpVisualizerExtension.Test.DataClasses;
 using Moq;
 using Shouldly;
 
@@ -61,24 +62,43 @@ public class ProjectAnalyzerServiceTests
         result.Structs.ShouldBeEmpty();
         result.Interfaces.ShouldBeEmpty();
         result.Enums.ShouldBeEmpty();
-    } 
+    }
     #endregion
 
+    #region AnalyzeFileAsync
     [Fact]
     public async Task AnalyzeFileAsync_ThrowsException_WhenFileDoesNotExist()
     {
         // Arrange
-        var mockSyntaxAnalyzer = new Mock<ISyntaxAnalyzer>();
-        var projectAnalyzerService = new ProjectAnalyzerService(mockSyntaxAnalyzer.Object);
         var nonExistentFilePath = "nonexistentfile.cs";
 
         // Act & Assert
         await Should.ThrowAsync<FileNotFoundException>(async () =>
         {
-            await projectAnalyzerService.AnalyzeFileAsync(nonExistentFilePath);
+            await _service.AnalyzeFileAsync(nonExistentFilePath);
         });
-        mockSyntaxAnalyzer.Verify(sa => sa.AnalyzeCode(It.IsAny<string>()), Times.Never);
+        _syntaxAnalyzerMock.Verify(sa => sa.AnalyzeCode(It.IsAny<string>()), Times.Never);
     }
+
+    [Theory]
+    [ClassData(typeof(ProjectAnalyzerDataClass))]
+    public async Task AnalyzeFileAsync_ShouldReturnExpectedResult(string filePath, AnalysisResult expectedResult)
+    {
+        // Arrange
+        var fullFilePath = Path.Combine(TestDataDirectory, filePath);
+        var sourceCode = File.ReadAllText(fullFilePath);
+        _syntaxAnalyzerMock
+            .Setup(sa => sa.AnalyzeCode(sourceCode))
+            .Returns(expectedResult);
+
+        // Act
+        var result = await _service.AnalyzeFileAsync(fullFilePath);
+
+        // Assert
+        result.ShouldBeSameAs(expectedResult);
+        _syntaxAnalyzerMock.Verify(sa => sa.AnalyzeCode(sourceCode), Times.Once);
+    }
+    #endregion
 
     [Fact]
     public async Task AnalyzeDirectoryAsync_ThrowsException_WhenDirectoryDoesNotExist()
