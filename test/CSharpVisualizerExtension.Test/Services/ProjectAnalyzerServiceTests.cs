@@ -116,33 +116,31 @@ public class ProjectAnalyzerServiceTests
         mockSyntaxAnalyzer.Verify(sa => sa.AnalyzeCode(It.IsAny<string>()), Times.Never);
     }
 
+    #region ValidateSourceCode
     [Fact]
     public void ValidateSourceCode_ShouldReturnTrue_WhenSourceCodeIsNonEmpty()
     {
         // Arrange
-        var mockSyntaxAnalyzer = new Mock<ISyntaxAnalyzer>();
-        var projectAnalyzerService = new ProjectAnalyzerService(mockSyntaxAnalyzer.Object);
         var validSourceCode = "public class ValidClass { }";
 
         // Act
-        var result = projectAnalyzerService.ValidateSourceCode(validSourceCode);
+        var result = _service.ValidateSourceCode(validSourceCode);
 
         // Assert
         result.ShouldBeTrue();
     }
 
-    [Fact]
-    public void ValidateSourceCode_ShouldReturnFalse_WhenSourceCodeIsEmpty()
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    [InlineData(null)]
+    public void ValidateSourceCode_ShouldReturnFalse_WhenSourceCodeIsEmpty(string? sourceCode)
     {
-        // Arrange
-        var mockSyntaxAnalyzer = new Mock<ISyntaxAnalyzer>();
-        var projectAnalyzerService = new ProjectAnalyzerService(mockSyntaxAnalyzer.Object);
-        var validSourceCode = "";
-
         // Act
-        var result = projectAnalyzerService.ValidateSourceCode(validSourceCode);
+        var result = _service.ValidateSourceCode(sourceCode);
 
         // Assert
         result.ShouldBeFalse();
-    }
+    } 
+    #endregion
 }
