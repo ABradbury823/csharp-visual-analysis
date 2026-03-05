@@ -1,0 +1,42 @@
+name: Linter
+
+on:
+  workflow_call:
+    inputs:
+      log_level:
+        type: string
+        description: 'The log level for the linter (e.g., DEBUG, INFO, WARN, ERROR)'
+        required: false
+        default: 'WARN'
+      validate_all_codebase:
+        type: boolean
+        description: 'Whether to validate the entire codebase or just the changed files'
+        required: false
+        default: false
+
+permissions: {}
+
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
+      statuses: write
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+    
+      - name: Load super-linter environment variables
+        run: echo "$(cat .github/super-linter.env)" >> $GITHUB_ENV
+    
+      - name: Run Super-Linter
+        uses: github/super-linter@61abc07d755095a68f4987d1c2c3d1d64408f1f9 # v8.5.0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          LOG_LEVEL: ${{ inputs.log_level }}
+          VALIDATE_ALL_CODEBASE: ${{ inputs.validate_all_codebase }}

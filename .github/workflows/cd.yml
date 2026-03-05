@@ -1,0 +1,30 @@
+name: Continuous Deployment
+
+on:
+  push:
+    branches:
+      - main
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint
+    uses: ./.github/workflows/linter.yml
+    permissions:
+      contents: read
+      packages: read
+      statuses: write
+    with:
+      log_level: 'WARN'
+      validate_all_codebase: true
+
+  build_and_test:
+    name: Build and Test
+    uses: ./.github/workflows/build-test.yml
+    permissions:
+      contents: read
