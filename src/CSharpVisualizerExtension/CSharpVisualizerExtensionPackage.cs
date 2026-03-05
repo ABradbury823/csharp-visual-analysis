@@ -18,9 +18,6 @@ namespace CSharpVisualizerExtension
         protected override async Task InitializeAsync(CancellationToken cancellationToken, IProgress<ServiceProgressData> progress)
         {
             await this.RegisterCommandsAsync();
-
-            // TODO: move syntax analyzer service initialization here?
-
             this.RegisterToolWindows();
         }
     }
