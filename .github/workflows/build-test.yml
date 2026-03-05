@@ -32,5 +32,12 @@ jobs:
       - name: Restore NuGet packages
         run: nuget restore CSharpVisualAnalysis.slnx
 
-      - name: Build solution
-        run: msbuild CSharpVisualAnalysis.slnx -p:Configuration=Release /m
+      - name: Build .NET 9.0 projects
+        run: |
+          dotnet build src/Analyzer/Analyzer.csproj --configuration Release --no-restore
+          dotnet build test/Analyzer.Test/Analyzer.Test.csproj --configuration Release --no-restore
+
+      - name: Build .NET Framework 4.8 projects
+        run: |
+          msbuild src/CSharpVisualizerExtension/CSharpVisualizerExtension.csproj /p:Configuration=Release /m
+          msbuild test/CSharpVisualizerExtension.Test/CSharpVisualizerExtension.Test.csproj /p:Configuration=Release /m
