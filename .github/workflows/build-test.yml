@@ -30,7 +30,7 @@ jobs:
         uses: nuget/setup-nuget@323ab0502cd38fdc493335025a96c8fdb0edc71f # v2.0.1
 
       - name: Restore NuGet packages
-        run: nuget restore CSharpVisualAnalysis.slnx
+        run: dotnet restore
 
       - name: Build .NET 9.0 projects
         run: |

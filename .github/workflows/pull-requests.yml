@@ -25,5 +25,3 @@ jobs:
     uses: ./.github/workflows/build-test.yml
     permissions:
       contents: read
-
-      
