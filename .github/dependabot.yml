@@ -1,0 +1,18 @@
+version: 2
+
+registries:
+  nuget-feed:
+    type: nuget-feed
+    url: https://api.nuget.org/v3/index.json
+
+updates:
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: "monthly"
+  
+  - package-ecosystem: nuget
+    directory: "/"
+    schedule:
+      interval: "monthly"
+      
