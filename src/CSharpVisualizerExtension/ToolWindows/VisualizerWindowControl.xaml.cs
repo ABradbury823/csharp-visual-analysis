@@ -1,8 +1,6 @@
-﻿using Analyzer.Analyzers;
-using Analyzer.Extractors;
-using Analyzer.Models;
-using System.Collections.Generic;
-using System.Security.Policy;
+﻿using Analyzer.Models;
+using CSharpVisualizerExtension.Controls;
+using CSharpVisualizerExtension.Services;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -10,27 +8,13 @@ namespace CSharpVisualizerExtension.ToolWindows
 {
     public partial class VisualizerWindowControl : UserControl
     {
-        private readonly Services.ProjectAnalyzerService _projectAnalyzerService;
+        private readonly IProjectAnalyzerService _projectAnalyzerService;
 
-        public VisualizerWindowControl()
+        public VisualizerWindowControl(IProjectAnalyzerService projectAnalyzerService)
         {
             InitializeComponent();
 
-            // TODO: extract this initialization to a different part of the codebase?
-
-            var fieldExtractor = new FieldExtractor();
-            var propertyExtractor = new PropertyExtractor();
-            var methodExtractor = new MethodExtractor();
-            var enumMemberExtractor = new EnumMemberExtractor();
-
-            var syntaxAnalyzer = new SyntaxAnalyzer(
-                new ClassAnalyzer(fieldExtractor, propertyExtractor, methodExtractor),
-                new StructAnalyzer(fieldExtractor, propertyExtractor, methodExtractor),
-                new InterfaceAnalyzer(propertyExtractor, methodExtractor),
-                new EnumAnalyzer(enumMemberExtractor));
-
-
-            _projectAnalyzerService = new Services.ProjectAnalyzerService(syntaxAnalyzer);
+            _projectAnalyzerService = projectAnalyzerService;
         }
 
         [System.Diagnostics.CodeAnalysis.SuppressMessage(
@@ -50,7 +34,7 @@ namespace CSharpVisualizerExtension.ToolWindows
 
                 var analysisResult = await _projectAnalyzerService.AnalyzeDirectoryAsync("./");
 
-                RenderClassData(analysisResult.Classes);
+                RenderAnalysisResult(analysisResult);
             }
             catch (System.IO.IOException iex)
             {
@@ -63,21 +47,26 @@ namespace CSharpVisualizerExtension.ToolWindows
         }
 
         /// <summary>
-        /// Renders UML class boxes for the specified class data collection onto the diagram canvas, replacing any
-        /// existing content.
+        /// Renders UML element boxes for all types found in the analysis result onto the diagram canvas,
+        /// replacing any existing content.
         /// </summary>
-        /// <remarks>Each item in the collection is rendered as a separate UML class box. Existing diagram
-        /// elements are cleared before rendering the new class data.</remarks>
-        /// <param name="classData">A list of ClassData objects representing the classes to display. Cannot be null.</param>
-        private void RenderClassData(List<ClassData> classData)
+        /// <remarks>Elements are rendered in order: classes, structs, interfaces, then enums. 
+        /// If the analysis result contains no elements, a placeholder message is displayed instead.</remarks>
+        /// <param name="result">The analysis result containing classes, structs, interfaces, and enums to display. Cannot be null.</param>
+        private void RenderAnalysisResult(AnalysisResult result)
         {
             DiagramCanvas.Children.Clear();
 
-            if(classData == null || classData.Count == 0)
+            bool hasElements = result.Classes.Count > 0
+                || result.Structs.Count > 0
+                || result.Interfaces.Count > 0
+                || result.Enums.Count > 0;
+
+            if (!hasElements)
             {
                 var placeholderText = new TextBlock
                 {
-                    Text = "No class data to display.",
+                    Text = "No elements to display.",
                     FontSize = 14,
                     FontStyle = FontStyles.Italic,
                     Margin = new Thickness(20),
@@ -88,15 +77,46 @@ namespace CSharpVisualizerExtension.ToolWindows
                 return;
             }
 
-            foreach (var cd in classData)
+            foreach (var cd in result.Classes)
             {
-                var classBox = new Controls.UmlClassBox();
-                classBox.SetClassData(cd);
-                classBox.Margin = new Thickness(10);
-                classBox.MinWidth = 250;
-
-                DiagramCanvas.Children.Add(classBox);
+                var box = CreateElementBox();
+                box.SetClassData(cd);
+                DiagramCanvas.Children.Add(box);
             }
+
+            foreach (var sd in result.Structs)
+            {
+                var box = CreateElementBox();
+                box.SetStructData(sd);
+                DiagramCanvas.Children.Add(box);
+            }
+
+            foreach (var id in result.Interfaces)
+            {
+                var box = CreateElementBox();
+                box.SetInterfaceData(id);
+                DiagramCanvas.Children.Add(box);
+            }
+
+            foreach (var ed in result.Enums)
+            {
+                var box = CreateElementBox();
+                box.SetEnumData(ed);
+                DiagramCanvas.Children.Add(box);
+            }
+        }
+
+        /// <summary>
+        /// Creates a new <see cref="UmlElementBox"/> with consistent default styling.
+        /// </summary>
+        /// <returns>A new UmlElementBox instance with standard margin and minimum width applied.</returns>
+        private UmlElementBox CreateElementBox()
+        {
+            return new UmlElementBox
+            {
+                Margin = new Thickness(10),
+                MinWidth = 250
+            };
         }
     }
 }

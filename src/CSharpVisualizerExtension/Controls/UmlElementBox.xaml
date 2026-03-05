@@ -1,0 +1,70 @@
+﻿<UserControl x:Class="CSharpVisualizerExtension.Controls.UmlElementBox"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             xmlns:imaging="clr-namespace:Microsoft.VisualStudio.Imaging;assembly=Microsoft.VisualStudio.Imaging"
+             xmlns:theming="clr-namespace:Microsoft.VisualStudio.PlatformUI;assembly=Microsoft.VisualStudio.Imaging"
+             xmlns:util="clr-namespace:Microsoft.VisualStudio.PlatformUI;assembly=Microsoft.VisualStudio.Utilities"
+             xmlns:catalog="clr-namespace:Microsoft.VisualStudio.Imaging;assembly=Microsoft.VisualStudio.ImageCatalog"
+             xmlns:toolkit="clr-namespace:Community.VisualStudio.Toolkit;assembly=Community.VisualStudio.Toolkit"
+             toolkit:Themes.UseVsTheme="True"
+             mc:Ignorable="d" 
+             d:DesignHeight="450" 
+             d:DesignWidth="800">
+    <Border BorderThickness="2" CornerRadius="3">
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/> <!-- Header (stereotype + name) -->
+                <RowDefinition Height="Auto"/> <!-- Separator -->
+                <RowDefinition Height="Auto"/> <!-- Fields section -->
+                <RowDefinition Height="Auto"/> <!-- Methods section -->
+                <RowDefinition Height="Auto"/> <!-- Enum members section (hidden by default) -->
+            </Grid.RowDefinitions>
+            
+            <!-- Element Header Section -->
+            <Border Grid.Row="0" Padding="10,8">
+                <StackPanel x:Name="HeaderSection">
+                    <TextBlock x:Name="StereotypeText"
+                               Text="&lt;&lt;stereotype&gt;&gt;"
+                               FontSize="14"
+                               FontStyle="Italic"
+                               HorizontalAlignment="Center"
+                               Visibility="Collapsed"/>
+                    <TextBlock x:Name="ElementNameText"
+                               Text="ElementName"
+                               FontSize="16"
+                               FontWeight="Bold"
+                               HorizontalAlignment="Center"/>
+                </StackPanel>
+            </Border>
+            
+            <!-- Separator after class name -->
+            <Rectangle Grid.Row="1" Height="2"/>
+
+            <!-- Fields Section (hidden by interfaces and enums) -->
+            <StackPanel Grid.Row="2" x:Name="FieldsSection">
+                <StackPanel  x:Name="FieldsPanel" Margin="8,6">
+                <!-- Fields will be added dynamically in code-behind -->
+                </StackPanel>
+
+                <!-- Separator after fields -->
+                <Rectangle Height="2" />
+            </StackPanel>
+            
+
+            <!-- Methods Section (hidden by enums) -->
+            <StackPanel Grid.Row="3" x:Name="MethodsSection">
+                <StackPanel x:Name="MethodsPanel" Margin="8,6">
+                    <!-- Methods will be added dynamically in code-behind -->
+                </StackPanel>
+            </StackPanel>
+
+            <StackPanel Grid.Row="4" x:Name="EnumMembersSection" Visibility="Collapsed">
+                <StackPanel x:Name="EnumMembersPanel" Margin="8,6">
+                    <!-- Enum members will be added dynamically in code-behind -->
+                </StackPanel>
+            </StackPanel>
+        </Grid>
+    </Border>
+</UserControl>

@@ -1,12 +1,11 @@
 ﻿using Analyzer.Analyzers;
 using Analyzer.Models;
-using System.Collections.Generic;
 using System.IO;
 using System.Threading.Tasks;
 
 namespace CSharpVisualizerExtension.Services
 {
-    public class ProjectAnalyzerService(ISyntaxAnalyzer syntaxAnalyzer)
+    public class ProjectAnalyzerService(ISyntaxAnalyzer syntaxAnalyzer) : IProjectAnalyzerService
     {
 
         private readonly ISyntaxAnalyzer _syntaxAnalyzer = syntaxAnalyzer;

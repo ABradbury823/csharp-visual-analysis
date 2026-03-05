@@ -1,0 +1,320 @@
+﻿using Analyzer.Models;
+using System.Collections.Generic;
+using System.Linq;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Media;
+
+namespace CSharpVisualizerExtension.Controls
+{
+    // alias Visibility due to name conflict with System.Windows.Visibility
+    using AccessModifier = Analyzer.Models.Visibility;
+
+    /// <summary>
+    /// Distinguishes between different types of UML elements that can be displayed 
+    /// in the UML diagram, such as classes, interfaces, structs, and enums.
+    /// </summary>
+    public enum UmlElementKind
+    {
+        Class,
+        Interface,
+        Struct,
+        Enum
+    }
+
+    /// <summary>
+    /// Interaction logic for UmlElementBox.xaml
+    /// </summary>
+    public partial class UmlElementBox : UserControl
+    {
+        public UmlElementBox()
+        {
+            InitializeComponent();
+        }
+        
+        // TODO: does not currently display properties, but could be added in the future by adding a new section for properties and rendering them similarly to fields and methods
+
+        /// <summary>
+        /// Updates the UI to display the specified class data, including its name, fields, and methods.
+        /// </summary>
+        /// <param name="classData">The class data to display. Must not be null.</param>
+        public void SetClassData(ClassData classData)
+        {
+            ConfigureElement(
+                UmlElementKind.Class, 
+                classData.Name, 
+                fields: classData.Fields, 
+                methods: classData.Methods);
+        }
+
+        /// <summary>
+        /// Configures the element box to display the specified struct data, including its name, fields, and methods.
+        /// </summary>
+        /// <param name="structData">The struct data to display. Must not be null.</param>
+        public void SetStructData(StructData structData)
+        {
+            ConfigureElement(
+                UmlElementKind.Struct,
+                structData.Name,
+                fields: structData.Fields,
+                methods: structData.Methods);
+        }
+
+        /// <summary>
+        /// Configures the element box to display the specified interface data, including its name and methods.
+        /// </summary>
+        /// <param name="interfaceData">The interface data to display. Must not be null.</param>
+        public void SetInterfaceData(InterfaceData interfaceData)
+        {
+            ConfigureElement(
+                UmlElementKind.Interface,
+                interfaceData.Name,
+                methods: interfaceData.Methods);
+        }
+
+        /// <summary>
+        /// Configures the element box to display the specified enum data, including its name and member values.
+        /// </summary>
+        /// <param name="enumData">The enum data to display. Must not be null.</param>
+        public void SetEnumData(EnumData enumData)
+        {
+            ConfigureElement(
+                UmlElementKind.Enum,
+                enumData.Name,
+                enumMembers: enumData.Members);
+        }
+
+        /// <summary>
+        /// Helper method to configure the UI elements based on the specified UML element kind and its associated data, such as fields, methods, or enum members.
+        /// </summary>
+        /// <param name="kind">The kind of UML element to display.</param>
+        /// <param name="name">The name of the UML element.</param>
+        /// <param name="fields">A list of <see cref="FieldData"/> objects representing the fields of the UML element.</param>
+        /// <param name="methods">A list of <see cref="MethodData"/> objects representing the methods of the UML element.</param>
+        /// <param name="enumMembers">A list of <see cref="EnumMemberData"/> objects representing the enum members of the UML element.</param>
+        private void ConfigureElement(
+            UmlElementKind kind, 
+            string name,
+            List<FieldData> fields = null,
+            List<MethodData> methods = null,
+            List<EnumMemberData> enumMembers = null)
+        {
+            ElementNameText.Text = name;
+            SetStereotype(kind);
+
+            if(fields != null)
+            {
+                FieldsSection.Visibility = System.Windows.Visibility.Visible;
+                RenderFields(fields);
+            }
+            else
+            {
+                FieldsSection.Visibility = System.Windows.Visibility.Collapsed;
+            }
+
+            if (methods != null)
+            {
+                MethodsSection.Visibility = System.Windows.Visibility.Visible;
+                RenderMethods(methods);
+            }
+            else
+            {
+                MethodsSection.Visibility = System.Windows.Visibility.Collapsed;
+            }
+
+            if(enumMembers != null)
+            {
+                EnumMembersSection.Visibility = System.Windows.Visibility.Visible;
+                RenderEnumMembers(enumMembers);
+            }
+            else
+            {
+                EnumMembersSection.Visibility = System.Windows.Visibility.Collapsed;
+            }
+        }
+
+        /// <summary>
+        /// Sets the stereotype text based on the specified UML element kind, using standard UML notation for interfaces, structs, and enums.
+        /// </summary>
+        /// <remarks>For classes, no stereotype is applied. The stereotype text block is shown or hidden based on whether a stereotype is applicable to the given kind.</remarks>
+        /// <param name="kind">The kind of UML element for which to set the stereotype.</param>
+        private void SetStereotype(UmlElementKind kind)
+        {
+            string stereotype = kind switch
+            {
+                UmlElementKind.Interface => "«interface»",
+                UmlElementKind.Struct => "«struct»",
+                UmlElementKind.Enum => "«enum»",
+                _ => string.Empty
+            };
+            StereotypeText.Text = stereotype;
+            StereotypeText.Visibility = string.IsNullOrEmpty(stereotype) ?
+                System.Windows.Visibility.Collapsed : 
+                System.Windows.Visibility.Visible;
+        }
+
+        /// <summary>
+        /// Renders the specified collection of fields in the fields panel, displaying each field's name, visibility,
+        /// type, and modifiers.
+        /// </summary>
+        /// <remarks>If the list is empty, a placeholder indicating that there are no fields is shown.
+        /// Existing field entries in the panel are cleared before rendering the new set.</remarks>
+        /// <param name="fields">A list of field metadata objects to display. Cannot be null.</param>
+        private void RenderFields(List<FieldData> fields)
+        {
+            FieldsPanel.Children.Clear();
+
+            if (fields.Count == 0)
+            {
+                FieldsPanel.Children.Add(CreateMemberText("(no fields)", isPlaceholder: true));
+                return;
+            }
+
+            foreach (var field in fields)
+            {
+                string visibility = GetVisibilitySymbol(field.Visibility);
+                string modifiers = GetFieldModifiers(field);
+                string displayText = $"{visibility} {field.Name} : {field.Type} {{{modifiers}}}";
+
+                var textBlock = CreateMemberText(displayText, field.IsStatic);
+                FieldsPanel.Children.Add(textBlock);
+            }
+        }
+
+        /// <summary>
+        /// Returns a comma-separated list of modifiers that apply to the specified field.
+        /// </summary>
+        /// <param name="field">The field for which to retrieve the applicable modifiers.</param>
+        /// <returns>A comma-separated string containing the modifiers for the field, such as "static", "readonly", or "const".
+        /// Returns an empty string if the field has no modifiers.</returns>
+        private string GetFieldModifiers(FieldData field)
+        {
+            var modifiers = new List<string>();
+
+            if (field.IsStatic) modifiers.Add("static");
+            if (field.IsReadOnly) modifiers.Add("readonly");
+            if (field.IsConstant) modifiers.Add("const");
+
+            return string.Join(", ", modifiers);
+        }
+
+        /// <summary>
+        /// Renders the list of methods in the methods panel, displaying each method's signature and visibility.
+        /// </summary>
+        /// <remarks>If the list is empty, a placeholder indicating that no methods are available is
+        /// shown. This method clears any previously rendered methods before displaying the new list.</remarks>
+        /// <param name="methods">A list of method metadata objects to display. Cannot be null.</param>
+        private void RenderMethods(List<MethodData> methods)
+        {
+            MethodsPanel.Children.Clear();
+
+            if (methods.Count == 0)
+            {
+                MethodsPanel.Children.Add(CreateMemberText("(no methods)", isPlaceholder: true));
+                return;
+            }
+
+            foreach (var method in methods)
+            {
+                string visibility = GetVisibilitySymbol(method.Visibility);
+                string parameters = FormatMethodParameters(method.Parameters);
+                string displayText = $"{visibility} {method.Name}({parameters})" +
+                    // only show return type if it's not void or unknown
+                    $"{(method.ReturnType != null && method.ReturnType != "void" ? $" : {method.ReturnType}" : "")}";
+
+                var textBlock = CreateMemberText(displayText, method.IsStatic);
+                MethodsPanel.Children.Add(textBlock);
+            }
+        }
+
+        /// <summary>
+        /// Formats a list of method parameters into a single string representation suitable for display.
+        /// </summary>
+        /// <param name="parameters">A list of <see cref="ParameterData"/> objects representing the parameters to format. Each object should
+        /// specify the parameter name, type, and optionally a default value.</param>
+        /// <returns>A comma-separated string where each parameter is represented as 'name : type' and includes a default value
+        /// assignment if specified. Returns an empty string if the list is empty.</returns>
+        private string FormatMethodParameters(List<ParameterData> parameters)
+        {
+            return string.Join(", ", parameters.Select(p =>
+                    // name: type, add default value if present
+                    $"{p.Name} : {p.Type ?? "unknown"}" +
+                    $"{(p.DefaultValue != null ? $" = {p.DefaultValue}" : "")}"));
+        }
+
+        /// <summary>
+        /// Renders the list of enum members in the enum members panel, displaying each member's name and value (if available).
+        /// </summary>
+        /// <remarks>If the list is empty, a placeholder indicating that no enum members are available is
+        /// shown. This method clears any previously rendered enum members before displaying the new list.</remarks>
+        /// <param name="enumMembers">A list of <see cref="EnumMemberData"/> objects representing the enum members to display.</param>
+        private void RenderEnumMembers(List<EnumMemberData> enumMembers)
+        {
+            EnumMembersPanel.Children.Clear();
+
+            if (enumMembers.Count == 0)
+            {
+                EnumMembersPanel.Children.Add(CreateMemberText("(no members)", isPlaceholder: true));
+                return;
+            }
+
+            foreach (var member in enumMembers)
+            {
+                string displayText = member.Name +
+                    (member.Value != null ? $" = {member.Value}" : "");
+                var textBlock = CreateMemberText(displayText);
+                EnumMembersPanel.Children.Add(textBlock);
+            }
+        }
+
+        /// <summary>
+        /// Creates a new TextBlock representing a member name, with optional formatting for static or placeholder
+        /// members.
+        /// </summary>
+        /// <remarks>If both isStatic and isPlaceholder are true, only the static formatting is applied.
+        /// The TextBlock uses a monospace font and a standard font size for consistency.</remarks>
+        /// <param name="text">The text to display in the TextBlock.</param>
+        /// <param name="isStatic">true to format the text as a static member (underlined); otherwise, false.</param>
+        /// <param name="isPlaceholder">true to format the text as a placeholder (italic and gray); otherwise, false.</param>
+        /// <returns>A TextBlock configured to display the specified text with formatting based on the provided options.</returns>
+        private TextBlock CreateMemberText(string text, bool isStatic = false, bool isPlaceholder = false)
+        {
+            var textBlock = new TextBlock
+            {
+                Text = text,
+                FontSize = 12,
+                Margin = new Thickness(0, 2, 0, 2)
+            };
+
+            if (isStatic)
+            {
+                textBlock.TextDecorations = TextDecorations.Underline;
+            }
+            else if (isPlaceholder)
+            {
+                textBlock.Foreground = Brushes.Gray;
+                textBlock.FontStyle = FontStyles.Italic;
+            }
+
+            return textBlock;
+        }
+
+        /// <summary>
+        /// Returns the UML symbol that represents the specified access modifier.
+        /// </summary>
+        /// <param name="visibility">The access modifier for which to retrieve the corresponding UML visibility symbol.</param>
+        /// <returns>A string containing the UML symbol for the specified access modifier: "+" for public, "-" for private, "#"
+        /// for protected, and "~" for internal. Returns "-" for unrecognized values.</returns>
+        private string GetVisibilitySymbol(AccessModifier visibility)
+        {
+            return visibility switch
+            {
+                AccessModifier.Public => "+",
+                AccessModifier.Private => "-",
+                AccessModifier.Protected => "#",
+                AccessModifier.Internal => "~",
+                _ => "-"
+            };
+        }
+    }
+}
