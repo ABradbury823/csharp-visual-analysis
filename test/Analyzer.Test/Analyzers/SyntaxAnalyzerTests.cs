@@ -69,11 +69,8 @@ public class SyntaxAnalyzerTests
         // Assert
         result.ShouldNotBeNull();
         SyntaxHelper<ClassDeclarationSyntax>.VerifyElementAnalysisExecution(_classAnalyzerMock, shouldAnalyze: true);
-
         SyntaxHelper<StructDeclarationSyntax>.VerifyElementAnalysisExecution(_structAnalyzerMock, shouldAnalyze: true);
-
         SyntaxHelper<InterfaceDeclarationSyntax>.VerifyElementAnalysisExecution(_interfaceAnalyzerMock, shouldAnalyze: true);
-
         SyntaxHelper<EnumDeclarationSyntax>.VerifyElementAnalysisExecution(_enumAnalyzerMock, shouldAnalyze: true);
     }
 
@@ -97,11 +94,8 @@ public class SyntaxAnalyzerTests
         // Assert
         result.ShouldNotBeNull();
         SyntaxHelper<ClassDeclarationSyntax>.VerifyElementAnalysisExecution(_classAnalyzerMock, shouldAnalyze: false);
-
         SyntaxHelper<StructDeclarationSyntax>.VerifyElementAnalysisExecution(_structAnalyzerMock, shouldAnalyze: false);
-
         SyntaxHelper<InterfaceDeclarationSyntax>.VerifyElementAnalysisExecution(_interfaceAnalyzerMock, shouldAnalyze: false);
-
         SyntaxHelper<EnumDeclarationSyntax>.VerifyElementAnalysisExecution(_enumAnalyzerMock, shouldAnalyze: false);
     }
 }

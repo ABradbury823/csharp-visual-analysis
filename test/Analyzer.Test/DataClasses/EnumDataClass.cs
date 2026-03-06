@@ -1,33 +1,11 @@
-﻿using Analyzer.Models;
-
-namespace Analyzer.Test.DataClasses;
-
-public class EnumDataClass : TheoryData<int, EnumMemberData>
+internal static class EnumDataClass
 {
-    public static readonly string SampleEnumCode = @"
-public enum SampleEnum
-{
-    FirstValue,
-    SecondValue = 2,
-    ThirdValue
-}";
-
-    public EnumDataClass()
-    {
-        Add(0, new EnumMemberData
-        {
-            Name = "FirstValue",
-            Value = null
-        });
-        Add(1, new EnumMemberData
-        {
-            Name = "SecondValue",
-            Value = "2"
-        });
-        Add(2, new EnumMemberData
-        {
-            Name = "ThirdValue",
-            Value = null
-        });
-    }
+    public static readonly string TestEnumName = "TestEnum";
+    public static readonly string EmptyEnumSource = $"public enum {TestEnumName} {{ }}";
+    public static readonly string SampleEnumSource = $@"
+public enum {TestEnumName} 
+{{  
+    FirstValue = 1,
+    SecondValue = 2
+}}";
 }

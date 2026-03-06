@@ -1,5 +1,4 @@
 ﻿using Analyzer.Analyzers;
-using Analyzer.Models;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Moq;
@@ -10,18 +9,6 @@ namespace Analyzer.Test.Utility;
 [ExcludeFromCodeCoverage]
 public static class SyntaxHelper<TResult> where TResult : MemberDeclarationSyntax
 {
-    public static Visibility DefaultVisibility { 
-        get
-        {
-            if(typeof(TResult) == typeof(ClassDeclarationSyntax))
-            {
-                return Visibility.Private;
-            }
-            // Add more cases for other member types if needed
-            return Visibility.Public;
-        }
-    }
-
     /// <summary>
     /// Gets the first member declaration of type <typeparamref name="TResult"/> from the provided source code.
     /// </summary>
@@ -35,7 +22,7 @@ public static class SyntaxHelper<TResult> where TResult : MemberDeclarationSynta
         return root.DescendantNodes().OfType<TResult>().First();
     }
 
-    public static void VerifyElementAnalysisExecution<TElementData>(Mock<ITypeAnalyzer<TElementData>> analyzerMock, bool shouldAnalyze) 
+    public static void VerifyElementAnalysisExecution<TElementData>(Mock<ITypeAnalyzer<TElementData>> analyzerMock, bool shouldAnalyze)
     {
         Times analysisCalls = shouldAnalyze ? Times.Once() : Times.Never();
 
