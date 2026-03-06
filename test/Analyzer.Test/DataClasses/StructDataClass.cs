@@ -2,17 +2,11 @@ using Analyzer.Models;
 
 namespace Analyzer.Test.DataClasses;
 
-internal static class StructDataClass
+internal sealed class StructDataClass : TypeDataClass
 {
-    public static readonly string TestStructName = "TestStruct";
-    public static readonly string EmptyStructSource = $"public struct {TestStructName} {{ }}";
-    public static readonly string SampleStructSource = $@"
-public struct {TestStructName} 
-{{ 
-    private int _field; 
-    public int Property {{ get; set; }} 
-    public void Method() {{ }} 
-}}";
+    public static readonly StructDataClass Instance = new();
 
-    public static readonly Visibility DefaultVisibility = Visibility.Public;
+    public override string TypeName => "TestStruct";
+    protected override string Keyword => "struct";
+    public override Visibility DefaultVisibility => Visibility.Public;
 }

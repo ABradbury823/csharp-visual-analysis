@@ -1,11 +1,17 @@
+using Analyzer.Models;
+
 namespace Analyzer.Test.DataClasses;
 
-internal static class EnumDataClass
+internal sealed class EnumDataClass : TypeDataClass
 {
-    public static readonly string TestEnumName = "TestEnum";
-    public static readonly string EmptyEnumSource = $"public enum {TestEnumName} {{ }}";
-    public static readonly string SampleEnumSource = $@"
-public enum {TestEnumName} 
+    public static readonly EnumDataClass Instance = new();
+
+    public override string TypeName => "TestEnum";
+    protected override string Keyword => "enum";
+    public override Visibility DefaultVisibility => Visibility.Public;
+
+    public override string SampleSource => $@"
+public {Keyword} {TypeName} 
 {{  
     FirstValue = 1,
     SecondValue = 2
