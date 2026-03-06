@@ -8,6 +8,7 @@
     <OutputType>Exe</OutputType>
     <RootNamespace>CSharpVisualizerExtension.Test</RootNamespace>
     <LangVersion>13.0</LangVersion>
+    <RuntimeIdentifier>win</RuntimeIdentifier>
   </PropertyGroup>
 
   <ItemGroup>
