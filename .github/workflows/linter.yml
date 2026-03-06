@@ -32,7 +32,7 @@ jobs:
           persist-credentials: false
 
       - name: Load super-linter environment variables
-        run: echo "$(cat .github/super-linter.env)" >> $GITHUB_ENV
+        run: cat .github/super-linter.env >> "$GITHUB_ENV"
 
       - name: Run Super-Linter
         uses: super-linter/super-linter@61abc07d755095a68f4987d1c2c3d1d64408f1f9 # v8.5.0
