@@ -10,16 +10,22 @@ namespace Analyzer.Test.Analyzers;
 
 public class EnumAnalyzerTests
 {
+    private EnumAnalyzer _analyzer;
+
+    public EnumAnalyzerTests()
+    {
+        _analyzer = new EnumAnalyzer(Mock.Of<IEnumMemberExtractor>());
+    }
+
     [Fact]
     public void CanHandle_ShouldReturnTrueForEnumDeclaration()
     {
         // Arrange
         var sourceCode = "public enum TestEnum { }";
         var enumDecl = SyntaxHelper<EnumDeclarationSyntax>.GetMemberDeclaration(sourceCode);
-        var analyzer = new EnumAnalyzer(Mock.Of<IEnumMemberExtractor>());
 
         // Act
-        var result = analyzer.CanHandle(enumDecl);
+        var result = _analyzer.CanHandle(enumDecl);
 
         // Assert
         result.ShouldBeTrue();
@@ -31,10 +37,9 @@ public class EnumAnalyzerTests
         // Arrange
         var sourceCode = "public struct TestStruct { }";
         var structDecl = SyntaxHelper<StructDeclarationSyntax>.GetMemberDeclaration(sourceCode);
-        var analyzer = new EnumAnalyzer(Mock.Of<IEnumMemberExtractor>());
 
         // Act
-        var result = analyzer.CanHandle(structDecl);
+        var result = _analyzer.CanHandle(structDecl);
 
         // Assert
         result.ShouldBeFalse();
@@ -56,10 +61,10 @@ public class EnumAnalyzerTests
         var enumMemberExtractorMock = new Mock<IEnumMemberExtractor>();
         enumMemberExtractorMock.Setup(e => e.ExtractEnumMembers(It.IsAny<EnumDeclarationSyntax>()))
             .Returns([ new EnumMemberData { Name = "FirstValue" }, new EnumMemberData { Name = "SecondValue" } ]);
-        var analyzer = new EnumAnalyzer(enumMemberExtractorMock.Object);
+        _analyzer = new EnumAnalyzer(enumMemberExtractorMock.Object);
 
         // Act
-        var result = analyzer.Analyze(enumDecl);
+        var result = _analyzer.Analyze(enumDecl);
 
         // Assert
         result.Name.ShouldBe("TestEnum");
@@ -75,9 +80,7 @@ public class EnumAnalyzerTests
         var sourceCode = "public struct TestStruct { }";
         var structDecl = SyntaxHelper<StructDeclarationSyntax>.GetMemberDeclaration(sourceCode);
 
-        var analyzer = new EnumAnalyzer(Mock.Of<IEnumMemberExtractor>());
-
         // Act & Assert
-        Should.Throw<ArgumentException>(() => analyzer.Analyze(structDecl));
+        Should.Throw<ArgumentException>(() => _analyzer.Analyze(structDecl));
     }
 }

@@ -10,19 +10,25 @@ namespace Analyzer.Test.Analyzers;
 
 public class ClassAnalyzerTests
 {
+    private ClassAnalyzer _analyzer;
+
+    public ClassAnalyzerTests()
+    {
+        _analyzer = new ClassAnalyzer(
+            Mock.Of<IFieldExtractor>(), 
+            Mock.Of<IPropertyExtractor>(), 
+            Mock.Of<IMethodExtractor>());
+    }
+
     [Fact]
     public void CanHandle_ShouldReturnTrueForClassDeclaration()
     {
         // Arrange
         var sourceCode = "public class TestClass { }";
         var classDecl = SyntaxHelper<ClassDeclarationSyntax>.GetMemberDeclaration(sourceCode);
-        var analyzer = new ClassAnalyzer(
-            Mock.Of<IFieldExtractor>(), 
-            Mock.Of<IPropertyExtractor>(), 
-            Mock.Of<IMethodExtractor>());
 
         // Act
-        var result = analyzer.CanHandle(classDecl);
+        var result = _analyzer.CanHandle(classDecl);
 
         // Assert
         result.ShouldBeTrue();
@@ -34,13 +40,9 @@ public class ClassAnalyzerTests
         // Arrange
         var sourceCode = "public struct TestStruct { }";
         var structDecl = SyntaxHelper<StructDeclarationSyntax>.GetMemberDeclaration(sourceCode);
-        var analyzer = new ClassAnalyzer(
-            Mock.Of<IFieldExtractor>(), 
-            Mock.Of<IPropertyExtractor>(), 
-            Mock.Of<IMethodExtractor>());
 
         // Act
-        var result = analyzer.CanHandle(structDecl);
+        var result = _analyzer.CanHandle(structDecl);
 
         // Assert
         result.ShouldBeFalse();
@@ -69,13 +71,13 @@ public class ClassAnalyzerTests
         var methodExtractorMock = new Mock<IMethodExtractor>();
         methodExtractorMock.Setup(e => e.ExtractMethods(It.IsAny<ClassDeclarationSyntax>(), It.IsAny<Visibility>()))
             .Returns([ new MethodData { Name = "Method" } ]);
-        var analyzer = new ClassAnalyzer(
+        _analyzer = new ClassAnalyzer(
             fieldExtractorMock.Object, 
             propertyExtractorMock.Object, 
             methodExtractorMock.Object);
 
         // Act
-        var result = analyzer.Analyze(classDecl);
+        var result = _analyzer.Analyze(classDecl);
 
         // Assert
         result.Name.ShouldBe("TestClass");
@@ -94,12 +96,7 @@ public class ClassAnalyzerTests
         var sourceCode = "public struct TestStruct { }";
         var structDecl = SyntaxHelper<StructDeclarationSyntax>.GetMemberDeclaration(sourceCode);
 
-        var analyzer = new ClassAnalyzer(
-            Mock.Of<IFieldExtractor>(), 
-            Mock.Of<IPropertyExtractor>(), 
-            Mock.Of<IMethodExtractor>());
-
         // Act & Assert
-        Should.Throw<ArgumentException>(() => analyzer.Analyze(structDecl));
+        Should.Throw<ArgumentException>(() => _analyzer.Analyze(structDecl));
     }
 }

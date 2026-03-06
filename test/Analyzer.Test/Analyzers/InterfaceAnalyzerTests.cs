@@ -10,18 +10,24 @@ namespace Analyzer.Test.Analyzers;
 
 public class InterfaceAnalyzerTests
 {
+    private InterfaceAnalyzer _analyzer;
+
+    public InterfaceAnalyzerTests()
+    {
+        _analyzer = new InterfaceAnalyzer( 
+            Mock.Of<IPropertyExtractor>(), 
+            Mock.Of<IMethodExtractor>());
+    }
+
     [Fact]
     public void CanHandle_ShouldReturnTrueForInterfaceDeclaration()
     {
         // Arrange
         var sourceCode = "public interface ITestInterface { }";
         var interfaceDecl = SyntaxHelper<InterfaceDeclarationSyntax>.GetMemberDeclaration(sourceCode);
-        var analyzer = new InterfaceAnalyzer( 
-            Mock.Of<IPropertyExtractor>(), 
-            Mock.Of<IMethodExtractor>());
 
         // Act
-        var result = analyzer.CanHandle(interfaceDecl);
+        var result = _analyzer.CanHandle(interfaceDecl);
 
         // Assert
         result.ShouldBeTrue();
@@ -33,12 +39,9 @@ public class InterfaceAnalyzerTests
         // Arrange
         var sourceCode = "public struct TestStruct { }";
         var structDecl = SyntaxHelper<StructDeclarationSyntax>.GetMemberDeclaration(sourceCode);
-        var analyzer = new InterfaceAnalyzer( 
-            Mock.Of<IPropertyExtractor>(), 
-            Mock.Of<IMethodExtractor>());
 
         // Act
-        var result = analyzer.CanHandle(structDecl);
+        var result = _analyzer.CanHandle(structDecl);
 
         // Assert
         result.ShouldBeFalse();
@@ -63,12 +66,12 @@ public class InterfaceAnalyzerTests
         var methodExtractorMock = new Mock<IMethodExtractor>();
         methodExtractorMock.Setup(e => e.ExtractMethods(It.IsAny<InterfaceDeclarationSyntax>(), It.IsAny<Visibility>()))
             .Returns([ new MethodData { Name = "Method" } ]);
-        var analyzer = new InterfaceAnalyzer(
+        _analyzer = new InterfaceAnalyzer(
             propertyExtractorMock.Object, 
             methodExtractorMock.Object);
 
         // Act
-        var result = analyzer.Analyze(interfaceDecl);
+        var result = _analyzer.Analyze(interfaceDecl);
 
         // Assert
         result.Name.ShouldBe("ITestInterface");
@@ -85,11 +88,7 @@ public class InterfaceAnalyzerTests
         var sourceCode = "public struct TestStruct { }";
         var structDecl = SyntaxHelper<StructDeclarationSyntax>.GetMemberDeclaration(sourceCode);
 
-        var analyzer = new InterfaceAnalyzer(
-            Mock.Of<IPropertyExtractor>(), 
-            Mock.Of<IMethodExtractor>());
-
         // Act & Assert
-        Should.Throw<ArgumentException>(() => analyzer.Analyze(structDecl));
+        Should.Throw<ArgumentException>(() => _analyzer.Analyze(structDecl));
     }
 }
