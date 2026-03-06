@@ -31,7 +31,7 @@ namespace CSharpVisualizerExtension.Controls
         {
             InitializeComponent();
         }
-        
+
         // TODO: does not currently display properties, but could be added in the future by adding a new section for properties and rendering them similarly to fields and methods
 
         /// <summary>
@@ -41,9 +41,9 @@ namespace CSharpVisualizerExtension.Controls
         public void SetClassData(ClassData classData)
         {
             ConfigureElement(
-                UmlElementKind.Class, 
-                classData.Name, 
-                fields: classData.Fields, 
+                UmlElementKind.Class,
+                classData.Name,
+                fields: classData.Fields,
                 methods: classData.Methods);
         }
 
@@ -93,7 +93,7 @@ namespace CSharpVisualizerExtension.Controls
         /// <param name="methods">A list of <see cref="MethodData"/> objects representing the methods of the UML element.</param>
         /// <param name="enumMembers">A list of <see cref="EnumMemberData"/> objects representing the enum members of the UML element.</param>
         private void ConfigureElement(
-            UmlElementKind kind, 
+            UmlElementKind kind,
             string name,
             List<FieldData> fields = null,
             List<MethodData> methods = null,
@@ -102,7 +102,7 @@ namespace CSharpVisualizerExtension.Controls
             ElementNameText.Text = name;
             SetStereotype(kind);
 
-            if(fields != null)
+            if (fields != null)
             {
                 FieldsSection.Visibility = System.Windows.Visibility.Visible;
                 RenderFields(fields);
@@ -122,7 +122,7 @@ namespace CSharpVisualizerExtension.Controls
                 MethodsSection.Visibility = System.Windows.Visibility.Collapsed;
             }
 
-            if(enumMembers != null)
+            if (enumMembers != null)
             {
                 EnumMembersSection.Visibility = System.Windows.Visibility.Visible;
                 RenderEnumMembers(enumMembers);
@@ -149,7 +149,7 @@ namespace CSharpVisualizerExtension.Controls
             };
             StereotypeText.Text = stereotype;
             StereotypeText.Visibility = string.IsNullOrEmpty(stereotype) ?
-                System.Windows.Visibility.Collapsed : 
+                System.Windows.Visibility.Collapsed :
                 System.Windows.Visibility.Visible;
         }
 
