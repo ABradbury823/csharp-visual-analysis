@@ -52,7 +52,7 @@ public class VisibilityExtractorTests
     [InlineData(Visibility.Protected, SyntaxKind.ProtectedKeyword)]
     [InlineData(Visibility.Internal, SyntaxKind.InternalKeyword)]
     public void GetVisibilitySymbol_DefaultVisGiven_ReturnsDefaultVis_WhenNoAccessModifierPresent(
-        Visibility defaultVis, 
+        Visibility defaultVis,
         SyntaxKind defaultSyntaxKind)
     {
         // Arrange

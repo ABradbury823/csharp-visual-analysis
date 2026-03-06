@@ -15,8 +15,8 @@ public class InterfaceAnalyzerTests
 
     public InterfaceAnalyzerTests()
     {
-        _analyzer = new InterfaceAnalyzer( 
-            Mock.Of<IPropertyExtractor>(), 
+        _analyzer = new InterfaceAnalyzer(
+            Mock.Of<IPropertyExtractor>(),
             Mock.Of<IMethodExtractor>());
     }
 
@@ -55,12 +55,12 @@ public class InterfaceAnalyzerTests
 
         var propertyExtractorMock = new Mock<IPropertyExtractor>();
         propertyExtractorMock.Setup(e => e.ExtractProperties(It.IsAny<InterfaceDeclarationSyntax>(), It.IsAny<Visibility>()))
-            .Returns([ new PropertyData { Name = "Property" } ]);
+            .Returns([new PropertyData { Name = "Property" }]);
         var methodExtractorMock = new Mock<IMethodExtractor>();
         methodExtractorMock.Setup(e => e.ExtractMethods(It.IsAny<InterfaceDeclarationSyntax>(), It.IsAny<Visibility>()))
-            .Returns([ new MethodData { Name = "Method" } ]);
+            .Returns([new MethodData { Name = "Method" }]);
         _analyzer = new InterfaceAnalyzer(
-            propertyExtractorMock.Object, 
+            propertyExtractorMock.Object,
             methodExtractorMock.Object);
 
         // Act

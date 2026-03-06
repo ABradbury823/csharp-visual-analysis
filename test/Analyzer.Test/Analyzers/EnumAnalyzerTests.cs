@@ -52,7 +52,7 @@ public class EnumAnalyzerTests
 
         var enumMemberExtractorMock = new Mock<IEnumMemberExtractor>();
         enumMemberExtractorMock.Setup(e => e.ExtractEnumMembers(It.IsAny<EnumDeclarationSyntax>()))
-            .Returns([ new EnumMemberData { Name = "FirstValue" }, new EnumMemberData { Name = "SecondValue" } ]);
+            .Returns([new EnumMemberData { Name = "FirstValue" }, new EnumMemberData { Name = "SecondValue" }]);
         _analyzer = new EnumAnalyzer(enumMemberExtractorMock.Object);
 
         // Act

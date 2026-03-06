@@ -16,8 +16,8 @@ public class StructAnalyzerTests
     public StructAnalyzerTests()
     {
         _analyzer = new StructAnalyzer(
-            Mock.Of<IFieldExtractor>(), 
-            Mock.Of<IPropertyExtractor>(), 
+            Mock.Of<IFieldExtractor>(),
+            Mock.Of<IPropertyExtractor>(),
             Mock.Of<IMethodExtractor>());
     }
 
@@ -56,16 +56,16 @@ public class StructAnalyzerTests
 
         var fieldExtractorMock = new Mock<IFieldExtractor>();
         fieldExtractorMock.Setup(e => e.ExtractFields(It.IsAny<StructDeclarationSyntax>(), It.IsAny<Visibility>()))
-            .Returns([ new FieldData { Name = "_field" } ]);
+            .Returns([new FieldData { Name = "_field" }]);
         var propertyExtractorMock = new Mock<IPropertyExtractor>();
         propertyExtractorMock.Setup(e => e.ExtractProperties(It.IsAny<StructDeclarationSyntax>(), It.IsAny<Visibility>()))
-            .Returns([ new PropertyData { Name = "Property" } ]);
+            .Returns([new PropertyData { Name = "Property" }]);
         var methodExtractorMock = new Mock<IMethodExtractor>();
         methodExtractorMock.Setup(e => e.ExtractMethods(It.IsAny<StructDeclarationSyntax>(), It.IsAny<Visibility>()))
-            .Returns([ new MethodData { Name = "Method" } ]);
+            .Returns([new MethodData { Name = "Method" }]);
         _analyzer = new StructAnalyzer(
-            fieldExtractorMock.Object, 
-            propertyExtractorMock.Object, 
+            fieldExtractorMock.Object,
+            propertyExtractorMock.Object,
             methodExtractorMock.Object);
 
         // Act
