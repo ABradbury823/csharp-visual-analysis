@@ -22,7 +22,7 @@ public class EnumAnalyzerTests
     public void CanHandle_ShouldReturnTrueForEnumDeclaration()
     {
         // Arrange
-        var enumDecl = SyntaxHelper<EnumDeclarationSyntax>.GetMemberDeclaration(EnumDataClass.Instance.EmptySource);
+        var enumDecl = SyntaxHelper<EnumDeclarationSyntax>.GetMemberDeclaration(EnumDataClass.EmptyEnumSource);
 
         // Act
         var result = _analyzer.CanHandle(enumDecl);
@@ -35,7 +35,7 @@ public class EnumAnalyzerTests
     public void CanHandle_ShouldReturnFalseForNonEnumDeclaration()
     {
         // Arrange
-        var structDecl = SyntaxHelper<StructDeclarationSyntax>.GetMemberDeclaration(StructDataClass.Instance.SampleSource);
+        var structDecl = SyntaxHelper<StructDeclarationSyntax>.GetMemberDeclaration(StructDataClass.SampleStructSource);
 
         // Act
         var result = _analyzer.CanHandle(structDecl);
@@ -48,7 +48,7 @@ public class EnumAnalyzerTests
     public void Analyze_ShouldExtractEnumData()
     {
         // Arrange
-        var enumDecl = SyntaxHelper<EnumDeclarationSyntax>.GetMemberDeclaration(EnumDataClass.Instance.SampleSource);
+        var enumDecl = SyntaxHelper<EnumDeclarationSyntax>.GetMemberDeclaration(EnumDataClass.SampleEnumSource);
 
         var enumMemberExtractorMock = new Mock<IEnumMemberExtractor>();
         enumMemberExtractorMock.Setup(e => e.ExtractEnumMembers(It.IsAny<EnumDeclarationSyntax>()))
@@ -59,7 +59,7 @@ public class EnumAnalyzerTests
         var result = _analyzer.Analyze(enumDecl);
 
         // Assert
-        result.Name.ShouldBe(EnumDataClass.Instance.TypeName);
+        result.Name.ShouldBe(EnumDataClass.TestEnumName);
         enumMemberExtractorMock.Verify(e => e.ExtractEnumMembers(enumDecl), Times.Once);
     }
 
@@ -67,7 +67,7 @@ public class EnumAnalyzerTests
     public void Analyze_ShouldThrowArgumentExceptionForNonEnumDeclaration()
     {
         // Arrange
-        var structDecl = SyntaxHelper<StructDeclarationSyntax>.GetMemberDeclaration(StructDataClass.Instance.EmptySource);
+        var structDecl = SyntaxHelper<StructDeclarationSyntax>.GetMemberDeclaration(StructDataClass.EmptyStructSource);
 
         // Act & Assert
         Should.Throw<ArgumentException>(() => _analyzer.Analyze(structDecl));

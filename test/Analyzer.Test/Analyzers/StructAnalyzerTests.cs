@@ -25,7 +25,7 @@ public class StructAnalyzerTests
     public void CanHandle_ShouldReturnTrueForStructDeclaration()
     {
         // Arrange
-        var structDecl = SyntaxHelper<StructDeclarationSyntax>.GetMemberDeclaration(StructDataClass.Instance.EmptySource);
+        var structDecl = SyntaxHelper<StructDeclarationSyntax>.GetMemberDeclaration(StructDataClass.EmptyStructSource);
 
         // Act
         var result = _analyzer.CanHandle(structDecl);
@@ -38,7 +38,7 @@ public class StructAnalyzerTests
     public void CanHandle_ShouldReturnFalseForNonStructDeclaration()
     {
         // Arrange
-        var classDecl = SyntaxHelper<ClassDeclarationSyntax>.GetMemberDeclaration(ClassDataClass.Instance.EmptySource);
+        var classDecl = SyntaxHelper<ClassDeclarationSyntax>.GetMemberDeclaration(ClassDataClass.EmptyClassSource);
 
         // Act
         var result = _analyzer.CanHandle(classDecl);
@@ -51,8 +51,8 @@ public class StructAnalyzerTests
     public void Analyze_ShouldExtractStructData()
     {
         // Arrange
-        var structDecl = SyntaxHelper<StructDeclarationSyntax>.GetMemberDeclaration(StructDataClass.Instance.SampleSource);
-        var defaultVisibility = StructDataClass.Instance.DefaultVisibility;
+        var structDecl = SyntaxHelper<StructDeclarationSyntax>.GetMemberDeclaration(StructDataClass.SampleStructSource);
+        var defaultVisibility = StructDataClass.DefaultStructMemberVisibility;
 
         var fieldExtractorMock = new Mock<IFieldExtractor>();
         fieldExtractorMock.Setup(e => e.ExtractFields(It.IsAny<StructDeclarationSyntax>(), It.IsAny<Visibility>()))
@@ -72,7 +72,7 @@ public class StructAnalyzerTests
         var result = _analyzer.Analyze(structDecl);
 
         // Assert
-        result.Name.ShouldBe(StructDataClass.Instance.TypeName);
+        result.Name.ShouldBe(StructDataClass.TestStructName);
         fieldExtractorMock.Verify(e => e.ExtractFields(structDecl, defaultVisibility), Times.Once);
         propertyExtractorMock.Verify(e => e.ExtractProperties(structDecl, defaultVisibility), Times.Once);
         methodExtractorMock.Verify(e => e.ExtractMethods(structDecl, defaultVisibility), Times.Once);
@@ -82,7 +82,7 @@ public class StructAnalyzerTests
     public void Analyze_ShouldThrowArgumentExceptionForNonStructDeclaration()
     {
         // Arrange
-        var structDecl = SyntaxHelper<ClassDeclarationSyntax>.GetMemberDeclaration(ClassDataClass.Instance.EmptySource);
+        var structDecl = SyntaxHelper<ClassDeclarationSyntax>.GetMemberDeclaration(ClassDataClass.EmptyClassSource);
 
         // Act & Assert
         Should.Throw<ArgumentException>(() => _analyzer.Analyze(structDecl));
