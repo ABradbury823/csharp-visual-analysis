@@ -15,6 +15,8 @@ updates:
 
   - package-ecosystem: nuget
     directory: "/"
+    registries:
+      - nuget-feed
     schedule:
       interval: "monthly"
     cooldown:
