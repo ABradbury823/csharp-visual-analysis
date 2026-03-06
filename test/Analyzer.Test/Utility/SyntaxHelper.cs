@@ -1,6 +1,8 @@
-﻿using Analyzer.Models;
+﻿using Analyzer.Analyzers;
+using Analyzer.Models;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
+using Moq;
 using System.Diagnostics.CodeAnalysis;
 
 namespace Analyzer.Test.Utility;
@@ -31,5 +33,13 @@ public static class SyntaxHelper<TResult> where TResult : MemberDeclarationSynta
             cancellationToken: TestContext.Current.CancellationToken);
         var root = tree.GetRoot();
         return root.DescendantNodes().OfType<TResult>().First();
+    }
+
+    public static void VerifyElementAnalysisExecution<TElementData>(Mock<ITypeAnalyzer<TElementData>> analyzerMock, bool shouldAnalyze) 
+    {
+        Times analysisCalls = shouldAnalyze ? Times.Once() : Times.Never();
+
+        analyzerMock.Verify(a => a.CanHandle(It.IsAny<MemberDeclarationSyntax>()), Times.AtLeastOnce);
+        analyzerMock.Verify(a => a.Analyze(It.IsAny<TResult>()), analysisCalls);
     }
 }

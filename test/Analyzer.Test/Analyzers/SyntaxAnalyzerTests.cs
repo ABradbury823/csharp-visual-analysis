@@ -2,6 +2,7 @@
 using Analyzer.Extractors;
 using Analyzer.Models;
 using Analyzer.Test.DataClasses;
+using Analyzer.Test.Utility;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Moq;
 using Shouldly;
@@ -67,17 +68,13 @@ public class SyntaxAnalyzerTests
 
         // Assert
         result.ShouldNotBeNull();
-        _classAnalyzerMock.Verify(ca => ca.CanHandle(It.IsAny<MemberDeclarationSyntax>()), Times.AtLeastOnce);
-        _classAnalyzerMock.Verify(ca => ca.Analyze(It.IsAny<ClassDeclarationSyntax>()), Times.Once);
+        SyntaxHelper<ClassDeclarationSyntax>.VerifyElementAnalysisExecution(_classAnalyzerMock, shouldAnalyze: true);
 
-        _structAnalyzerMock.Verify(sa => sa.CanHandle(It.IsAny<MemberDeclarationSyntax>()), Times.AtLeastOnce);
-        _structAnalyzerMock.Verify(sa => sa.Analyze(It.IsAny<StructDeclarationSyntax>()), Times.Once);
+        SyntaxHelper<StructDeclarationSyntax>.VerifyElementAnalysisExecution(_structAnalyzerMock, shouldAnalyze: true);
 
-        _interfaceAnalyzerMock.Verify(ia => ia.CanHandle(It.IsAny<MemberDeclarationSyntax>()), Times.AtLeastOnce);
-        _interfaceAnalyzerMock.Verify(ia => ia.Analyze(It.IsAny<InterfaceDeclarationSyntax>()), Times.Once);
-        
-        _enumAnalyzerMock.Verify(ea => ea.CanHandle(It.IsAny<MemberDeclarationSyntax>()), Times.AtLeastOnce);
-        _enumAnalyzerMock.Verify(ea => ea.Analyze(It.IsAny<EnumDeclarationSyntax>()), Times.Once);
+        SyntaxHelper<InterfaceDeclarationSyntax>.VerifyElementAnalysisExecution(_interfaceAnalyzerMock, shouldAnalyze: true);
+
+        SyntaxHelper<EnumDeclarationSyntax>.VerifyElementAnalysisExecution(_enumAnalyzerMock, shouldAnalyze: true);
     }
 
     [Fact]
@@ -99,16 +96,12 @@ public class SyntaxAnalyzerTests
 
         // Assert
         result.ShouldNotBeNull();
-        _classAnalyzerMock.Verify(ca => ca.CanHandle(It.IsAny<MemberDeclarationSyntax>()), Times.AtLeastOnce);
-        _classAnalyzerMock.Verify(ca => ca.Analyze(It.IsAny<ClassDeclarationSyntax>()), Times.Never);
+        SyntaxHelper<ClassDeclarationSyntax>.VerifyElementAnalysisExecution(_classAnalyzerMock, shouldAnalyze: false);
 
-        _structAnalyzerMock.Verify(sa => sa.CanHandle(It.IsAny<MemberDeclarationSyntax>()), Times.AtLeastOnce);
-        _structAnalyzerMock.Verify(sa => sa.Analyze(It.IsAny<StructDeclarationSyntax>()), Times.Never);
+        SyntaxHelper<StructDeclarationSyntax>.VerifyElementAnalysisExecution(_structAnalyzerMock, shouldAnalyze: false);
 
-        _interfaceAnalyzerMock.Verify(ia => ia.CanHandle(It.IsAny<MemberDeclarationSyntax>()), Times.AtLeastOnce);
-        _interfaceAnalyzerMock.Verify(ia => ia.Analyze(It.IsAny<InterfaceDeclarationSyntax>()), Times.Never);
+        SyntaxHelper<InterfaceDeclarationSyntax>.VerifyElementAnalysisExecution(_interfaceAnalyzerMock, shouldAnalyze: false);
 
-        _enumAnalyzerMock.Verify(ea => ea.CanHandle(It.IsAny<MemberDeclarationSyntax>()), Times.AtLeastOnce);
-        _enumAnalyzerMock.Verify(ea => ea.Analyze(It.IsAny<EnumDeclarationSyntax>()), Times.Never);
+        SyntaxHelper<EnumDeclarationSyntax>.VerifyElementAnalysisExecution(_enumAnalyzerMock, shouldAnalyze: false);
     }
 }
