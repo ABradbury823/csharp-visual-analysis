@@ -8,109 +8,109 @@ internal class ProjectAnalyzerDataClass : TheoryData<string, AnalysisResult>
     {
         Add("SampleClass.cs", new AnalysisResult
         {
-            Classes = [new ClassData 
-            { 
-                Name = "SampleClass", 
-                Fields = 
+            Classes = [new ClassData
+            {
+                Name = "SampleClass",
+                Fields =
                 [
-                    new FieldData 
-                    { 
-                        Name = "_id", 
-                        Type = "int", 
-                        Visibility = Visibility.Private 
+                    new FieldData
+                    {
+                        Name = "_id",
+                        Type = "int",
+                        Visibility = Visibility.Private
                     }
-                ], 
-                Properties = 
+                ],
+                Properties =
                 [
-                    new PropertyData 
-                    { 
-                        Name = "Name", 
-                        Type = "string", 
-                        Visibility = Visibility.Public, 
+                    new PropertyData
+                    {
+                        Name = "Name",
+                        Type = "string",
+                        Visibility = Visibility.Public,
                         Accessors =
                         [
-                            new AccessorData 
-                            { 
-                                Type = AccessorType.Get, 
-                                Visibility = Visibility.Public 
+                            new AccessorData
+                            {
+                                Type = AccessorType.Get,
+                                Visibility = Visibility.Public
                             },
-                            new AccessorData 
-                            { 
-                                Type = AccessorType.Set, 
+                            new AccessorData
+                            {
+                                Type = AccessorType.Set,
                                 Visibility = Visibility.Public
                             }
                         ]
                     }
-                ], 
-                Methods = 
+                ],
+                Methods =
                 [
-                    new MethodData 
-                    { 
-                        Name = "DoWork", 
-                        ReturnType = "void", 
+                    new MethodData
+                    {
+                        Name = "DoWork",
+                        ReturnType = "void",
                         Visibility = Visibility.Public,
                         Parameters = []
                     }
-                ] 
+                ]
             }]
         });
         Add("SampleStruct.cs", new AnalysisResult
         {
-            Structs = 
+            Structs =
             [
-                new StructData 
-                { 
-                    Name = "SampleStruct", 
-                    Fields = 
+                new StructData
+                {
+                    Name = "SampleStruct",
+                    Fields =
                     [
-                        new FieldData 
-                        { 
-                            Name = "x", 
+                        new FieldData
+                        {
+                            Name = "x",
                             Type = "int",
                             Visibility = Visibility.Public
                         },
-                        new FieldData 
-                        { 
-                            Name = "y", 
+                        new FieldData
+                        {
+                            Name = "y",
                             Type = "int",
                             Visibility = Visibility.Public
                         },
-                        new FieldData 
-                        { 
-                            Name = "z", 
+                        new FieldData
+                        {
+                            Name = "z",
                             Type = "int",
                             Visibility = Visibility.Public
                         },
-                        new FieldData 
-                        { 
-                            Name = "w", 
+                        new FieldData
+                        {
+                            Name = "w",
                             Type = "int",
                             Visibility = Visibility.Public
                         }
-                    ], 
-                    Properties = [], 
-                    Methods = 
+                    ],
+                    Properties = [],
+                    Methods =
                     [
-                        new MethodData 
-                        { 
-                            Name = "DoSomething", 
-                            ReturnType = "void", 
+                        new MethodData
+                        {
+                            Name = "DoSomething",
+                            ReturnType = "void",
                             Visibility = Visibility.Public,
                             Parameters = []
                         }
-                    ] 
+                    ]
                 }
             ]
         });
         Add("SubFolder/SampleInterface.cs", new AnalysisResult
         {
-            Interfaces = 
+            Interfaces =
             [
-                new InterfaceData 
-                { 
-                    Name = "ISampleInterface", 
-                    Properties = [], 
-                    Methods = 
+                new InterfaceData
+                {
+                    Name = "ISampleInterface",
+                    Properties = [],
+                    Methods =
                     [
                         new MethodData{
                             Name = "Execute",
@@ -118,18 +118,18 @@ internal class ProjectAnalyzerDataClass : TheoryData<string, AnalysisResult>
                             Visibility = Visibility.Public,
                             Parameters = []
                         }
-                    ] 
+                    ]
                 }
             ]
         });
         Add("SampleEnum.cs", new AnalysisResult
         {
-            Enums = 
+            Enums =
             [
-                new EnumData 
-                { 
-                    Name = "SampleEnum", 
-                    Members = 
+                new EnumData
+                {
+                    Name = "SampleEnum",
+                    Members =
                     [
                         new EnumMemberData
                         {
@@ -145,7 +145,7 @@ internal class ProjectAnalyzerDataClass : TheoryData<string, AnalysisResult>
                             Name = "Inactive",
                             Value = "2"
                         }
-                    ] 
+                    ]
                 }
             ]
         });
