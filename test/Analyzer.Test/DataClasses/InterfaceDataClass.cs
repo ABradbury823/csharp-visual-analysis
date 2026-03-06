@@ -1,5 +1,7 @@
 using Analyzer.Models;
 
+namespace Analyzer.Test.DataClasses;
+
 internal static class InterfaceDataClass
 {
     public static readonly string TestInterfaceName = "ITestInterface";

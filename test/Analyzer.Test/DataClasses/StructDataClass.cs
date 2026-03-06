@@ -1,5 +1,7 @@
 using Analyzer.Models;
 
+namespace Analyzer.Test.DataClasses;
+
 internal static class StructDataClass
 {
     public static readonly string TestStructName = "TestStruct";

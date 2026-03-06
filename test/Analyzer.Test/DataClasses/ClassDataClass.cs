@@ -1,5 +1,7 @@
 using Analyzer.Models;
 
+namespace Analyzer.Test.DataClasses;
+
 internal static class ClassDataClass
 {
     public static readonly string TestClassName = "TestClass";

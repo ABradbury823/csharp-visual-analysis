@@ -1,3 +1,5 @@
+namespace Analyzer.Test.DataClasses;
+
 internal static class EnumDataClass
 {
     public static readonly string TestEnumName = "TestEnum";
