@@ -14,4 +14,11 @@ internal sealed class InterfaceDataClass : TypeDataClass
     public override string TypeName => "ITestInterface";
     protected override string Keyword => "interface";
     public override Visibility DefaultVisibility => Visibility.Public;
+    public override string SampleSource => $@"
+public {Keyword} {TypeName}
+{{
+    int SampleProperty {{ get; set; }}    
+
+    void SampleMethod();
+}}";
 }

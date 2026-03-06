@@ -21,7 +21,7 @@ public class MethodExtractorTests
     {
         // Arrange
         var classDecl = SyntaxHelper<ClassDeclarationSyntax>.GetMemberDeclaration(MethodDataClass.SampleMethodCode);
-        var defaultVisibility = SyntaxHelper<ClassDeclarationSyntax>.DefaultVisibility;
+        var defaultVisibility = ClassDataClass.DefaultClassMemberVisibility;
 
         // Act
         var methods = _extractor.ExtractMethods(classDecl, defaultVisibility);
@@ -36,7 +36,7 @@ public class MethodExtractorTests
     {
         // Arrange
         var classDecl = SyntaxHelper<ClassDeclarationSyntax>.GetMemberDeclaration(MethodDataClass.SampleMethodCode);
-        var defaultVisibility = SyntaxHelper<ClassDeclarationSyntax>.DefaultVisibility;
+        var defaultVisibility = ClassDataClass.DefaultClassMemberVisibility;
 
         // Act
         var methods = _extractor.ExtractMethods(classDecl, defaultVisibility);
@@ -56,17 +56,8 @@ public class MethodExtractorTests
     public void ExtractMethods_ReturnsEmptyList_WhenNoMethods()
     {
         // Arrange
-        const string structCode = @"
-            public struct SampleStruct
-            {
-                int Field;
-                int AnotherField;
-
-                int Property { get; set; }
-                
-            }";
-        var structDecl = SyntaxHelper<StructDeclarationSyntax>.GetMemberDeclaration(structCode);
-        var defaultVisibility = SyntaxHelper<StructDeclarationSyntax>.DefaultVisibility;
+        var structDecl = SyntaxHelper<StructDeclarationSyntax>.GetMemberDeclaration(StructDataClass.EmptyStructSource);
+        var defaultVisibility = StructDataClass.DefaultStructMemberVisibility;
 
         // Act
         var methods = _extractor.ExtractMethods(structDecl, defaultVisibility);
