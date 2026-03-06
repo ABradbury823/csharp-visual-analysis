@@ -20,7 +20,7 @@ jobs:
       packages: read
       statuses: write
     with:
-      log_level: 'WARN'
+      log_level: WARN
       validate_all_codebase: true
 
   build_and_test:
