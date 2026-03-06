@@ -1,6 +1,8 @@
-name: Continuous Deployment
+name: CI/CD
 
 on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
   push:
     branches:
       - main
@@ -20,8 +22,7 @@ jobs:
       packages: read
       statuses: write
     with:
-      log_level: WARN
-      validate_all_codebase: true
+      validate_all_codebase: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
 
   build_and_test:
     name: Build and Test

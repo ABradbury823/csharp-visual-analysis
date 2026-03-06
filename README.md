@@ -1,8 +1,6 @@
 # csharp-visual-analysis
 
-[![Continuous Deployment](https://github.com/ABradbury823/csharp-visual-analysis/actions/workflows/cd.yml/badge.svg)](https://github.com/ABradbury823/csharp-visual-analysis/actions/workflows/cd.yml)
-
-[![Pull Request](https://github.com/ABradbury823/csharp-visual-analysis/actions/workflows/pull-request.yml/badge.svg)](https://github.com/ABradbury823/csharp-visual-analysis/actions/workflows/pull-request.yml)
+[![CI/CD](https://github.com/ABradbury823/csharp-visual-analysis/actions/workflows/ci-cd.yml/badge.svg?event=push)](https://github.com/ABradbury823/csharp-visual-analysis/actions/workflows/ci-cd.yml)
 
 [![Super-Linter](https://github.com/ABradbury823/csharp-visual-analysis/actions/workflows/linter.yml/badge.svg)](https://github.com/marketplace/actions/super-linter)
 
