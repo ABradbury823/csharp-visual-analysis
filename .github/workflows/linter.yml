@@ -3,6 +3,10 @@ name: Linter
 on:
   workflow_call:
     inputs:
+      dotnet_version:
+        type: string
+        description: "The version of .NET to use for linting"
+        required: true
       log_level:
         type: string
         description: "The log level for the linter (e.g., DEBUG, INFO, WARN, ERROR)"
@@ -30,6 +34,11 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@c2fa09f4bde5ebb9d1777cf28262a3eb3db3ced7 # v5.2.0
+        with:
+          dotnet-version: ${{ inputs.dotnet_version }}
 
       - name: Load super-linter environment variables
         run: cat .github/super-linter.env >> "$GITHUB_ENV"
