@@ -5,6 +5,12 @@ on:
 
 permissions: {}
 
+env:
+  CONFIGURATION: Release
+
+  ANALYZER_TEST_PROJECT_PATH: test/Analyzer.Test/Analyzer.Test.csproj
+  VISUALIZER_EXTENSION_TEST_PROJECT_PATH: test/CSharpVisualizerExtension.Test/CSharpVisualizerExtension
+
 jobs:
   build:
     name: Build and Test Solution
@@ -34,19 +40,30 @@ jobs:
 
       - name: Build Analyzer
         run: |
-          dotnet build src/Analyzer/Analyzer.csproj --configuration Release --no-restore
-          dotnet build test/Analyzer.Test/Analyzer.Test.csproj --configuration Release --no-restore
+          dotnet build src/Analyzer/Analyzer.csproj --configuration ${{ env.CONFIGURATION }} --no-restore
+          dotnet build ${{ env.ANALYZER_TEST_PROJECT_PATH }} --configuration ${{ env.CONFIGURATION }} --no-restore
 
       - name: Build C# Visualizer Extension
         run: |
-          msbuild src/CSharpVisualizerExtension/CSharpVisualizerExtension.csproj /p:Configuration=Release /m
-          msbuild test/CSharpVisualizerExtension.Test/CSharpVisualizerExtension.Test.csproj /p:Configuration=Release /m
+          msbuild src/CSharpVisualizerExtension/CSharpVisualizerExtension.csproj /p:Configuration=${{ env.CONFIGURATION }} /m
+          msbuild ${{ env.VISUALIZER_EXTENSION_TEST_PROJECT_PATH }} /p:Configuration=${{ env.CONFIGURATION }} /m
 
       - name: Run Analyzer Tests
         run: >
-          dotnet test CSharpVisualAnalysis.slnx
-          --configuration Release
+          dotnet test ${{ env.ANALYZER_TEST_PROJECT_PATH }}
+          --configuration ${{ env.CONFIGURATION }}
           --no-build
           --collect:"XPlat Code Coverage"
-          --logger trx
-          --results-directory "TestResults/"
+          --logger "trx;LogFileName=AnalyzerTests.trx"
+          --logger "GitHubActions;summary.includePassedTests=true"
+          --results-directory "TestResults/Analyzer"
+
+      - name: Run C# Visualizer Extension Tests
+        run: >
+          dotnet test ${{ env.VISUALIZER_EXTENSION_TEST_PROJECT_PATH }}
+          --configuration ${{ env.CONFIGURATION }}
+          --no-build
+          --collect:"XPlat Code Coverage"
+          --logger "trx;LogFileName=CSharpVisualizerExtensionTests.trx"
+          --logger "GitHubActions;summary.includePassedTests=true"
+          --results-directory "TestResults/CSharpVisualizerExtension"
