@@ -32,12 +32,21 @@ jobs:
       - name: Restore NuGet packages
         run: dotnet restore
 
-      - name: Build .NET 9.0 projects
+      - name: Build Analyzer
         run: |
           dotnet build src/Analyzer/Analyzer.csproj --configuration Release --no-restore
           dotnet build test/Analyzer.Test/Analyzer.Test.csproj --configuration Release --no-restore
 
-      - name: Build .NET Framework 4.8 projects
+      - name: Build C# Visualizer Extension
         run: |
           msbuild src/CSharpVisualizerExtension/CSharpVisualizerExtension.csproj /p:Configuration=Release /m
           msbuild test/CSharpVisualizerExtension.Test/CSharpVisualizerExtension.Test.csproj /p:Configuration=Release /m
+
+      - name: Run Analyzer Tests
+        run: >
+          dotnet test test/Analyzer.Test/Analyzer.Test.csproj 
+          --configuration Release
+          --no-build
+          --collect:"XPlat Code Coverage"
+          --logger trx
+          --results-directory "TestResults/Analyzer"
