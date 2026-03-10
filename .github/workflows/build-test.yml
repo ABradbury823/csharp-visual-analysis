@@ -44,9 +44,9 @@ jobs:
 
       - name: Run Analyzer Tests
         run: >
-          dotnet test test/Analyzer.Test/Analyzer.Test.csproj 
+          dotnet test CSharpVisualAnalysis.slnx
           --configuration Release
           --no-build
           --collect:"XPlat Code Coverage"
           --logger trx
-          --results-directory "TestResults/Analyzer"
+          --results-directory "TestResults/"
