@@ -9,7 +9,7 @@ env:
   CONFIGURATION: Release
 
   ANALYZER_TEST_PROJECT_PATH: test/Analyzer.Test/Analyzer.Test.csproj
-  VISUALIZER_EXTENSION_TEST_PROJECT_PATH: test/CSharpVisualizerExtension.Test/CSharpVisualizerExtension
+  VISUALIZER_EXTENSION_TEST_PROJECT_PATH: test/CSharpVisualizerExtension.Test/CSharpVisualizerExtension.Test.csproj
 
 jobs:
   build:
@@ -55,7 +55,7 @@ jobs:
           --no-build
           --collect:"XPlat Code Coverage"
           --logger "trx;LogFileName=AnalyzerTests.trx"
-          --logger "GitHubActions;summary.includePassedTests=true"
+          --logger "console;verbosity=normal"
           --results-directory "TestResults/Analyzer"
 
       - name: Run C# Visualizer Extension Tests
@@ -65,5 +65,5 @@ jobs:
           --no-build
           --collect:"XPlat Code Coverage"
           --logger "trx;LogFileName=CSharpVisualizerExtensionTests.trx"
-          --logger "GitHubActions;summary.includePassedTests=true"
+          --logger "console;verbosity=normal"
           --results-directory "TestResults/CSharpVisualizerExtension"
