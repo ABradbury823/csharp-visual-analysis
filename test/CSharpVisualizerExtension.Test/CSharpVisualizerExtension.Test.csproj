@@ -30,7 +30,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\CSharpVisualizerExtension\CSharpVisualizerExtension.csproj" />
   </ItemGroup>
-  
+
   <!-- Test Data files are example files to test analysis and should not be compiled -->
   <ItemGroup>
     <Compile Remove="TestData\**\*.cs" />
