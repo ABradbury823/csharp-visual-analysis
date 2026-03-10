@@ -22,7 +22,6 @@ jobs:
       packages: read
       statuses: write
     with:
-      dotnet_version: ${{ vars.DOTNET_VERSION }}
       validate_all_codebase: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
 
   build_and_test:
@@ -30,5 +29,3 @@ jobs:
     uses: ./.github/workflows/build-test.yml
     permissions:
       contents: read
-    with:
-      dotnet_version: ${{ vars.DOTNET_VERSION }}

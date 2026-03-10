@@ -2,11 +2,6 @@ name: Build and Test
 
 on:
   workflow_call:
-    inputs:
-      dotnet_version:
-        type: string
-        description: "The version of .NET to use for building and testing"
-        required: true
 
 permissions: {}
 
@@ -26,7 +21,7 @@ jobs:
       - name: Setup .NET
         uses: actions/setup-dotnet@c2fa09f4bde5ebb9d1777cf28262a3eb3db3ced7 # v5.2.0
         with:
-          dotnet-version: ${{ inputs.dotnet_version }}
+          global-json-file: ./global.json
 
       - name: Setup MSBuild
         uses: microsoft/setup-msbuild@6fb02220983dee41ce7ae257b6f4d8f9bf5ed4ce # v2.0.0
