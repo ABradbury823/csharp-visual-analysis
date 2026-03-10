@@ -1,6 +1,15 @@
 # Remove the line below if you want to inherit .editorconfig settings from higher directories
 root = true
 
+# C# project files
+[*.csproj]
+
+charset = utf-8-bom
+indent_style = space
+indent_size = 2
+insert_final_newline = false
+trim_trailing_whitespace = true
+
 # C# files
 [*.cs]
 
