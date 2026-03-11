@@ -50,7 +50,7 @@ namespace CSharpVisualizerExtension.Services
         /// <exception cref="DirectoryNotFoundException">Thrown if the directory specified by directoryPath does not exist.</exception>
         public async Task<AnalysisResult> AnalyzeDirectoryAsync(string directoryPath)
         {
-            if(!Directory.Exists(directoryPath))
+            if (!Directory.Exists(directoryPath))
             {
                 throw new DirectoryNotFoundException($"The directory '{directoryPath}' does not exist.");
             }
@@ -58,7 +58,7 @@ namespace CSharpVisualizerExtension.Services
             var projectAnalysisResult = new AnalysisResult();
             var csFiles = Directory.GetFiles(directoryPath, "*.cs", SearchOption.AllDirectories);
 
-            foreach(var file in csFiles)
+            foreach (var file in csFiles)
             {
                 var fileAnalysisResult = await AnalyzeFileAsync(file);
                 projectAnalysisResult.Classes.AddRange(fileAnalysisResult.Classes);

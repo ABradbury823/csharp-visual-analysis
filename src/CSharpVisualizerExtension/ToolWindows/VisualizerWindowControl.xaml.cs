@@ -18,8 +18,8 @@ namespace CSharpVisualizerExtension.ToolWindows
         }
 
         [System.Diagnostics.CodeAnalysis.SuppressMessage(
-            "Usage", 
-            "VSTHRD100:Avoid async void methods", 
+            "Usage",
+            "VSTHRD100:Avoid async void methods",
             Justification = "Event handler method requires void return type. Exceptions are handled in method.")]
         private async void AnalyzeButton_Click(object sender, RoutedEventArgs e)
         {

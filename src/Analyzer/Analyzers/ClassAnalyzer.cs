@@ -5,8 +5,8 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace Analyzer.Analyzers;
 
 public class ClassAnalyzer(
-    IFieldExtractor fieldExtractor, 
-    IPropertyExtractor propertyExtractor, 
+    IFieldExtractor fieldExtractor,
+    IPropertyExtractor propertyExtractor,
     IMethodExtractor methodExtractor) : ITypeAnalyzer<ClassData>
 {
     private readonly IFieldExtractor _fieldExtractor = fieldExtractor;
@@ -31,9 +31,9 @@ public class ClassAnalyzer(
     /// <exception cref="ArgumentException">Thrown when the member is not a ClassDeclarationSyntax.</exception>
     public ClassData Analyze(MemberDeclarationSyntax member)
     {
-        var classDecl = member as ClassDeclarationSyntax ?? 
+        var classDecl = member as ClassDeclarationSyntax ??
             throw new ArgumentException("Member must be a ClassDeclarationSyntax", nameof(member));
-        
+
         return new ClassData
         {
             Name = classDecl.Identifier.Text,

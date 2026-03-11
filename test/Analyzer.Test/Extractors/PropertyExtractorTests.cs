@@ -21,7 +21,7 @@ public class PropertyExtractorTests
     {
         // Arrange
         var classDecl = SyntaxHelper<ClassDeclarationSyntax>.GetMemberDeclaration(PropertyDataClass.SamplePropertyCode);
-        var defaultVisibility = SyntaxHelper<ClassDeclarationSyntax>.DefaultVisibility;
+        var defaultVisibility = ClassDataClass.DefaultClassMemberVisibility;
 
         // Act
         var properties = _extractor.ExtractProperties(classDecl, defaultVisibility);
@@ -36,7 +36,7 @@ public class PropertyExtractorTests
     {
         // Arrange
         var classDecl = SyntaxHelper<ClassDeclarationSyntax>.GetMemberDeclaration(PropertyDataClass.SamplePropertyCode);
-        var defaultVisibility = SyntaxHelper<ClassDeclarationSyntax>.DefaultVisibility;
+        var defaultVisibility = ClassDataClass.DefaultClassMemberVisibility;
 
         // Act
         var properties = _extractor.ExtractProperties(classDecl, defaultVisibility);
@@ -54,16 +54,8 @@ public class PropertyExtractorTests
     public void ExtractProperties_ReturnsEmptyList_WhenNoProperties()
     {
         // Arrange
-        const string classCode = @"
-            public class SampleClass
-            {
-                int Field;
-                int AnotherField;
-
-                void Method() { }
-            }";
-        var classDecl = SyntaxHelper<ClassDeclarationSyntax>.GetMemberDeclaration(classCode);
-        var defaultVisibility = SyntaxHelper<ClassDeclarationSyntax>.DefaultVisibility;
+        var classDecl = SyntaxHelper<ClassDeclarationSyntax>.GetMemberDeclaration(ClassDataClass.EmptyClassSource);
+        var defaultVisibility = ClassDataClass.DefaultClassMemberVisibility;
 
         // Act
         var properties = _extractor.ExtractProperties(classDecl, defaultVisibility);

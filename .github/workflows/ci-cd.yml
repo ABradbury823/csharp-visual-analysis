@@ -1,0 +1,31 @@
+name: CI/CD
+
+on:
+  pull_request:
+    types: [opened, reopened, synchronize, ready_for_review]
+  push:
+    branches:
+      - main
+
+permissions: {}
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: Lint
+    uses: ./.github/workflows/linter.yml
+    permissions:
+      contents: read
+      packages: read
+      statuses: write
+    with:
+      validate_all_codebase: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+
+  build_and_test:
+    name: Build and Test
+    uses: ./.github/workflows/build-test.yml
+    permissions:
+      contents: read

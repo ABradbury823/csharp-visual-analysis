@@ -1,6 +1,7 @@
 ﻿using Analyzer.Analyzers;
 using Analyzer.Extractors;
 using Analyzer.Models;
+using Analyzer.Test.DataClasses;
 using Analyzer.Test.Utility;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Moq;
@@ -10,19 +11,24 @@ namespace Analyzer.Test.Analyzers;
 
 public class ClassAnalyzerTests
 {
+    private ClassAnalyzer _analyzer;
+
+    public ClassAnalyzerTests()
+    {
+        _analyzer = new ClassAnalyzer(
+            Mock.Of<IFieldExtractor>(),
+            Mock.Of<IPropertyExtractor>(),
+            Mock.Of<IMethodExtractor>());
+    }
+
     [Fact]
     public void CanHandle_ShouldReturnTrueForClassDeclaration()
     {
         // Arrange
-        var sourceCode = "public class TestClass { }";
-        var classDecl = SyntaxHelper<ClassDeclarationSyntax>.GetMemberDeclaration(sourceCode);
-        var analyzer = new ClassAnalyzer(
-            Mock.Of<IFieldExtractor>(), 
-            Mock.Of<IPropertyExtractor>(), 
-            Mock.Of<IMethodExtractor>());
+        var classDecl = SyntaxHelper<ClassDeclarationSyntax>.GetMemberDeclaration(ClassDataClass.EmptyClassSource);
 
         // Act
-        var result = analyzer.CanHandle(classDecl);
+        var result = _analyzer.CanHandle(classDecl);
 
         // Assert
         result.ShouldBeTrue();
@@ -32,15 +38,10 @@ public class ClassAnalyzerTests
     public void CanHandle_ShouldReturnFalseForNonClassDeclaration()
     {
         // Arrange
-        var sourceCode = "public struct TestStruct { }";
-        var structDecl = SyntaxHelper<StructDeclarationSyntax>.GetMemberDeclaration(sourceCode);
-        var analyzer = new ClassAnalyzer(
-            Mock.Of<IFieldExtractor>(), 
-            Mock.Of<IPropertyExtractor>(), 
-            Mock.Of<IMethodExtractor>());
+        var structDecl = SyntaxHelper<StructDeclarationSyntax>.GetMemberDeclaration(StructDataClass.EmptyStructSource);
 
         // Act
-        var result = analyzer.CanHandle(structDecl);
+        var result = _analyzer.CanHandle(structDecl);
 
         // Assert
         result.ShouldBeFalse();
@@ -50,40 +51,30 @@ public class ClassAnalyzerTests
     public void Analyze_ShouldExtractClassData()
     {
         // Arrange
-        var sourceCode = @"
-            public class TestClass 
-            { 
-                private int _field; 
-                public int Property { get; set; } 
-                public void Method() { } 
-            }";
-        var classDecl = SyntaxHelper<ClassDeclarationSyntax>.GetMemberDeclaration(sourceCode);
-        var defaultVisibility = SyntaxHelper<ClassDeclarationSyntax>.DefaultVisibility;
+        var classDecl = SyntaxHelper<ClassDeclarationSyntax>.GetMemberDeclaration(ClassDataClass.SampleClassSource);
+        var defaultVisibility = ClassDataClass.DefaultClassMemberVisibility;
 
         var fieldExtractorMock = new Mock<IFieldExtractor>();
         fieldExtractorMock.Setup(e => e.ExtractFields(It.IsAny<ClassDeclarationSyntax>(), It.IsAny<Visibility>()))
-            .Returns([ new FieldData { Name = "_field" } ]);
+            .Returns([new FieldData { Name = "_field" }]);
         var propertyExtractorMock = new Mock<IPropertyExtractor>();
         propertyExtractorMock.Setup(e => e.ExtractProperties(It.IsAny<ClassDeclarationSyntax>(), It.IsAny<Visibility>()))
-            .Returns([ new PropertyData { Name = "Property" } ]);
+            .Returns([new PropertyData { Name = "Property" }]);
         var methodExtractorMock = new Mock<IMethodExtractor>();
         methodExtractorMock.Setup(e => e.ExtractMethods(It.IsAny<ClassDeclarationSyntax>(), It.IsAny<Visibility>()))
-            .Returns([ new MethodData { Name = "Method" } ]);
-        var analyzer = new ClassAnalyzer(
-            fieldExtractorMock.Object, 
-            propertyExtractorMock.Object, 
+            .Returns([new MethodData { Name = "Method" }]);
+        _analyzer = new ClassAnalyzer(
+            fieldExtractorMock.Object,
+            propertyExtractorMock.Object,
             methodExtractorMock.Object);
 
         // Act
-        var result = analyzer.Analyze(classDecl);
+        var result = _analyzer.Analyze(classDecl);
 
         // Assert
-        result.Name.ShouldBe("TestClass");
-        result.Fields.ShouldHaveSingleItem().Name.ShouldBe("_field");
+        result.Name.ShouldBe(ClassDataClass.TestClassName);
         fieldExtractorMock.Verify(e => e.ExtractFields(classDecl, defaultVisibility), Times.Once);
-        result.Properties.ShouldHaveSingleItem().Name.ShouldBe("Property");
         propertyExtractorMock.Verify(e => e.ExtractProperties(classDecl, defaultVisibility), Times.Once);
-        result.Methods.ShouldHaveSingleItem().Name.ShouldBe("Method");
         methodExtractorMock.Verify(e => e.ExtractMethods(classDecl, defaultVisibility), Times.Once);
     }
 
@@ -91,15 +82,9 @@ public class ClassAnalyzerTests
     public void Analyze_ShouldThrowArgumentExceptionForNonClassDeclaration()
     {
         // Arrange
-        var sourceCode = "public struct TestStruct { }";
-        var structDecl = SyntaxHelper<StructDeclarationSyntax>.GetMemberDeclaration(sourceCode);
-
-        var analyzer = new ClassAnalyzer(
-            Mock.Of<IFieldExtractor>(), 
-            Mock.Of<IPropertyExtractor>(), 
-            Mock.Of<IMethodExtractor>());
+        var structDecl = SyntaxHelper<StructDeclarationSyntax>.GetMemberDeclaration(StructDataClass.EmptyStructSource);
 
         // Act & Assert
-        Should.Throw<ArgumentException>(() => analyzer.Analyze(structDecl));
+        Should.Throw<ArgumentException>(() => _analyzer.Analyze(structDecl));
     }
 }

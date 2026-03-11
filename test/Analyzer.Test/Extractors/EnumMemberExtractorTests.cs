@@ -20,7 +20,7 @@ public class EnumMemberExtractorTests
     public void ExtractEnumMembers_ReturnsCorrectNumberOfMembers()
     {
         // Arrange
-        var enumDecl = SyntaxHelper<EnumDeclarationSyntax>.GetMemberDeclaration(EnumDataClass.SampleEnumCode);
+        var enumDecl = SyntaxHelper<EnumDeclarationSyntax>.GetMemberDeclaration(EnumMemberDataClass.SampleEnumCode);
 
         // Act
         var members = _extractor.ExtractEnumMembers(enumDecl);
@@ -30,12 +30,12 @@ public class EnumMemberExtractorTests
     }
 
     [Theory]
-    [ClassData(typeof(EnumDataClass))]
+    [ClassData(typeof(EnumMemberDataClass))]
     public void ExtractEnumMembers_ReturnsCorrectMemberNamesAndValues(int index, EnumMemberData expected)
     {
         // Arrange
         var enumDecl = SyntaxHelper<EnumDeclarationSyntax>.GetMemberDeclaration(
-            EnumDataClass.SampleEnumCode);
+            EnumMemberDataClass.SampleEnumCode);
 
         // Act
         var members = _extractor.ExtractEnumMembers(enumDecl);

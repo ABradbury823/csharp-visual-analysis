@@ -14,7 +14,7 @@ public class EnumAnalyzer(
     /// <param name="member">The member to validate</param>
     /// <returns>True if the member is an enum declaration; otherwise, false.</returns>
     public bool CanHandle(MemberDeclarationSyntax member) => member is EnumDeclarationSyntax;
-    
+
     /// <summary>
     /// Analyzes an enum and extracts its data.
     /// </summary>
@@ -23,9 +23,9 @@ public class EnumAnalyzer(
     /// <exception cref="ArgumentException">Thrown when the member is not an EnumDeclarationSyntax.</exception>
     public EnumData Analyze(MemberDeclarationSyntax member)
     {
-        var enumDecl = member as EnumDeclarationSyntax ?? 
+        var enumDecl = member as EnumDeclarationSyntax ??
             throw new ArgumentException("Member must be an EnumDeclarationSyntax", nameof(member));
-        
+
         return new EnumData
         {
             Name = enumDecl.Identifier.Text,

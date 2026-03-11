@@ -22,7 +22,7 @@ public class SyntaxAnalyzer(
     /// <returns>A list of <see cref="ClassData"/> objects, each representing a class found in the source code. The list is
     /// empty if no classes are present.</returns>
     public AnalysisResult AnalyzeCode(string sourceCode)
-    {   
+    {
         var tree = CSharpSyntaxTree.ParseText(sourceCode);
         var root = tree.GetCompilationUnitRoot();
 
@@ -46,5 +46,5 @@ public class SyntaxAnalyzer(
         }
 
         return result;
-    }    
+    }
 }

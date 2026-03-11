@@ -21,7 +21,7 @@ public class FieldExtractorTests
     {
         // Arrange
         var classDecl = SyntaxHelper<ClassDeclarationSyntax>.GetMemberDeclaration(FieldDataClass.SampleFieldCode);
-        var defaultVisibility = SyntaxHelper<ClassDeclarationSyntax>.DefaultVisibility;
+        var defaultVisibility = ClassDataClass.DefaultClassMemberVisibility;
 
         // Act
         var fields = _extractor.ExtractFields(classDecl, defaultVisibility);
@@ -36,7 +36,7 @@ public class FieldExtractorTests
     {
         // Arrange
         var classDecl = SyntaxHelper<ClassDeclarationSyntax>.GetMemberDeclaration(FieldDataClass.SampleFieldCode);
-        var defaultVisibility = SyntaxHelper<ClassDeclarationSyntax>.DefaultVisibility;
+        var defaultVisibility = ClassDataClass.DefaultClassMemberVisibility;
 
         // Act
         var fields = _extractor.ExtractFields(classDecl, defaultVisibility);
@@ -49,14 +49,8 @@ public class FieldExtractorTests
     public void ExtractFields_ReturnsEmptyList_WhenNoFields()
     {
         // Arrange
-        const string interfaceCode = @"
-            public interface IInterface
-            {
-                int Property { get; set; }
-                void Method();
-            }";
-        var interfaceDecl = SyntaxHelper<InterfaceDeclarationSyntax>.GetMemberDeclaration(interfaceCode);
-        var defaultVisibility = SyntaxHelper<InterfaceDeclarationSyntax>.DefaultVisibility;
+        var interfaceDecl = SyntaxHelper<InterfaceDeclarationSyntax>.GetMemberDeclaration(InterfaceDataClass.SampleInterfaceSource);
+        var defaultVisibility = InterfaceDataClass.DefaultInterfaceMemberVisibility;
 
         // Act
         var fields = _extractor.ExtractFields(interfaceDecl, defaultVisibility);

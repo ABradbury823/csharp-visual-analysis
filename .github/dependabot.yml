@@ -1,0 +1,23 @@
+version: 2
+
+registries:
+  nuget-feed:
+    type: nuget-feed
+    url: https://api.nuget.org/v3/index.json
+
+updates:
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: "monthly"
+    cooldown:
+      default-days: 7
+
+  - package-ecosystem: nuget
+    directory: "/"
+    registries:
+      - nuget-feed
+    schedule:
+      interval: "monthly"
+    cooldown:
+      default-days: 7

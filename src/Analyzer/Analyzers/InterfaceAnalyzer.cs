@@ -4,8 +4,8 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Analyzer.Analyzers;
 
-public class InterfaceAnalyzer( 
-    IPropertyExtractor propertyExtractor, 
+public class InterfaceAnalyzer(
+    IPropertyExtractor propertyExtractor,
     IMethodExtractor methodExtractor) : ITypeAnalyzer<InterfaceData>
 {
     private readonly IPropertyExtractor _propertyExtractor = propertyExtractor;
@@ -29,9 +29,9 @@ public class InterfaceAnalyzer(
     /// <exception cref="ArgumentException">Thrown when the member is not an InterfaceDeclarationSyntax.</exception>
     public InterfaceData Analyze(MemberDeclarationSyntax member)
     {
-        var interfaceDecl = member as InterfaceDeclarationSyntax ?? 
+        var interfaceDecl = member as InterfaceDeclarationSyntax ??
             throw new ArgumentException("Member must be an InterfaceDeclarationSyntax", nameof(member));
-        
+
         return new InterfaceData
         {
             Name = interfaceDecl.Identifier.Text,

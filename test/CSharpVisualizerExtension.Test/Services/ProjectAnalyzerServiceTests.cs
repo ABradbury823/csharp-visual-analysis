@@ -67,7 +67,7 @@ public class ProjectAnalyzerServiceTests
 
     #region AnalyzeFileAsync
     [Fact]
-    public async Task AnalyzeFileAsync_ThrowsException_WhenFileDoesNotExist()
+    public async Task AnalyzeFileAsync_ThrowsException_WhenFileDoesNotExistAsync()
     {
         // Arrange
         var nonExistentFilePath = "nonexistentfile.cs";
@@ -82,7 +82,7 @@ public class ProjectAnalyzerServiceTests
 
     [Theory]
     [ClassData(typeof(ProjectAnalyzerDataClass))]
-    public async Task AnalyzeFileAsync_ShouldReturnExpectedResult(string filePath, AnalysisResult expectedResult)
+    public async Task AnalyzeFileAsync_ShouldReturnExpectedResultAsync(string filePath, AnalysisResult expectedResult)
     {
         // Arrange
         var fullFilePath = Path.Combine(TestDataDirectory, filePath);
@@ -103,7 +103,7 @@ public class ProjectAnalyzerServiceTests
     #region AnalyzeDirectoryAsync
 
     [Fact]
-    public async Task AnalyzeDirectoryAsync_ThrowsDirectoryNotFoundException_WhenDirectoryDoesNotExist()
+    public async Task AnalyzeDirectoryAsync_ThrowsDirectoryNotFoundException_WhenDirectoryDoesNotExistAsync()
     {
         // Arrange
         var nonExistentDirectoryPath = "./this/directory/does/not/exist";
@@ -117,7 +117,7 @@ public class ProjectAnalyzerServiceTests
     }
 
     [Fact]
-    public async Task AnalyzeDirectoryAsync_ShouldAnalyzeAllCsFilesIncludingSubdirectories()
+    public async Task AnalyzeDirectoryAsync_ShouldAnalyzeAllCsFilesIncludingSubdirectoriesAsync()
     {
         // Arrange
         _syntaxAnalyzerMock
@@ -132,7 +132,7 @@ public class ProjectAnalyzerServiceTests
     }
 
     [Fact]
-    public async Task AnalyzeDirectoryAsync_ShouldAggregateResultsFromAllFiles()
+    public async Task AnalyzeDirectoryAsync_ShouldAggregateResultsFromAllFilesAsync()
     {
         // Arrange
         var projectAnalyzerDataClass = new ProjectAnalyzerDataClass();
@@ -151,7 +151,7 @@ public class ProjectAnalyzerServiceTests
         _syntaxAnalyzerMock
             .Setup(sa => sa.AnalyzeCode(It.Is<string>(s => s.Contains("enum SampleEnum"))))
             .Returns(enumResult);
-        _syntaxAnalyzerMock 
+        _syntaxAnalyzerMock
             .Setup(sa => sa.AnalyzeCode(It.Is<string>(s => s.Contains("interface ISampleInterface"))))
             .Returns(interfaceResult);
 
@@ -173,7 +173,7 @@ public class ProjectAnalyzerServiceTests
     }
 
     [Fact]
-    public async Task AnalyzeDirectoryAsync_ShouldReturnEmptyResult_WhenNoElementsFound()
+    public async Task AnalyzeDirectoryAsync_ShouldReturnEmptyResult_WhenNoElementsFoundAsync()
     {
         // Arrange
         _syntaxAnalyzerMock
@@ -217,6 +217,6 @@ public class ProjectAnalyzerServiceTests
 
         // Assert
         result.ShouldBeFalse();
-    } 
+    }
     #endregion
 }

@@ -5,8 +5,8 @@ using Microsoft.CodeAnalysis.CSharp.Syntax;
 namespace Analyzer.Analyzers;
 
 public class StructAnalyzer(
-    IFieldExtractor fieldExtractor, 
-    IPropertyExtractor propertyExtractor, 
+    IFieldExtractor fieldExtractor,
+    IPropertyExtractor propertyExtractor,
     IMethodExtractor methodExtractor) : ITypeAnalyzer<StructData>
 {
     private readonly IFieldExtractor _fieldExtractor = fieldExtractor;
@@ -31,9 +31,9 @@ public class StructAnalyzer(
     /// <exception cref="ArgumentException">Thrown when the member is not a StructDeclarationSyntax.</exception>
     public StructData Analyze(MemberDeclarationSyntax member)
     {
-        var structDecl = member as StructDeclarationSyntax ?? 
+        var structDecl = member as StructDeclarationSyntax ??
             throw new ArgumentException("Member must be a StructDeclarationSyntax", nameof(member));
-        
+
         return new StructData
         {
             Name = structDecl.Identifier.Text,

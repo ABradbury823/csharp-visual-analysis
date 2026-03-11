@@ -1,13 +1,14 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
   <PropertyGroup>
-    <TargetFramework>net48-windows</TargetFramework>
+    <TargetFramework>net48</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
     <IsPackable>false</IsPackable>
     <OutputType>Exe</OutputType>
     <RootNamespace>CSharpVisualizerExtension.Test</RootNamespace>
     <LangVersion>13.0</LangVersion>
+    <RuntimeIdentifier>win</RuntimeIdentifier>
   </PropertyGroup>
 
   <ItemGroup>
@@ -29,7 +30,7 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\CSharpVisualizerExtension\CSharpVisualizerExtension.csproj" />
   </ItemGroup>
-  
+
   <!-- Test Data files are example files to test analysis and should not be compiled -->
   <ItemGroup>
     <Compile Remove="TestData\**\*.cs" />
