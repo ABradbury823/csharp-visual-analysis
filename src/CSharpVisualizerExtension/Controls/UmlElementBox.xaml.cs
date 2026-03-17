@@ -174,7 +174,11 @@ namespace CSharpVisualizerExtension.Controls
             {
                 string visibility = GetVisibilitySymbol(field.Visibility);
                 string modifiers = GetFieldModifiers(field);
-                string displayText = $"{visibility} {field.Name} : {field.Type} {{{modifiers}}}";
+                if (!string.IsNullOrEmpty(modifiers))
+                {
+                    modifiers = $" {{{modifiers}}}";
+                }
+                string displayText = $"{visibility} {field.Name} : {field.Type}{modifiers}";
 
                 var textBlock = CreateMemberText(displayText, field.IsStatic);
                 FieldsPanel.Children.Add(textBlock);
