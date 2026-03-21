@@ -1,4 +1,5 @@
 ﻿using Analyzer.Extractors;
+using Analyzer.Extractors.Common;
 using Analyzer.Models;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -37,6 +38,8 @@ public class ClassAnalyzer(
         return new ClassData
         {
             Name = classDecl.Identifier.Text,
+            Namespace = NamespaceExtractor.ExtractNamespace(classDecl),
+            BaseTypes = DependencyExtractor.ExtractBaseTypes(classDecl),
             Fields = _fieldExtractor.ExtractFields(classDecl, DefaultMemberVisibility),
             Properties = _propertyExtractor.ExtractProperties(classDecl, DefaultMemberVisibility),
             Methods = _methodExtractor.ExtractMethods(classDecl, DefaultMemberVisibility)

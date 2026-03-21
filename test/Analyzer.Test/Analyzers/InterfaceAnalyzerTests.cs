@@ -73,6 +73,63 @@ public class InterfaceAnalyzerTests
     }
 
     [Fact]
+    public void Analyze_ShouldExtractNamespace()
+    {
+        // Arrange
+        var interfaceDecl = SyntaxHelper<InterfaceDeclarationSyntax>.GetMemberDeclaration(InterfaceDataClass.NamespacedInterfaceSource);
+
+        // Act
+        var result = _analyzer.Analyze(interfaceDecl);
+
+        // Assert
+        result.Namespace.ShouldBe(TypeDataClass.TestNamespace);
+        result.FullyQualifiedName.ShouldBe($"{TypeDataClass.TestNamespace}.{InterfaceDataClass.TestInterfaceName}");
+    }
+
+    [Fact]
+    public void Analyze_ShouldReturnEmptyNamespace_WhenInterfaceIsInGlobalNamespace()
+    {
+        // Arrange
+        var interfaceDecl = SyntaxHelper<InterfaceDeclarationSyntax>.GetMemberDeclaration(InterfaceDataClass.EmptyInterfaceSource);
+
+        // Act
+        var result = _analyzer.Analyze(interfaceDecl);
+
+        // Assert
+        result.Namespace.ShouldBeEmpty();
+        result.FullyQualifiedName.ShouldBe(InterfaceDataClass.TestInterfaceName);
+    }
+
+    [Fact]
+    public void Analyze_ShouldExtractBaseInterface_WhenInterfaceImplementsInterface()
+    {
+        // Arrange
+        var interfaceDecl = SyntaxHelper<InterfaceDeclarationSyntax>.GetMemberDeclaration(InterfaceDataClass.ImplementedInterfaceSource);
+
+        // Act
+        var result = _analyzer.Analyze(interfaceDecl);
+
+        // Assert
+        result.BaseTypes.ShouldHaveSingleItem();
+        result.BaseTypes.ShouldContain(TypeDataClass.TestInterface);
+    }
+
+    [Fact]
+    public void Analyze_ShouldReturnAllBaseInterfaces_WhenInterfaceImplementsMultipleInterfaces()
+    {
+        // Arrange
+        var interfaceDecl = SyntaxHelper<InterfaceDeclarationSyntax>.GetMemberDeclaration(InterfaceDataClass.MultipleImplementedInterfaceSource);
+
+        // Act
+        var result = _analyzer.Analyze(interfaceDecl);
+
+        // Assert
+        result.BaseTypes.Count.ShouldBe(2);
+        result.BaseTypes.ShouldContain(TypeDataClass.TestInterface);
+        result.BaseTypes.ShouldContain(TypeDataClass.TestSecondInterface);
+    }
+
+    [Fact]
     public void Analyze_ShouldThrowArgumentExceptionForNonInterfaceDeclaration()
     {
         // Arrange

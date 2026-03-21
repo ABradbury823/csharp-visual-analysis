@@ -1,4 +1,5 @@
-﻿using Analyzer.Models;
+﻿using Analyzer.Extractors.Common;
+using Analyzer.Models;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Analyzer.Extractors;

@@ -1,9 +1,9 @@
-﻿using Analyzer.Extractors;
+﻿using Analyzer.Extractors.Common;
 using Analyzer.Models;
 using Microsoft.CodeAnalysis.CSharp;
 using Shouldly;
 
-namespace Analyzer.Test.Extractors;
+namespace Analyzer.Test.Extractors.Common;
 
 public class VisibilityExtractorTests
 {

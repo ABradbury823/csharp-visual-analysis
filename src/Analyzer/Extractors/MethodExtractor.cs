@@ -1,4 +1,5 @@
-﻿using Analyzer.Models;
+﻿using Analyzer.Extractors.Common;
+using Analyzer.Models;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
 namespace Analyzer.Extractors;
@@ -28,7 +29,6 @@ public class MethodExtractor() : IMethodExtractor
                     Name = param.Identifier.Text,
                     Type = param.Type?.ToString(),
                     DefaultValue = param.Default?.Value.ToString(),
-                    IsOptional = param.Default != null,
                     IsRef = param.Modifiers.Any(m => m.Text == "ref"),
                     IsOut = param.Modifiers.Any(m => m.Text == "out")
                 }).ToList(),

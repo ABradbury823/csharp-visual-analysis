@@ -64,6 +64,34 @@ public class EnumAnalyzerTests
     }
 
     [Fact]
+    public void Analyze_ShouldExtractNamespace()
+    {
+        // Arrange
+        var classDecl = SyntaxHelper<EnumDeclarationSyntax>.GetMemberDeclaration(EnumDataClass.NamespacedEnumSource);
+
+        // Act
+        var result = _analyzer.Analyze(classDecl);
+
+        // Assert
+        result.Namespace.ShouldBe(TypeDataClass.TestNamespace);
+        result.FullyQualifiedName.ShouldBe($"{TypeDataClass.TestNamespace}.{EnumDataClass.TestEnumName}");
+    }
+
+    [Fact]
+    public void Analyze_ShouldReturnEmptyNamespace_WhenClassIsInGlobalNamespace()
+    {
+        // Arrange
+        var classDecl = SyntaxHelper<EnumDeclarationSyntax>.GetMemberDeclaration(EnumDataClass.EmptyEnumSource);
+
+        // Act
+        var result = _analyzer.Analyze(classDecl);
+
+        // Assert
+        result.Namespace.ShouldBeEmpty();
+        result.FullyQualifiedName.ShouldBe(EnumDataClass.TestEnumName);
+    }
+
+    [Fact]
     public void Analyze_ShouldThrowArgumentExceptionForNonEnumDeclaration()
     {
         // Arrange

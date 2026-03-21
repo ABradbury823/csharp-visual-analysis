@@ -1,4 +1,5 @@
 ﻿using Analyzer.Extractors;
+using Analyzer.Extractors.Common;
 using Analyzer.Models;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -35,6 +36,8 @@ public class InterfaceAnalyzer(
         return new InterfaceData
         {
             Name = interfaceDecl.Identifier.Text,
+            Namespace = NamespaceExtractor.ExtractNamespace(interfaceDecl),
+            BaseTypes = DependencyExtractor.ExtractBaseTypes(interfaceDecl),
             Properties = _propertyExtractor.ExtractProperties(interfaceDecl, DefaultMemberVisibility),
             Methods = _methodExtractor.ExtractMethods(interfaceDecl, DefaultMemberVisibility)
         };
