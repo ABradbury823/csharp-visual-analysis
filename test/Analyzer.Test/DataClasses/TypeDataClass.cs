@@ -16,4 +16,14 @@ internal abstract class TypeDataClass
     public int Property {{ get; set; }} 
     public void Method() {{ }} 
 }}";
+    public string NamespacedSource => $"namespace {TestNamespace}; {EmptySource}";
+
+    public static string TestNamespace => "Test.Namespace";
+    public static string TestBaseClass => "BaseClass";
+    public static string TestInterface => "IInterface";
+    public static string TestSecondInterface => "ISecondInterface";
+
+    public string InheritedSource => $"public {Keyword} {TypeName} : {TestBaseClass} {{ }}";
+    public string ImplementedSource => $"public {Keyword} {TypeName} : {TestInterface} {{ }}";
+    public string InheritedAndImplementedSource => $"public {Keyword} {TypeName} : {TestBaseClass}, {TestInterface}, {TestSecondInterface} {{ }}";
 }

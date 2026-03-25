@@ -1,4 +1,5 @@
 ﻿using Analyzer.Extractors;
+using Analyzer.Extractors.Common;
 using Analyzer.Models;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -29,6 +30,7 @@ public class EnumAnalyzer(
         return new EnumData
         {
             Name = enumDecl.Identifier.Text,
+            Namespace = NamespaceExtractor.ExtractNamespace(enumDecl),
             Members = _enumMemberExtractor.ExtractEnumMembers(enumDecl)
         };
     }

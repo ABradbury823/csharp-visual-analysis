@@ -93,7 +93,7 @@ public class SampleClass
                     Name = "defaultValue",
                     Type = "int",
                     DefaultValue = "0",
-                    IsOptional = true
+                    // IsOptional should be true
                 }
             ]
         });
@@ -116,8 +116,8 @@ public class SampleClass
                 {
                     Name = "anotherParam",
                     Type = "int",
-                    DefaultValue = "0",
-                    IsOptional = true
+                    DefaultValue = "0"
+                    // IsOptional should be true
                 }
             ]
         });

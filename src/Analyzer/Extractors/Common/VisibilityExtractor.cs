@@ -1,7 +1,7 @@
 ﻿using Analyzer.Models;
 using Microsoft.CodeAnalysis;
 
-namespace Analyzer.Extractors
+namespace Analyzer.Extractors.Common
 {
     public static class VisibilityExtractor
     {

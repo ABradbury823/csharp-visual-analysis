@@ -35,53 +35,30 @@ namespace CSharpVisualizerExtension.Controls
         // TODO: does not currently display properties, but could be added in the future by adding a new section for properties and rendering them similarly to fields and methods
 
         /// <summary>
-        /// Updates the UI to display the specified class data, including its name, fields, and methods.
+        /// Updates the UI to display the specified type data, determining the appropriate UML element kind (class, interface, struct, or enum)
+        /// based on the runtime type of the provided data and configuring the display accordingly.
         /// </summary>
-        /// <param name="classData">The class data to display. Must not be null.</param>
-        public void SetClassData(ClassData classData)
+        /// <param name="typeData">The type data to display. Must not be null.</param>
+        /// <exception cref="ArgumentException">Thrown if the type data is of an unsupported kind.</exception>
+        public void SetElementData(TypeData typeData)
         {
-            ConfigureElement(
-                UmlElementKind.Class,
-                classData.Name,
-                fields: classData.Fields,
-                methods: classData.Methods);
-        }
-
-        /// <summary>
-        /// Configures the element box to display the specified struct data, including its name, fields, and methods.
-        /// </summary>
-        /// <param name="structData">The struct data to display. Must not be null.</param>
-        public void SetStructData(StructData structData)
-        {
-            ConfigureElement(
-                UmlElementKind.Struct,
-                structData.Name,
-                fields: structData.Fields,
-                methods: structData.Methods);
-        }
-
-        /// <summary>
-        /// Configures the element box to display the specified interface data, including its name and methods.
-        /// </summary>
-        /// <param name="interfaceData">The interface data to display. Must not be null.</param>
-        public void SetInterfaceData(InterfaceData interfaceData)
-        {
-            ConfigureElement(
-                UmlElementKind.Interface,
-                interfaceData.Name,
-                methods: interfaceData.Methods);
-        }
-
-        /// <summary>
-        /// Configures the element box to display the specified enum data, including its name and member values.
-        /// </summary>
-        /// <param name="enumData">The enum data to display. Must not be null.</param>
-        public void SetEnumData(EnumData enumData)
-        {
-            ConfigureElement(
-                UmlElementKind.Enum,
-                enumData.Name,
-                enumMembers: enumData.Members);
+            switch (typeData)
+            {
+                case ClassData cd:
+                    ConfigureElement(UmlElementKind.Class, cd.Name, fields: cd.Fields, methods: cd.Methods);
+                    break;
+                case StructData sd:
+                    ConfigureElement(UmlElementKind.Struct, sd.Name, fields: sd.Fields, methods: sd.Methods);
+                    break;
+                case InterfaceData id:
+                    ConfigureElement(UmlElementKind.Interface, id.Name, methods: id.Methods);
+                    break;
+                case EnumData ed:
+                    ConfigureElement(UmlElementKind.Enum, ed.Name, enumMembers: ed.Members);
+                    break;
+                default:
+                    throw new ArgumentException($"Unsupported TypeData kind: {typeData.GetType().Name}", nameof(typeData));
+            }
         }
 
         /// <summary>

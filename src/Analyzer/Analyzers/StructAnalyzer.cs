@@ -1,4 +1,5 @@
 ﻿using Analyzer.Extractors;
+using Analyzer.Extractors.Common;
 using Analyzer.Models;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
@@ -37,6 +38,8 @@ public class StructAnalyzer(
         return new StructData
         {
             Name = structDecl.Identifier.Text,
+            Namespace = NamespaceExtractor.ExtractNamespace(structDecl),
+            BaseTypes = DependencyExtractor.ExtractBaseTypes(structDecl),
             Fields = _fieldExtractor.ExtractFields(structDecl, DefaultMemberVisibility),
             Properties = _propertyExtractor.ExtractProperties(structDecl, DefaultMemberVisibility),
             Methods = _methodExtractor.ExtractMethods(structDecl, DefaultMemberVisibility)

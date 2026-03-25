@@ -10,6 +10,10 @@ internal sealed class ClassDataClass : TypeDataClass
     public static Visibility DefaultClassMemberVisibility => _instance.DefaultVisibility;
     public static string EmptyClassSource => _instance.EmptySource;
     public static string SampleClassSource => _instance.SampleSource;
+    public static string NamespacedClassSource => _instance.NamespacedSource;
+    public static string InheritedClassSource => _instance.InheritedSource;
+    public static string ImplementedClassSource => _instance.ImplementedSource;
+    public static string InheritedAndImplementedClassSource => _instance.InheritedAndImplementedSource;
 
     public override string TypeName => "TestClass";
     protected override string Keyword => "class";

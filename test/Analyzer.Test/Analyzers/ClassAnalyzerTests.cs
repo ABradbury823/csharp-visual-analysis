@@ -79,6 +79,78 @@ public class ClassAnalyzerTests
     }
 
     [Fact]
+    public void Analyze_ShouldExtractNamespace()
+    {
+        // Arrange
+        var classDecl = SyntaxHelper<ClassDeclarationSyntax>.GetMemberDeclaration(ClassDataClass.NamespacedClassSource);
+        
+        // Act
+        var result = _analyzer.Analyze(classDecl);
+
+        // Assert
+        result.Namespace.ShouldBe(TypeDataClass.TestNamespace);
+        result.FullyQualifiedName.ShouldBe($"{TypeDataClass.TestNamespace}.{ClassDataClass.TestClassName}");
+    }
+
+    [Fact]
+    public void Analyze_ShouldReturnEmptyNamespace_WhenClassIsInGlobalNamespace()
+    {
+        // Arrange
+        var classDecl = SyntaxHelper<ClassDeclarationSyntax>.GetMemberDeclaration(ClassDataClass.EmptyClassSource);
+        
+        // Act
+        var result = _analyzer.Analyze(classDecl);
+
+        // Assert
+        result.Namespace.ShouldBeEmpty();
+        result.FullyQualifiedName.ShouldBe(ClassDataClass.TestClassName);
+    }
+
+    [Fact]
+    public void Analyze_ShouldExtractBaseClass_WhenClassInheritsFromClass()
+    {
+        // Arrange
+        var classDecl = SyntaxHelper<ClassDeclarationSyntax>.GetMemberDeclaration(ClassDataClass.InheritedClassSource);
+
+        // Act
+        var result = _analyzer.Analyze(classDecl);
+
+        // Assert
+        result.BaseTypes.ShouldHaveSingleItem();
+        result.BaseTypes.ShouldContain(TypeDataClass.TestBaseClass);
+    }
+
+    [Fact]
+    public void Analyze_ShouldExtractBaseInterface_WhenClassImplementsInterface()
+    {
+        // Arrange
+        var classDecl = SyntaxHelper<ClassDeclarationSyntax>.GetMemberDeclaration(ClassDataClass.ImplementedClassSource);
+
+        // Act
+        var result = _analyzer.Analyze(classDecl);
+
+        // Assert
+        result.BaseTypes.ShouldHaveSingleItem();
+        result.BaseTypes.ShouldContain(TypeDataClass.TestInterface);
+    }
+
+    [Fact]
+    public void Analyze_ShouldExtractAllBaseTypes_WhenClassInheritsAndImplements()
+    {
+        // Arrange
+        var classDecl = SyntaxHelper<ClassDeclarationSyntax>.GetMemberDeclaration(ClassDataClass.InheritedAndImplementedClassSource);
+
+        // Act
+        var result = _analyzer.Analyze(classDecl);
+
+        // Assert
+        result.BaseTypes.Count.ShouldBe(3);
+        result.BaseTypes.ShouldContain(TypeDataClass.TestBaseClass);
+        result.BaseTypes.ShouldContain(TypeDataClass.TestInterface);
+        result.BaseTypes.ShouldContain(TypeDataClass.TestSecondInterface);
+    }
+
+    [Fact]
     public void Analyze_ShouldThrowArgumentExceptionForNonClassDeclaration()
     {
         // Arrange

@@ -1,6 +1,8 @@
 ﻿using Analyzer.Models;
 using CSharpVisualizerExtension.Controls;
 using CSharpVisualizerExtension.Services;
+using System.Collections.Generic;
+using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 
@@ -57,12 +59,12 @@ namespace CSharpVisualizerExtension.ToolWindows
         {
             DiagramCanvas.Children.Clear();
 
-            bool hasElements = result.Classes.Count > 0
-                || result.Structs.Count > 0
-                || result.Interfaces.Count > 0
-                || result.Enums.Count > 0;
+            IEnumerable<TypeData> allTypes = result.Classes.Cast<TypeData>()
+                .Concat(result.Structs)
+                .Concat(result.Interfaces)
+                .Concat(result.Enums);
 
-            if (!hasElements)
+            if (!allTypes.Any())
             {
                 var placeholderText = new TextBlock
                 {
@@ -77,46 +79,32 @@ namespace CSharpVisualizerExtension.ToolWindows
                 return;
             }
 
-            foreach (var cd in result.Classes)
+            foreach (var type in allTypes)
             {
-                var box = CreateElementBox();
-                box.SetClassData(cd);
-                DiagramCanvas.Children.Add(box);
-            }
+                var elementBox = new UmlElementBox
+                {
+                    Margin = new Thickness(10),
+                    MinWidth = 250
+                };
 
-            foreach (var sd in result.Structs)
-            {
-                var box = CreateElementBox();
-                box.SetStructData(sd);
-                DiagramCanvas.Children.Add(box);
-            }
+                try
+                {
+                    elementBox.SetElementData(type);
+                } catch (ArgumentException aex)
+                {
+                    // Handle unsupported or invalid type data by displaying an error message in place of the element box
+                    var errorText = new TextBlock
+                    {
+                        Text = $"Error rendering element: {aex.Message}",
+                        Foreground = System.Windows.Media.Brushes.Red,
+                        Margin = new Thickness(10)
+                    };
+                    DiagramCanvas.Children.Add(errorText);
+                    continue; // Skip rendering this element and move to the next
+                }
 
-            foreach (var id in result.Interfaces)
-            {
-                var box = CreateElementBox();
-                box.SetInterfaceData(id);
-                DiagramCanvas.Children.Add(box);
+                DiagramCanvas.Children.Add(elementBox);
             }
-
-            foreach (var ed in result.Enums)
-            {
-                var box = CreateElementBox();
-                box.SetEnumData(ed);
-                DiagramCanvas.Children.Add(box);
-            }
-        }
-
-        /// <summary>
-        /// Creates a new <see cref="UmlElementBox"/> with consistent default styling.
-        /// </summary>
-        /// <returns>A new UmlElementBox instance with standard margin and minimum width applied.</returns>
-        private UmlElementBox CreateElementBox()
-        {
-            return new UmlElementBox
-            {
-                Margin = new Thickness(10),
-                MinWidth = 250
-            };
         }
     }
 }

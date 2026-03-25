@@ -79,6 +79,63 @@ public class StructAnalyzerTests
     }
 
     [Fact]
+    public void Analyze_ShouldExtractNamespace()
+    {
+        // Arrange
+        var structDecl = SyntaxHelper<StructDeclarationSyntax>.GetMemberDeclaration(StructDataClass.NamespacedStructSource);
+
+        // Act
+        var result = _analyzer.Analyze(structDecl);
+
+        // Assert
+        result.Namespace.ShouldBe(TypeDataClass.TestNamespace);
+        result.FullyQualifiedName.ShouldBe($"{TypeDataClass.TestNamespace}.{StructDataClass.TestStructName}");
+    }
+
+    [Fact]
+    public void Analyze_ShouldReturnEmptyNamespace_WhenStructIsInGlobalNamespace()
+    {
+        // Arrange
+        var structDecl = SyntaxHelper<StructDeclarationSyntax>.GetMemberDeclaration(StructDataClass.EmptyStructSource);
+
+        // Act
+        var result = _analyzer.Analyze(structDecl);
+
+        // Assert
+        result.Namespace.ShouldBeEmpty();
+        result.FullyQualifiedName.ShouldBe(StructDataClass.TestStructName);
+    }
+
+    [Fact]
+    public void Analyze_ShouldExtractBaseInterface_WhenStructImplementsInterface()
+    {
+        // Arrange
+        var structDecl = SyntaxHelper<StructDeclarationSyntax>.GetMemberDeclaration(StructDataClass.ImplementedStructSource);
+
+        // Act
+        var result = _analyzer.Analyze(structDecl);
+
+        // Assert
+        result.BaseTypes.ShouldHaveSingleItem();
+        result.BaseTypes.ShouldContain(TypeDataClass.TestInterface);
+    }
+
+    [Fact]
+    public void Analyze_ShouldReturnAllBaseInterfaces_WhenStructImplementsMultipleInterfaces()
+    {
+        // Arrange
+        var structDecl = SyntaxHelper<StructDeclarationSyntax>.GetMemberDeclaration(StructDataClass.MultipleImplementedStructSource);
+
+        // Act
+        var result = _analyzer.Analyze(structDecl);
+
+        // Assert
+        result.BaseTypes.Count.ShouldBe(2);
+        result.BaseTypes.ShouldContain(TypeDataClass.TestInterface);
+        result.BaseTypes.ShouldContain(TypeDataClass.TestSecondInterface);
+    }
+
+    [Fact]
     public void Analyze_ShouldThrowArgumentExceptionForNonStructDeclaration()
     {
         // Arrange
