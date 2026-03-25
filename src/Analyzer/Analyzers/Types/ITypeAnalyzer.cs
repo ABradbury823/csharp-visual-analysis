@@ -1,6 +1,6 @@
 ﻿using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace Analyzer.Analyzers;
+namespace Analyzer.Analyzers.Types;
 
 public interface ITypeAnalyzer<out TResult>
 {

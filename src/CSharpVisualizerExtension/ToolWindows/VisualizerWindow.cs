@@ -1,4 +1,5 @@
 ﻿using Analyzer.Analyzers;
+using Analyzer.Analyzers.Types;
 using Analyzer.Extractors;
 using CSharpVisualizerExtension.Services;
 using Microsoft.VisualStudio.Imaging;

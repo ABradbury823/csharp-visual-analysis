@@ -3,7 +3,7 @@ using Analyzer.Extractors.Common;
 using Analyzer.Models;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace Analyzer.Analyzers;
+namespace Analyzer.Analyzers.Types;
 
 public class EnumAnalyzer(
     IEnumMemberExtractor _enumMemberExtractor) : ITypeAnalyzer<EnumData>

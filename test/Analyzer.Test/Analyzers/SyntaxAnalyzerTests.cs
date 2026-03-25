@@ -1,4 +1,5 @@
 ﻿using Analyzer.Analyzers;
+using Analyzer.Analyzers.Types;
 using Analyzer.Models;
 using Analyzer.Test.DataClasses;
 using Analyzer.Test.Utility;

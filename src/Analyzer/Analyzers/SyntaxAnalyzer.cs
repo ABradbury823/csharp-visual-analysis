@@ -1,3 +1,4 @@
+using Analyzer.Analyzers.Types;
 using Analyzer.Models;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
