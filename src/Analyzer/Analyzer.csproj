@@ -11,8 +11,4 @@
     <PackageReference Include="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="5.0.0" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Analyzers\Relationships\" />
-  </ItemGroup>
-
 </Project>
