@@ -64,14 +64,14 @@ public class TypeNameResolver : ITypeNameResolver
         var types = new List<string>();
 
         // Match the main type name (before '<')
-        var mainTypeMatch = Regex.Match(typeString, @"^([^<\[\]]+)");
-        if (mainTypeMatch.Success)
-        {
-            types.Add(mainTypeMatch.Groups[1].Value.Trim());
-        }
+        //var mainTypeMatch = Regex.Match(typeString, @"^([^<\[\]]+)");
+        //if (mainTypeMatch.Success)
+        //{
+        //    types.Add(mainTypeMatch.Groups[1].Value.Trim());
+        //}
 
-        // Extract type arguments inside angle brackets
-        var genericMatches = Regex.Matches(typeString, @"<([^<>]+)>");
+        // Extract type arguments without the angle brackets
+        var genericMatches = Regex.Matches(typeString, @"([^<>]+)");
         foreach (Match match in genericMatches)
         {
             var innerTypes = match.Groups[1].Value.Split(',');
