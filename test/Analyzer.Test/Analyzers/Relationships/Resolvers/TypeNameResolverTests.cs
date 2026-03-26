@@ -188,7 +188,7 @@ public class TypeNameResolverTests
     }
 
     [Fact]
-    public void BuildTypeLookup_EmptyResult_ShouldReturnEmptyLookup()
+    public void BuildTypeLookup_ShouldBeEmpty_WhenEmptyResult()
     {
         // Arrange
         var result = new AnalysisResult();
@@ -297,5 +297,98 @@ public class TypeNameResolverTests
         resolvedName.ShouldBeNull();
     }
 
+    #endregion
+
+    #region ExtractTypeNamesFromGeneric Tests
+    [Fact]
+    public void ExtractTypeNamesFromGeneric_ShouldExtractSimpleGeneric()
+    {
+        // Arrange
+        var input = "List<MyType>";
+
+        // Act
+        var typeNames = _resolver.ExtractTypesFromGeneric(input);
+
+        // Assert
+        typeNames.ShouldContain("List");
+        typeNames.ShouldContain("MyType");
+    }
+
+    [Fact]
+    public void ExtractTypeNamesFromGeneric_ShouldExtractMultitypeGeneric()
+    {
+        // Arrange
+        var input = "Dictionary<string, MyType>";
+
+        // Act
+        var typeNames = _resolver.ExtractTypesFromGeneric(input);
+
+        // Assert
+        typeNames.ShouldContain("Dictionary");
+        typeNames.ShouldContain("string");
+        typeNames.ShouldContain("MyType");
+    }
+
+    [Fact]
+    public void ExtractTypeNamesFromGeneric_ShouldExtractNestedGeneric()
+    {
+        // Arrange
+        var input = "Dictionary<string, HashMap<MyType, List<int>>";
+
+        // Act
+        var typeNames = _resolver.ExtractTypesFromGeneric(input);
+
+        // Assert
+        typeNames.ShouldContain("Dictionary");
+        typeNames.ShouldContain("string");
+        typeNames.ShouldContain("HashMap");
+        typeNames.ShouldContain("MyType");
+        typeNames.ShouldContain("List");
+        typeNames.ShouldContain("int");
+    }
+
+    [Theory]
+    [InlineData("MyType")]
+    [InlineData("MyType?")]
+    [InlineData("MyType[]")]
+    public void ExtractTypeNamesFromGeneric_ShouldHandleNonGenericTypes(string input)
+    {
+        // Act
+        var typeNames = _resolver.ExtractTypesFromGeneric(input);
+
+        // Assert
+        typeNames.ShouldContain(input);
+    }
+
+    #endregion
+
+    #region Integration Tests
+    [Fact]
+    public void ExtractTypesFromGeneric_WithResolveTypeName_ResolvesGenericArguments()
+    {
+        // Arrange
+        var result = new AnalysisResult
+        {
+            Classes =
+            [
+                new ClassData { Name = "MyType", Namespace = "MyProject.Models" }
+            ]
+        };
+        var lookup = _resolver.BuildTypeLookup(result);
+        const string typeString = "List<MyType>";
+
+        // Act
+        var extractedTypes = _resolver.ExtractTypesFromGeneric(typeString);
+        var resolvedList = new List<string>();
+        foreach (var type in extractedTypes)
+        {
+            var resolved = _resolver.ResolveTypeName(type, lookup);
+            if (resolved != null)
+                resolvedList.Add(resolved);
+        }
+
+        // Assert
+        resolvedList.ShouldContain("MyProject.Models.MyType");
+    }
     #endregion
 }
