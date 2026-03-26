@@ -200,4 +200,102 @@ public class TypeNameResolverTests
         lookup.ShouldBeEmpty();
     }
     #endregion
+
+    #region ResolveTypeName Tests
+    [Fact]
+    public void ResolveTypeName_ShouldReturnFullyQualifiedName_WhenExactSimpleNameMatchFound()
+    {
+        // Arrange
+        var name = ClassDataClass.TestClassName;
+        var namespaceName = TypeDataClass.TestNamespace;
+        var result = new AnalysisResult
+        {
+            Classes =
+            [
+                new ClassData
+                {
+                    Name = name,
+                    Namespace = namespaceName
+                }
+            ],
+        };
+        var typeLookup = _resolver.BuildTypeLookup(result);
+
+        // Act
+        var resolvedName = _resolver.ResolveTypeName(name, typeLookup);
+
+        // Assert
+        resolvedName.ShouldBe($"{namespaceName}.{name}");
+    }
+
+    [Fact]
+    public void ResolveTypeName_ShouldReturnFullyQualifiedName_WhenExactFullyQualifiedNameMatchFound()
+    {
+        // Arrange
+        var name = ClassDataClass.TestClassName;
+        var namespaceName = TypeDataClass.TestNamespace;
+        var result = new AnalysisResult
+        {
+            Classes =
+            [
+                new ClassData
+                {
+                    Name = name,
+                    Namespace = namespaceName
+                }
+            ],
+        };
+        var typeLookup = _resolver.BuildTypeLookup(result);
+
+        // Act
+        var resolvedName = _resolver.ResolveTypeName($"{namespaceName}.{name}", typeLookup);
+
+        // Assert
+        resolvedName.ShouldBe($"{namespaceName}.{name}");
+    }
+
+    [Fact]
+    public void ResolveTypeName_ShouldReturnNull_WhenNoMatchFound()
+    {
+        // Arrange
+        var name = ClassDataClass.TestClassName;
+        var namespaceName = TypeDataClass.TestNamespace;
+        var result = new AnalysisResult
+        {
+            Classes =
+            [
+                new ClassData
+                {
+                    Name = name,
+                    Namespace = namespaceName
+                }
+            ],
+        };
+        var typeLookup = _resolver.BuildTypeLookup(result);
+
+        // Act
+        var resolvedName = _resolver.ResolveTypeName("NonExistentType", typeLookup);
+
+        // Assert
+        resolvedName.ShouldBeNull();
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("   ")]
+    public void ResolveTypeName_ShouldReturnNull_WhenInputIsNullOrWhitespace(string? input)
+    {
+        // Arrange
+        var result = new AnalysisResult();
+        var typeLookup = _resolver.BuildTypeLookup(result);
+
+        // Act
+        var resolvedName = _resolver.ResolveTypeName(input!, typeLookup);
+
+        // Assert
+        resolvedName.ShouldBeNull();
+    }
+
+    #endregion
 }
