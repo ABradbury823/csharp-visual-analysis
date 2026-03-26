@@ -12,6 +12,18 @@ public class InterfaceAnalyzer(
     private readonly IPropertyExtractor _propertyExtractor = propertyExtractor;
     private readonly IMethodExtractor _methodExtractor = methodExtractor;
 
+    /// <summary>
+    /// Initializes a new instance of the InterfaceAnalyzer class using default property and method extractors.
+    /// </summary>
+    /// <remarks>This constructor provides a convenient way to create an InterfaceAnalyzer with standard
+    /// extractors. Use this overload when custom extractors are not required.</remarks>
+    public InterfaceAnalyzer() : this(
+        new PropertyExtractor(), 
+        new MethodExtractor())
+    {
+
+    }
+
     private const Visibility DefaultMemberVisibility = Visibility.Public;
 
     /// <summary>

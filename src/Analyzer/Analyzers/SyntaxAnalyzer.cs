@@ -1,4 +1,5 @@
 using Analyzer.Analyzers.Types;
+using Analyzer.Extractors;
 using Analyzer.Models;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -15,6 +16,20 @@ public class SyntaxAnalyzer(
     private readonly ITypeAnalyzer<StructData> _structAnalyzer = structAnalyzer;
     private readonly ITypeAnalyzer<InterfaceData> _interfaceAnalyzer = interfaceAnalyzer;
     private readonly ITypeAnalyzer<EnumData> _enumAnalyzer = enumAnalyzer;
+
+    /// <summary>
+    /// Initializes a new instance of the SyntaxAnalyzer class using default type analyzers for classes, structs, interfaces, and enums.
+    /// </summary>
+    /// <remarks>This constructor provides a convenient way to create a SyntaxAnalyzer with standard
+    /// type analyzers. Use this overload when custom analyzers are not required.</remarks>
+    public SyntaxAnalyzer() : this(
+        new ClassAnalyzer(),
+        new StructAnalyzer(),
+        new InterfaceAnalyzer(),
+        new EnumAnalyzer())
+    {
+
+    }
 
     /// <summary>
     /// Analyzes the specified C# source code and extracts class diagrams representing each class definition found.

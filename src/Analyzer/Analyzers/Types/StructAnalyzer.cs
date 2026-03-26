@@ -17,6 +17,19 @@ public class StructAnalyzer(
     private const Visibility DefaultMemberVisibility = Visibility.Public;
 
     /// <summary>
+    /// Initializes a new instance of the StructAnalyzer class using default field, property, and method extractors.
+    /// </summary>
+    /// <remarks>This constructor provides a convenient way to create a StructAnalyzer with standard
+    /// extractors. Use this overload when custom extractors are not required.</remarks>
+    public StructAnalyzer() : this(
+        new FieldExtractor(), 
+        new PropertyExtractor(), 
+        new MethodExtractor())
+    {
+
+    }
+
+    /// <summary>
     /// Determines whether this analyzer can handle the given member declaration. 
     /// This analyzer can handle member declarations that are struct declarations (i.e., instances of <see cref="StructDeclarationSyntax"/>).
     /// </summary>
