@@ -1,4 +1,6 @@
 ﻿using Analyzer.Analyzers;
+using Analyzer.Analyzers.Types;
+using Analyzer.Extractors;
 using CSharpVisualizerExtension.Services;
 using Microsoft.VisualStudio.Imaging;
 using System.Runtime.InteropServices;
@@ -22,7 +24,17 @@ namespace CSharpVisualizerExtension.ToolWindows
 
         private IProjectAnalyzerService CreateProjectAnalyzerService()
         {
-            var syntaxAnalyzer = new SyntaxAnalyzer();
+            var fieldExtractor = new FieldExtractor();
+            var propertyExtractor = new PropertyExtractor();
+            var methodExtractor = new MethodExtractor();
+            var enumMemberExtractor = new EnumMemberExtractor();
+
+            var syntaxAnalyzer = new SyntaxAnalyzer(
+                new ClassAnalyzer(fieldExtractor, propertyExtractor, methodExtractor),
+                new StructAnalyzer(fieldExtractor, propertyExtractor, methodExtractor),
+                new InterfaceAnalyzer(propertyExtractor, methodExtractor),
+                new EnumAnalyzer(enumMemberExtractor)
+            );
 
             return new ProjectAnalyzerService(syntaxAnalyzer);
         }

@@ -17,19 +17,6 @@ public class ClassAnalyzer(
     private const Visibility DefaultMemberVisibility = Visibility.Private;
 
     /// <summary>
-    /// Initializes a new instance of the ClassAnalyzer class using default field, property, and method extractors.
-    /// </summary>
-    /// <remarks>This constructor provides a convenient way to create a ClassAnalyzer with standard
-    /// extractors. Use this overload when custom extractors are not required.</remarks>
-    public ClassAnalyzer() : this(
-        new FieldExtractor(), 
-        new PropertyExtractor(), 
-        new MethodExtractor())
-    {
-
-    }
-
-    /// <summary>
     /// Determines whether this analyzer can handle the given member declaration. 
     /// This analyzer can handle member declarations that are class declarations (i.e., instances of <see cref="ClassDeclarationSyntax"/>).
     /// </summary>
