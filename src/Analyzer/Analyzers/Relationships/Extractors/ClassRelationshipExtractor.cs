@@ -23,11 +23,11 @@ public class ClassRelationshipExtractor(ITypeNameResolver typeNameResolver)
         foreach (var baseType in classData.BaseTypes)
         {
             var resolvedType = ResolveType(baseType, typeLookup);
-            if (resolvedType == null || 
-                !typeLookup.TryGetValue(resolvedType, out var typeData))
+            if (resolvedType == null)
                 continue;
 
-            var relationshipType = typeData is InterfaceData
+            // note: assumes that typeLookup is populated with all relevant types
+            var relationshipType = typeLookup[resolvedType] is InterfaceData
                 ? RelationshipType.Implementation
                 : RelationshipType.Inheritance;
 
