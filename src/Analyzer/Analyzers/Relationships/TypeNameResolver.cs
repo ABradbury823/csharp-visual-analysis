@@ -1,7 +1,7 @@
 using Analyzer.Models;
 using System.Text.RegularExpressions;
 
-namespace Analyzer.Analyzers.Relationships.Resolvers;
+namespace Analyzer.Analyzers.Relationships;
 
 /// <summary>
 /// Resolves type name strings to fully qualified names by matching against known types.

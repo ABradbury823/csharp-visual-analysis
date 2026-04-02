@@ -1,6 +1,6 @@
 ﻿using Analyzer.Models;
 
-namespace Analyzer.Analyzers;
+namespace Analyzer.Analyzers.Relationships;
 
 /// <summary>
 /// Resolves relationships between types found in an analysis result,

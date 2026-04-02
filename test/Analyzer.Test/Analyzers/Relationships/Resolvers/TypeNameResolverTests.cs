@@ -1,4 +1,4 @@
-﻿using Analyzer.Analyzers.Relationships.Resolvers;
+﻿using Analyzer.Analyzers.Relationships;
 using Analyzer.Models;
 using Analyzer.Test.DataClasses;
 using Shouldly;
