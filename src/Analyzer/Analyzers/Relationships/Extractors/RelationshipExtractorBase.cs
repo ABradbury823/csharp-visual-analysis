@@ -50,9 +50,13 @@ public abstract class RelationshipExtractorBase<TTypeData>(
         var source = typeData.FullyQualifiedName;
         var dependencies = new List<RelationshipData>();
 
-        foreach (var referencedType in GetReferencedTypeNames(typeData))
+        var referencedTypeNames = GetReferencedTypeNames(typeData);
+
+        foreach (var referencedType in referencedTypeNames)
         {
-            foreach (var typeName in _typeNameResolver.ExtractTypesFromGeneric(referencedType))
+            var typeNames = _typeNameResolver.ExtractTypesFromGeneric(referencedType);
+
+            foreach (var typeName in typeNames)
             {
                 var resolvedType = _typeNameResolver.ResolveTypeName(typeName, typeLookup);
 
