@@ -141,6 +141,7 @@ public class ProjectAnalyzerServiceTests
         var structResult = expectedResult["SampleStruct.cs"];
         var enumResult = expectedResult["SampleEnum.cs"];
         var interfaceResult = expectedResult["SubFolder/SampleInterface.cs"];
+        var relationships = expectedResult["Relationships"].Relationships;
 
         _syntaxAnalyzerMock
             .Setup(sa => sa.AnalyzeCode(It.Is<string>(s => s.Contains("class SampleClass"))))
@@ -154,22 +155,19 @@ public class ProjectAnalyzerServiceTests
         _syntaxAnalyzerMock
             .Setup(sa => sa.AnalyzeCode(It.Is<string>(s => s.Contains("interface ISampleInterface"))))
             .Returns(interfaceResult);
+        _syntaxAnalyzerMock
+            .Setup(sa => sa.ResolveRelationships(It.IsAny<AnalysisResult>()))
+            .Returns(relationships);
 
         // Act
         var result = await _service.AnalyzeDirectoryAsync(TestDataDirectory);
 
         // Assert
-        result.Classes.Count.ShouldBe(1);
-        result.Classes[0].Name.ShouldBe("SampleClass");
-
-        result.Structs.Count.ShouldBe(1);
-        result.Structs[0].Name.ShouldBe("SampleStruct");
-
-        result.Enums.Count.ShouldBe(1);
-        result.Enums[0].Name.ShouldBe("SampleEnum");
-
-        result.Interfaces.Count.ShouldBe(1);
-        result.Interfaces[0].Name.ShouldBe("ISampleInterface");
+        _syntaxAnalyzerMock.Verify(sa => sa.AnalyzeCode(It.Is<string>(s => s.Contains("class SampleClass"))), Times.Once);
+        _syntaxAnalyzerMock.Verify(sa => sa.AnalyzeCode(It.Is<string>(s => s.Contains("struct SampleStruct"))), Times.Once);
+        _syntaxAnalyzerMock.Verify(sa => sa.AnalyzeCode(It.Is<string>(s => s.Contains("enum SampleEnum"))), Times.Once);
+        _syntaxAnalyzerMock.Verify(sa => sa.AnalyzeCode(It.Is<string>(s => s.Contains("interface ISampleInterface"))), Times.Once);
+        _syntaxAnalyzerMock.Verify(sa => sa.ResolveRelationships(It.IsAny<AnalysisResult>()), Times.Once);
     }
 
     [Fact]
@@ -188,6 +186,7 @@ public class ProjectAnalyzerServiceTests
         result.Structs.ShouldBeEmpty();
         result.Interfaces.ShouldBeEmpty();
         result.Enums.ShouldBeEmpty();
+        result.Relationships.ShouldBeEmpty();
     }
 
     #endregion

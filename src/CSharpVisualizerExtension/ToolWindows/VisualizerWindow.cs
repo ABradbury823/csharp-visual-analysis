@@ -1,4 +1,5 @@
 ﻿using Analyzer.Analyzers;
+using Analyzer.Analyzers.Relationships;
 using Analyzer.Analyzers.Types;
 using Analyzer.Extractors;
 using CSharpVisualizerExtension.Services;
@@ -33,7 +34,8 @@ namespace CSharpVisualizerExtension.ToolWindows
                 new ClassAnalyzer(fieldExtractor, propertyExtractor, methodExtractor),
                 new StructAnalyzer(fieldExtractor, propertyExtractor, methodExtractor),
                 new InterfaceAnalyzer(propertyExtractor, methodExtractor),
-                new EnumAnalyzer(enumMemberExtractor)
+                new EnumAnalyzer(enumMemberExtractor),
+                new RelationshipResolver()
             );
 
             return new ProjectAnalyzerService(syntaxAnalyzer);
