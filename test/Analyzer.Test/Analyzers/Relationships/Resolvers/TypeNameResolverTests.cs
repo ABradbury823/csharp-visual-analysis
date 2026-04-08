@@ -254,6 +254,37 @@ public class TypeNameResolverTests
         resolvedName.ShouldBe($"{namespaceName}.{name}");
     }
 
+    [Theory]
+    [InlineData("TestClass<T>")]
+    [InlineData("TestClass<T1, T2>")]
+    [InlineData("TestClass?")]
+    [InlineData("TestClass[]")]
+    [InlineData("TestClass[,]")]
+    public void ResolveTypeName_ShouldReturnFullyQualifiedName_WhenNormalizedNameMatchFound(string input)
+    {
+        // Arrange
+        var name = ClassDataClass.TestClassName;
+        var namespaceName = TypeDataClass.TestNamespace;
+        var result = new AnalysisResult
+        {
+            Classes =
+            [
+                new ClassData
+                {
+                    Name = name,
+                    Namespace = namespaceName
+                }
+            ],
+        };
+        var typeLookup = _resolver.BuildTypeLookup(result);
+
+        // Act
+        var resolvedName = _resolver.ResolveTypeName(input, typeLookup);
+
+        // Assert
+        resolvedName.ShouldBe($"{namespaceName}.{name}");
+    }
+
     [Fact]
     public void ResolveTypeName_ShouldReturnNull_WhenNoMatchFound()
     {

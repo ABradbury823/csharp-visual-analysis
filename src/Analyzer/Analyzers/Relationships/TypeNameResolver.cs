@@ -52,7 +52,24 @@ public class TypeNameResolver : ITypeNameResolver
         if (typeLookup.TryGetValue(typeName, out var type))
             return type.FullyQualifiedName;
 
+        // try normalizing the type name by removing extra characters (e.g. MyType<T>, MyType[], MyType? etc.)
+        var normalizedTypeName = NormalizeTypeName(typeName);
+        if (normalizedTypeName != typeName && typeLookup.TryGetValue(normalizedTypeName, out type))
+            return type.FullyQualifiedName;
+
         return null;
+    }
+
+    /// <summary>
+    /// Removes common additional syntax characters from type names to help with matching (e.g., "MyType<T>" becomes "MyType").
+    /// Handles generics, arrays, and nullable types by stripping out characters like <, >, [, ], and ?.
+    /// </summary>
+    /// <param name="typeName">The type name to normalize.</param>
+    /// <returns>The normalized type name.</returns>
+    private static string NormalizeTypeName(string typeName)
+    {
+        // Remove common generic and array syntax characters to help with matching
+        return Regex.Replace(typeName, @"<[^<>]*>|\[[\d,]*\]|\?", string.Empty);
     }
 
     /// <summary>
