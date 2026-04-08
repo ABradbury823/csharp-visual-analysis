@@ -333,7 +333,7 @@ public class TypeNameResolverTests
     public void ExtractTypeNamesFromGeneric_ShouldExtractNestedGeneric()
     {
         // Arrange
-        var input = "Dictionary<string, HashMap<MyType, List<int>>";
+        var input = "Dictionary<string, HashMap<MyType, List<int>>>";
 
         // Act
         var typeNames = _resolver.ExtractTypesFromGeneric(input);
