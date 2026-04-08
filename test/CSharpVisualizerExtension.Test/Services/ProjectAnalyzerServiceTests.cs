@@ -146,7 +146,7 @@ public class ProjectAnalyzerServiceTests
         var structResult = expectedResult["SampleStruct.cs"];
         var enumResult = expectedResult["SampleEnum.cs"];
         var interfaceResult = expectedResult["SubFolder/SampleInterface.cs"];
-        var relationships = expectedResult["Relationships"].Relationships;
+        var relationships = ProjectAnalyzerDataClass.Relationships;
 
         _syntaxAnalyzerMock
             .Setup(sa => sa.AnalyzeCode(It.Is<string>(s => s.Contains("class SampleClass"))))
@@ -168,6 +168,12 @@ public class ProjectAnalyzerServiceTests
         var result = await _service.AnalyzeDirectoryAsync(TestDataDirectory);
 
         // Assert
+        result.Classes.Count.ShouldBe(expectedResult.Count(kv => kv.Value.Classes.Any()));
+        result.Structs.Count.ShouldBe(expectedResult.Count(kv => kv.Value.Structs.Any()));
+        result.Interfaces.Count.ShouldBe(expectedResult.Count(kv => kv.Value.Interfaces.Any()));
+        result.Enums.Count.ShouldBe(expectedResult.Count(kv => kv.Value.Enums.Any()));
+        result.Relationships.Count.ShouldBe(relationships.Count);
+
         _syntaxAnalyzerMock.Verify(sa => sa.AnalyzeCode(It.Is<string>(s => s.Contains("class SampleClass"))), Times.Once);
         _syntaxAnalyzerMock.Verify(sa => sa.AnalyzeCode(It.Is<string>(s => s.Contains("struct SampleStruct"))), Times.Once);
         _syntaxAnalyzerMock.Verify(sa => sa.AnalyzeCode(It.Is<string>(s => s.Contains("enum SampleEnum"))), Times.Once);
