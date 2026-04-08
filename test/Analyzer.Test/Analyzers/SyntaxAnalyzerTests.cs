@@ -1,4 +1,5 @@
 ﻿using Analyzer.Analyzers;
+using Analyzer.Analyzers.Relationships;
 using Analyzer.Analyzers.Types;
 using Analyzer.Models;
 using Analyzer.Test.DataClasses;
@@ -15,6 +16,7 @@ public class SyntaxAnalyzerTests
     private readonly Mock<ITypeAnalyzer<StructData>> _structAnalyzerMock;
     private readonly Mock<ITypeAnalyzer<InterfaceData>> _interfaceAnalyzerMock;
     private readonly Mock<ITypeAnalyzer<EnumData>> _enumAnalyzerMock;
+    private readonly Mock<IRelationshipResolver> _relationshipResolverMock;
 
     private readonly SyntaxAnalyzer _syntaxAnalyzer;
 
@@ -24,6 +26,7 @@ public class SyntaxAnalyzerTests
         _structAnalyzerMock = new Mock<ITypeAnalyzer<StructData>>();
         _interfaceAnalyzerMock = new Mock<ITypeAnalyzer<InterfaceData>>();
         _enumAnalyzerMock = new Mock<ITypeAnalyzer<EnumData>>();
+        _relationshipResolverMock = new Mock<IRelationshipResolver>();
 
         _classAnalyzerMock
             .Setup(ca => ca.CanHandle(It.IsAny<MemberDeclarationSyntax>()))
@@ -57,7 +60,8 @@ public class SyntaxAnalyzerTests
             _classAnalyzerMock.Object,
             _structAnalyzerMock.Object,
             _interfaceAnalyzerMock.Object,
-            _enumAnalyzerMock.Object);
+            _enumAnalyzerMock.Object,
+            _relationshipResolverMock.Object);
     }
 
     [Fact]

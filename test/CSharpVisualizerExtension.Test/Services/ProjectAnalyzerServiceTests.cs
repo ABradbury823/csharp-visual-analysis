@@ -35,9 +35,7 @@ public class ProjectAnalyzerServiceTests
         _syntaxAnalyzerMock
             .Setup(sa => sa.AnalyzeCode(It.IsAny<string>()))
             .Returns(expectedResult);
-        _syntaxAnalyzerMock
-            .Setup(sa => sa.ResolveRelationships(It.IsAny<AnalysisResult>()))
-            .Returns([]);
+        
         var sourceCode = "public class TestClass { }";
 
         // Act
@@ -56,9 +54,6 @@ public class ProjectAnalyzerServiceTests
         _syntaxAnalyzerMock
             .Setup(sa => sa.AnalyzeCode(It.IsAny<string>()))
             .Returns(emptyResult);
-        _syntaxAnalyzerMock
-            .Setup(sa => sa.ResolveRelationships(It.IsAny<AnalysisResult>()))
-            .Returns([]);
 
         // Act 
         var result = _service.AnalyzeCode("// no types here");
