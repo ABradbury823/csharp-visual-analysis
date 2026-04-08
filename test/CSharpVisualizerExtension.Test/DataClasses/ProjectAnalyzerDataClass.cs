@@ -160,33 +160,27 @@ internal class ProjectAnalyzerDataClass : TheoryData<string, AnalysisResult>
                 }
             ]
         });
-        Add("Relationships", new AnalysisResult
-        {
-            Classes = [new ClassData { Name = "SampleClass" }],
-            Structs = [new StructData { Name = "SampleStruct" }],
-            Interfaces = [new InterfaceData { Name = "ISampleInterface" }],
-            Enums = [new EnumData { Name = "SampleEnum" }],
-            Relationships =
-            [
-                new RelationshipData
-                {
-                    Source = "SampleClass",
-                    Target = "ISampleInterface",
-                    Type = RelationshipType.Implementation
-                },
-                new RelationshipData
-                {
-                    Source = "SampleClass",
-                    Target = "SampleEnum",
-                    Type = RelationshipType.Dependency
-                },
-                new RelationshipData
-                {
-                    Source = "SampleStruct",
-                    Target = "SampleClass",
-                    Type = RelationshipType.Dependency
-                }
-            ]
-        });
     }
+
+    public static List<RelationshipData> Relationships => new List<RelationshipData>
+    {
+        new RelationshipData
+        {
+            Source = "SampleClass",
+            Target = "ISampleInterface",
+            Type = RelationshipType.Implementation
+        },
+        new RelationshipData
+        {
+            Source = "SampleClass",
+            Target = "SampleEnum",
+            Type = RelationshipType.Dependency
+        },
+        new RelationshipData
+        {
+            Source = "SampleStruct",
+            Target = "SampleClass",
+            Type = RelationshipType.Dependency
+        }
+    };
 }

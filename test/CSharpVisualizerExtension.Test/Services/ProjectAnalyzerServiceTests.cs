@@ -35,6 +35,9 @@ public class ProjectAnalyzerServiceTests
         _syntaxAnalyzerMock
             .Setup(sa => sa.AnalyzeCode(It.IsAny<string>()))
             .Returns(expectedResult);
+        _syntaxAnalyzerMock
+            .Setup(sa => sa.ResolveRelationships(It.IsAny<AnalysisResult>()))
+            .Returns([]);
         var sourceCode = "public class TestClass { }";
 
         // Act
@@ -53,6 +56,9 @@ public class ProjectAnalyzerServiceTests
         _syntaxAnalyzerMock
             .Setup(sa => sa.AnalyzeCode(It.IsAny<string>()))
             .Returns(emptyResult);
+        _syntaxAnalyzerMock
+            .Setup(sa => sa.ResolveRelationships(It.IsAny<AnalysisResult>()))
+            .Returns([]);
 
         // Act 
         var result = _service.AnalyzeCode("// no types here");
@@ -62,6 +68,7 @@ public class ProjectAnalyzerServiceTests
         result.Structs.ShouldBeEmpty();
         result.Interfaces.ShouldBeEmpty();
         result.Enums.ShouldBeEmpty();
+        result.Relationships.ShouldBeEmpty();
     }
     #endregion
 
@@ -90,6 +97,9 @@ public class ProjectAnalyzerServiceTests
         _syntaxAnalyzerMock
             .Setup(sa => sa.AnalyzeCode(sourceCode))
             .Returns(expectedResult);
+        _syntaxAnalyzerMock
+            .Setup(sa => sa.ResolveRelationships(It.IsAny<AnalysisResult>()))
+            .Returns(ProjectAnalyzerDataClass.Relationships);
 
         // Act
         var result = await _service.AnalyzeFileAsync(fullFilePath);
@@ -177,6 +187,9 @@ public class ProjectAnalyzerServiceTests
         _syntaxAnalyzerMock
             .Setup(sa => sa.AnalyzeCode(It.IsAny<string>()))
             .Returns(new AnalysisResult());
+        _syntaxAnalyzerMock
+            .Setup(sa => sa.ResolveRelationships(It.IsAny<AnalysisResult>()))
+            .Returns([]);
 
         // Act
         var result = await _service.AnalyzeDirectoryAsync(TestDataDirectory);
