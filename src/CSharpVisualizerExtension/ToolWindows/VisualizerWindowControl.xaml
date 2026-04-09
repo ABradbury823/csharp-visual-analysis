@@ -27,10 +27,12 @@
         <ScrollViewer Grid.Row="1"
                   HorizontalScrollBarVisibility="Auto"
                   VerticalScrollBarVisibility="Auto">
-            <WrapPanel x:Name="DiagramCanvas"
+            <Canvas x:Name="DiagramCanvas"
                    Margin="20"
                    HorizontalAlignment="Left"
-                   VerticalAlignment="Top"/>
+                   VerticalAlignment="Top"
+                   MinWidth="1200"
+                   MinHeight="800"/>
         </ScrollViewer>
     </Grid>
 </UserControl>
