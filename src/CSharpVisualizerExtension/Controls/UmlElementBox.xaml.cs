@@ -11,6 +11,17 @@ namespace CSharpVisualizerExtension.Controls
     using AccessModifier = Analyzer.Models.Visibility;
 
     /// <summary>
+    /// Specifies the side of a UML element box where a connection (association, inheritance, etc.) can be attached in the diagram.
+    /// </summary>
+    public enum ConnectionSide
+    {
+        Top,
+        Bottom,
+        Left,
+        Right
+    }
+
+    /// <summary>
     /// Distinguishes between different types of UML elements that can be displayed 
     /// in the UML diagram, such as classes, interfaces, structs, and enums.
     /// </summary>
@@ -59,6 +70,28 @@ namespace CSharpVisualizerExtension.Controls
                 default:
                     throw new ArgumentException($"Unsupported TypeData kind: {typeData.GetType().Name}", nameof(typeData));
             }
+        }
+
+        private Point GetConnectionPoint(ConnectionSide side)
+        {
+            double left = Canvas.GetLeft(this);
+            double top = Canvas.GetTop(this);
+
+            // Handle cases where position is not set (NaN), defaulting to 0
+            if (double.IsNaN(left)) left = 0;
+            if (double.IsNaN(top)) top = 0;
+
+            double centerX = left + (this.ActualWidth / 2);
+            double centerY = top + (this.ActualHeight / 2);
+
+            return side switch
+            {
+                ConnectionSide.Top => new Point(centerX, top),
+                ConnectionSide.Bottom => new Point(centerX, top + this.ActualHeight),
+                ConnectionSide.Left => new Point(left, centerY),
+                ConnectionSide.Right => new Point(left + this.ActualWidth, centerY),
+                _ => new Point(centerX, centerY) // default to center if unknown side
+            };
         }
 
         /// <summary>
