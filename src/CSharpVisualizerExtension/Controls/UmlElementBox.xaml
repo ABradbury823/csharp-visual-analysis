@@ -4,20 +4,30 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:toolkit="clr-namespace:Community.VisualStudio.Toolkit;assembly=Community.VisualStudio.Toolkit"
+             xmlns:vsshell="clr-namespace:Microsoft.VisualStudio.Shell;assembly=Microsoft.VisualStudio.Shell.15.0"
              toolkit:Themes.UseVsTheme="True"
              mc:Ignorable="d" 
              d:DesignHeight="450" 
              d:DesignWidth="800">
-    <Border BorderThickness="2" CornerRadius="3">
+    <Border x:Name="border" 
+            BorderThickness="2" 
+            CornerRadius="3" 
+            Background="{DynamicResource {x:Static vsshell:VsBrushes.ToolWindowBackgroundKey}}"
+            BorderBrush="{DynamicResource {x:Static vsshell:VsBrushes.ToolWindowBorderKey}}">
         <Grid>
             <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/> <!-- Header (stereotype + name) -->
-                <RowDefinition Height="Auto"/> <!-- Separator -->
-                <RowDefinition Height="Auto"/> <!-- Fields section -->
-                <RowDefinition Height="Auto"/> <!-- Methods section -->
-                <RowDefinition Height="Auto"/> <!-- Enum members section (hidden by default) -->
+                <RowDefinition Height="Auto"/>
+                <!-- Header (stereotype + name) -->
+                <RowDefinition Height="Auto"/>
+                <!-- Separator -->
+                <RowDefinition Height="Auto"/>
+                <!-- Fields section -->
+                <RowDefinition Height="Auto"/>
+                <!-- Methods section -->
+                <RowDefinition Height="Auto"/>
+                <!-- Enum members section (hidden by default) -->
             </Grid.RowDefinitions>
-            
+
             <!-- Element Header Section -->
             <Border Grid.Row="0" Padding="10,8">
                 <StackPanel x:Name="HeaderSection">
@@ -26,28 +36,33 @@
                                FontSize="14"
                                FontStyle="Italic"
                                HorizontalAlignment="Center"
-                               Visibility="Collapsed"/>
+                               Visibility="Collapsed"
+                               Foreground="{DynamicResource {x:Static vsshell:VsBrushes.ToolWindowTextKey}}"/>
                     <TextBlock x:Name="ElementNameText"
                                Text="ElementName"
                                FontSize="16"
                                FontWeight="Bold"
-                               HorizontalAlignment="Center"/>
+                               HorizontalAlignment="Center"
+                               Foreground="{DynamicResource {x:Static vsshell:VsBrushes.ToolWindowTextKey}}"/>
                 </StackPanel>
             </Border>
-            
+
             <!-- Separator after class name -->
-            <Rectangle Grid.Row="1" Height="2"/>
+            <Rectangle Grid.Row="1" 
+                       Height="1" 
+                       Fill="{DynamicResource {x:Static vsshell:VsBrushes.ToolWindowBorderKey}}"/>
 
             <!-- Fields Section (hidden by interfaces and enums) -->
             <StackPanel Grid.Row="2" x:Name="FieldsSection">
                 <StackPanel  x:Name="FieldsPanel" Margin="8,6">
-                <!-- Fields will be added dynamically in code-behind -->
+                    <!-- Fields will be added dynamically in code-behind -->
                 </StackPanel>
 
                 <!-- Separator after fields -->
-                <Rectangle Height="2" />
+                <Rectangle Height="1" 
+                           Fill="{DynamicResource {x:Static vsshell:VsBrushes.ToolWindowBorderKey}}" />
             </StackPanel>
-            
+
 
             <!-- Methods Section (hidden by enums) -->
             <StackPanel Grid.Row="3" x:Name="MethodsSection">
