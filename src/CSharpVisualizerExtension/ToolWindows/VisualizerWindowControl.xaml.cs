@@ -11,6 +11,13 @@ namespace CSharpVisualizerExtension.ToolWindows
     public partial class VisualizerWindowControl : UserControl
     {
         private readonly IProjectAnalyzerService _projectAnalyzerService;
+        private readonly Dictionary<string, UmlElementBox> _elementLookup = [];
+
+        private const int MaxColumnsPerRow = 4;
+        private const double StartX = 20;
+        private const double StartY = 20;
+        private const double HorizontalSpacing = 300;
+        private const double VerticalSpacing = 250;
 
         public VisualizerWindowControl(IProjectAnalyzerService projectAnalyzerService)
         {
@@ -58,6 +65,7 @@ namespace CSharpVisualizerExtension.ToolWindows
         private void RenderAnalysisResult(AnalysisResult result)
         {
             DiagramCanvas.Children.Clear();
+            _elementLookup.Clear();
 
             IEnumerable<TypeData> allTypes = result.Classes.Cast<TypeData>()
                 .Concat(result.Structs)
@@ -76,12 +84,42 @@ namespace CSharpVisualizerExtension.ToolWindows
                     VerticalAlignment = VerticalAlignment.Center
                 };
                 DiagramCanvas.Children.Add(placeholderText);
+                Canvas.SetLeft(placeholderText, StartX);
+                Canvas.SetTop(placeholderText, StartY);
                 return;
             }
 
-            foreach (var type in allTypes)
+            int currentRow = 0;
+
+            // Tier 1: Interfaces
+            currentRow += RenderTypeGroup(result.Interfaces.Cast<TypeData>().ToList(), currentRow);
+
+            // Tier 2: Classes
+            currentRow += RenderTypeGroup(result.Classes.Cast<TypeData>().ToList(), currentRow);
+
+            // Tier 3: Structs
+            currentRow += RenderTypeGroup(result.Structs.Cast<TypeData>().ToList(), currentRow);
+
+            // Tier 4: Enums
+            currentRow += RenderTypeGroup(result.Enums.Cast<TypeData>().ToList(), currentRow);
+
+            // expand canvas size for scrollable area
+            int maxRows = currentRow == 0 ? 1 : currentRow;
+            DiagramCanvas.Width = StartX + (MaxColumnsPerRow * HorizontalSpacing) + 100;
+            DiagramCanvas.Height = StartY + (maxRows * VerticalSpacing) + 100;
+        }
+
+        private int RenderTypeGroup(List<TypeData> types,  int startRow)
+        {
+            if (types.Count == 0)
             {
-                var elementBox = new UmlElementBox
+                return 0;
+            }
+
+            for (int i = 0; i < types.Count; i++)
+            {
+                var type = types[i];
+                var box = new UmlElementBox
                 {
                     Margin = new Thickness(10),
                     MinWidth = 250
@@ -89,22 +127,41 @@ namespace CSharpVisualizerExtension.ToolWindows
 
                 try
                 {
-                    elementBox.SetElementData(type);
-                } catch (ArgumentException aex)
+                    box.SetElementData(type);
+                }
+                catch (ArgumentException aex)
                 {
-                    // Handle unsupported or invalid type data by displaying an error message in place of the element box
                     var errorText = new TextBlock
                     {
                         Text = $"Error rendering element: {aex.Message}",
                         Foreground = System.Windows.Media.Brushes.Red,
                         Margin = new Thickness(10)
                     };
+
+                    int errorColumn = i % MaxColumnsPerRow;
+                    int errorRow = startRow + (i / MaxColumnsPerRow);
+
                     DiagramCanvas.Children.Add(errorText);
-                    continue; // Skip rendering this element and move to the next
+                    Canvas.SetLeft(errorText, StartX + (errorColumn * HorizontalSpacing));
+                    Canvas.SetTop(errorText, StartY + (errorRow * VerticalSpacing));
+                    continue;
                 }
 
-                DiagramCanvas.Children.Add(elementBox);
+                int column = i % MaxColumnsPerRow;
+                int row = startRow + (i / MaxColumnsPerRow);
+
+                DiagramCanvas.Children.Add(box);
+                Canvas.SetLeft(box, StartX + (column * HorizontalSpacing));
+                Canvas.SetTop(box, StartY + (row * VerticalSpacing));
+
+                if(!_elementLookup.ContainsKey(type.FullyQualifiedName))
+                {
+                    _elementLookup[type.FullyQualifiedName] = box;
+                }
             }
+
+            int rowsUsed = (types.Count + MaxColumnsPerRow - 1) / MaxColumnsPerRow;
+            return rowsUsed;
         }
     }
 }
