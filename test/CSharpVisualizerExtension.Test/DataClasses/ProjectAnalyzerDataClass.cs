@@ -11,12 +11,20 @@ internal class ProjectAnalyzerDataClass : TheoryData<string, AnalysisResult>
             Classes = [new ClassData
             {
                 Name = "SampleClass",
+                Namespace = "TestData",
+                BaseTypes = ["ISampleInterface"],
                 Fields =
                 [
                     new FieldData
                     {
                         Name = "_id",
                         Type = "int",
+                        Visibility = Visibility.Private
+                    },
+                    new FieldData
+                    {
+                        Name = "_sampleEnum",
+                        Type = "SampleEnum",
                         Visibility = Visibility.Private
                     }
                 ],
@@ -61,6 +69,7 @@ internal class ProjectAnalyzerDataClass : TheoryData<string, AnalysisResult>
                 new StructData
                 {
                     Name = "SampleStruct",
+                    Namespace = "TestData",
                     Fields =
                     [
                         new FieldData
@@ -109,6 +118,7 @@ internal class ProjectAnalyzerDataClass : TheoryData<string, AnalysisResult>
                 new InterfaceData
                 {
                     Name = "ISampleInterface",
+                    Namespace = "TestData.SubFolder",
                     Properties = [],
                     Methods =
                     [
@@ -129,6 +139,7 @@ internal class ProjectAnalyzerDataClass : TheoryData<string, AnalysisResult>
                 new EnumData
                 {
                     Name = "SampleEnum",
+                    Namespace = "TestData",
                     Members =
                     [
                         new EnumMemberData
@@ -150,4 +161,26 @@ internal class ProjectAnalyzerDataClass : TheoryData<string, AnalysisResult>
             ]
         });
     }
+
+    public static List<RelationshipData> Relationships => new List<RelationshipData>
+    {
+        new RelationshipData
+        {
+            Source = "SampleClass",
+            Target = "ISampleInterface",
+            Type = RelationshipType.Implementation
+        },
+        new RelationshipData
+        {
+            Source = "SampleClass",
+            Target = "SampleEnum",
+            Type = RelationshipType.Dependency
+        },
+        new RelationshipData
+        {
+            Source = "SampleStruct",
+            Target = "SampleClass",
+            Type = RelationshipType.Dependency
+        }
+    };
 }

@@ -1,4 +1,4 @@
-﻿using Analyzer.Analyzers;
+﻿using Analyzer.Analyzers.Types;
 using Analyzer.Extractors;
 using Analyzer.Models;
 using Analyzer.Test.DataClasses;

@@ -3,11 +3,13 @@ using Analyzer.Extractors.Common;
 using Analyzer.Models;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 
-namespace Analyzer.Analyzers;
+namespace Analyzer.Analyzers.Types;
 
 public class EnumAnalyzer(
-    IEnumMemberExtractor _enumMemberExtractor) : ITypeAnalyzer<EnumData>
+    IEnumMemberExtractor enumMemberExtractor) : ITypeAnalyzer<EnumData>
 {
+    private readonly IEnumMemberExtractor _enumMemberExtractor = enumMemberExtractor;
+
     /// <summary>
     /// Determines whether this analyzer can handle the given member declaration. 
     /// This analyzer can handle member declarations that are enum declarations (i.e., instances of <see cref="EnumDeclarationSyntax"/>).

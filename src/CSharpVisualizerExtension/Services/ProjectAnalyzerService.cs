@@ -67,6 +67,8 @@ namespace CSharpVisualizerExtension.Services
                 projectAnalysisResult.Enums.AddRange(fileAnalysisResult.Enums);
             }
 
+            projectAnalysisResult.Relationships = _syntaxAnalyzer.ResolveRelationships(projectAnalysisResult);
+
             return projectAnalysisResult;
         }
 

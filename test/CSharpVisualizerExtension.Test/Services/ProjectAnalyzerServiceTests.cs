@@ -35,6 +35,7 @@ public class ProjectAnalyzerServiceTests
         _syntaxAnalyzerMock
             .Setup(sa => sa.AnalyzeCode(It.IsAny<string>()))
             .Returns(expectedResult);
+        
         var sourceCode = "public class TestClass { }";
 
         // Act
@@ -62,6 +63,7 @@ public class ProjectAnalyzerServiceTests
         result.Structs.ShouldBeEmpty();
         result.Interfaces.ShouldBeEmpty();
         result.Enums.ShouldBeEmpty();
+        result.Relationships.ShouldBeEmpty();
     }
     #endregion
 
@@ -90,6 +92,9 @@ public class ProjectAnalyzerServiceTests
         _syntaxAnalyzerMock
             .Setup(sa => sa.AnalyzeCode(sourceCode))
             .Returns(expectedResult);
+        _syntaxAnalyzerMock
+            .Setup(sa => sa.ResolveRelationships(It.IsAny<AnalysisResult>()))
+            .Returns(ProjectAnalyzerDataClass.Relationships);
 
         // Act
         var result = await _service.AnalyzeFileAsync(fullFilePath);
@@ -141,6 +146,7 @@ public class ProjectAnalyzerServiceTests
         var structResult = expectedResult["SampleStruct.cs"];
         var enumResult = expectedResult["SampleEnum.cs"];
         var interfaceResult = expectedResult["SubFolder/SampleInterface.cs"];
+        var relationships = ProjectAnalyzerDataClass.Relationships;
 
         _syntaxAnalyzerMock
             .Setup(sa => sa.AnalyzeCode(It.Is<string>(s => s.Contains("class SampleClass"))))
@@ -154,22 +160,25 @@ public class ProjectAnalyzerServiceTests
         _syntaxAnalyzerMock
             .Setup(sa => sa.AnalyzeCode(It.Is<string>(s => s.Contains("interface ISampleInterface"))))
             .Returns(interfaceResult);
+        _syntaxAnalyzerMock
+            .Setup(sa => sa.ResolveRelationships(It.IsAny<AnalysisResult>()))
+            .Returns(relationships);
 
         // Act
         var result = await _service.AnalyzeDirectoryAsync(TestDataDirectory);
 
         // Assert
-        result.Classes.Count.ShouldBe(1);
-        result.Classes[0].Name.ShouldBe("SampleClass");
+        result.Classes.Count.ShouldBe(expectedResult.Count(kv => kv.Value.Classes.Any()));
+        result.Structs.Count.ShouldBe(expectedResult.Count(kv => kv.Value.Structs.Any()));
+        result.Interfaces.Count.ShouldBe(expectedResult.Count(kv => kv.Value.Interfaces.Any()));
+        result.Enums.Count.ShouldBe(expectedResult.Count(kv => kv.Value.Enums.Any()));
+        result.Relationships.Count.ShouldBe(relationships.Count);
 
-        result.Structs.Count.ShouldBe(1);
-        result.Structs[0].Name.ShouldBe("SampleStruct");
-
-        result.Enums.Count.ShouldBe(1);
-        result.Enums[0].Name.ShouldBe("SampleEnum");
-
-        result.Interfaces.Count.ShouldBe(1);
-        result.Interfaces[0].Name.ShouldBe("ISampleInterface");
+        _syntaxAnalyzerMock.Verify(sa => sa.AnalyzeCode(It.Is<string>(s => s.Contains("class SampleClass"))), Times.Once);
+        _syntaxAnalyzerMock.Verify(sa => sa.AnalyzeCode(It.Is<string>(s => s.Contains("struct SampleStruct"))), Times.Once);
+        _syntaxAnalyzerMock.Verify(sa => sa.AnalyzeCode(It.Is<string>(s => s.Contains("enum SampleEnum"))), Times.Once);
+        _syntaxAnalyzerMock.Verify(sa => sa.AnalyzeCode(It.Is<string>(s => s.Contains("interface ISampleInterface"))), Times.Once);
+        _syntaxAnalyzerMock.Verify(sa => sa.ResolveRelationships(It.IsAny<AnalysisResult>()), Times.Once);
     }
 
     [Fact]
@@ -179,6 +188,9 @@ public class ProjectAnalyzerServiceTests
         _syntaxAnalyzerMock
             .Setup(sa => sa.AnalyzeCode(It.IsAny<string>()))
             .Returns(new AnalysisResult());
+        _syntaxAnalyzerMock
+            .Setup(sa => sa.ResolveRelationships(It.IsAny<AnalysisResult>()))
+            .Returns([]);
 
         // Act
         var result = await _service.AnalyzeDirectoryAsync(TestDataDirectory);
@@ -188,6 +200,7 @@ public class ProjectAnalyzerServiceTests
         result.Structs.ShouldBeEmpty();
         result.Interfaces.ShouldBeEmpty();
         result.Enums.ShouldBeEmpty();
+        result.Relationships.ShouldBeEmpty();
     }
 
     #endregion

@@ -1,3 +1,6 @@
+using Analyzer.Analyzers.Relationships;
+using Analyzer.Analyzers.Types;
+using Analyzer.Extractors;
 using Analyzer.Models;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
@@ -8,25 +11,26 @@ public class SyntaxAnalyzer(
     ITypeAnalyzer<ClassData> classAnalyzer,
     ITypeAnalyzer<StructData> structAnalyzer,
     ITypeAnalyzer<InterfaceData> interfaceAnalyzer,
-    ITypeAnalyzer<EnumData> enumAnalyzer) : ISyntaxAnalyzer
+    ITypeAnalyzer<EnumData> enumAnalyzer,
+    IRelationshipResolver relationshipResolver) : ISyntaxAnalyzer
 {
     private readonly ITypeAnalyzer<ClassData> _classAnalyzer = classAnalyzer;
     private readonly ITypeAnalyzer<StructData> _structAnalyzer = structAnalyzer;
     private readonly ITypeAnalyzer<InterfaceData> _interfaceAnalyzer = interfaceAnalyzer;
     private readonly ITypeAnalyzer<EnumData> _enumAnalyzer = enumAnalyzer;
+    private readonly IRelationshipResolver _relationshipResolver = relationshipResolver;
 
     /// <summary>
-    /// Analyzes the specified C# source code and extracts class diagrams representing each class definition found.
+    /// Parses C# source code and extracts classes, structs, interfaces, and enums using Roslyn syntax trees.
     /// </summary>
-    /// <param name="sourceCode">The C# source code to analyze. Cannot be null or empty.</param>
-    /// <returns>A list of <see cref="ClassData"/> objects, each representing a class found in the source code. The list is
-    /// empty if no classes are present.</returns>
+    /// <param name="sourceCode">The C# source code to analyze.</param>
+    /// <returns>An AnalysisResult containing the extracted types from the source code.
+    /// This does not include resolved relationships, which must be resolved separately using the ResolveRelationships method once all desired files are analyzed.</returns>
     public AnalysisResult AnalyzeCode(string sourceCode)
     {
         var tree = CSharpSyntaxTree.ParseText(sourceCode);
         var root = tree.GetCompilationUnitRoot();
 
-        // Get all classes in the code
         var members = root.DescendantNodes()
             .OfType<MemberDeclarationSyntax>()
             .ToList();
@@ -46,5 +50,15 @@ public class SyntaxAnalyzer(
         }
 
         return result;
+    }
+
+    /// <summary>
+    /// Resolve the relationships between the types in the given AnalysisResult. 
+    /// This should be called after all desired files have been analyzed and their results combined, as relationships may span multiple files.
+    /// </summary>
+    /// <param name="result">The AnalysisResult containing the types for which to resolve relationships.</param>
+    public List<RelationshipData> ResolveRelationships(AnalysisResult result)
+    {
+        return _relationshipResolver.ResolveRelationships(result);
     }
 }

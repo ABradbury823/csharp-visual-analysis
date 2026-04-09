@@ -1,3 +1,5 @@
+namespace TestData;
+
 public enum SampleEnum
 {
     None,

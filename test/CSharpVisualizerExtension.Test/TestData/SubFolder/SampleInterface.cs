@@ -1,4 +1,4 @@
-namespace SubFolder;
+namespace TestData.SubFolder;
 
 public interface ISampleInterface
 {

@@ -1,4 +1,4 @@
-﻿using Analyzer.Analyzers;
+﻿using Analyzer.Analyzers.Types;
 using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.CSharp.Syntax;
 using Moq;
