@@ -59,7 +59,7 @@ namespace CSharpVisualizerExtension.ToolWindows
         /// Renders UML element boxes for all types found in the analysis result onto the diagram canvas,
         /// replacing any existing content.
         /// </summary>
-        /// <remarks>Elements are rendered in order: classes, structs, interfaces, then enums. 
+        /// <remarks>Elements are rendered in order: interfaces, classes, structs, then enums. 
         /// If the analysis result contains no elements, a placeholder message is displayed instead.</remarks>
         /// <param name="result">The analysis result containing classes, structs, interfaces, and enums to display. Cannot be null.</param>
         private void RenderAnalysisResult(AnalysisResult result)
@@ -92,16 +92,16 @@ namespace CSharpVisualizerExtension.ToolWindows
             int currentRow = 0;
 
             // Tier 1: Interfaces
-            currentRow += RenderTypeGroup(result.Interfaces.Cast<TypeData>().ToList(), currentRow);
+            currentRow += RenderTypeGroup(result.Interfaces, currentRow);
 
             // Tier 2: Classes
-            currentRow += RenderTypeGroup(result.Classes.Cast<TypeData>().ToList(), currentRow);
+            currentRow += RenderTypeGroup(result.Classes, currentRow);
 
             // Tier 3: Structs
-            currentRow += RenderTypeGroup(result.Structs.Cast<TypeData>().ToList(), currentRow);
+            currentRow += RenderTypeGroup(result.Structs, currentRow);
 
             // Tier 4: Enums
-            currentRow += RenderTypeGroup(result.Enums.Cast<TypeData>().ToList(), currentRow);
+            currentRow += RenderTypeGroup(result.Enums, currentRow);
 
             // expand canvas size for scrollable area
             int maxRows = currentRow == 0 ? 1 : currentRow;
@@ -109,7 +109,7 @@ namespace CSharpVisualizerExtension.ToolWindows
             DiagramCanvas.Height = StartY + (maxRows * VerticalSpacing) + 100;
         }
 
-        private int RenderTypeGroup(List<TypeData> types,  int startRow)
+        private int RenderTypeGroup(IReadOnlyList<TypeData> types,  int startRow)
         {
             if (types.Count == 0)
             {
@@ -156,7 +156,7 @@ namespace CSharpVisualizerExtension.ToolWindows
 
                 if(!_elementLookup.ContainsKey(type.FullyQualifiedName))
                 {
-                    _elementLookup[type.FullyQualifiedName] = box;
+                    _elementLookup.Add(type.FullyQualifiedName, box);
                 }
             }
 
