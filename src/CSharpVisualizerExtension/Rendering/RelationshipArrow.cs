@@ -25,7 +25,7 @@ namespace CSharpVisualizerExtension.Rendering
         /// <param name="relationshipType">The type of relationship to visualize.</param>
         public static void Draw(Canvas canvas, Point start, Point end, RelationshipType relationshipType)
         {
-            var (strokeDashArray, arrowheadStyle) = GetArrowStyle(relationshipType);
+            var arrowStyle = GetArrowStyle(relationshipType);
 
             var line = new Line
             {
@@ -35,26 +35,26 @@ namespace CSharpVisualizerExtension.Rendering
                 Y2 = end.Y,
                 Stroke = ArrowColor,
                 StrokeThickness = 1.5,
-                StrokeDashArray = strokeDashArray,
+                StrokeDashArray = arrowStyle.StrokeDashArray,
                 IsHitTestVisible = false
             };
             canvas.Children.Add(line);
 
             double angle = Math.Atan2(end.Y - start.Y, end.X - start.X);
-            DrawArrowhead(canvas, end, angle, arrowheadStyle);
+            DrawArrowhead(canvas, end, angle, arrowStyle.ArrowheadStyle);
         }
 
-        private static (DoubleCollection strokeDashArray, ArrowheadStyle arrowheadStyle) GetArrowStyle(RelationshipType relationshipType)
+        private static ArrowStyle GetArrowStyle(RelationshipType relationshipType)
         {
             return relationshipType switch
             {
-                RelationshipType.Inheritance => (null, ArrowheadStyle.HollowTriangle),
-                RelationshipType.Implementation => (new DoubleCollection { 4, 2 }, ArrowheadStyle.HollowTriangle),
-                RelationshipType.Dependency => (new DoubleCollection { 4, 2 }, ArrowheadStyle.OpenArrow),
-                RelationshipType.Association => (null, ArrowheadStyle.OpenArrow),
-                RelationshipType.Aggregation => (null, ArrowheadStyle.HollowDiamond),
-                RelationshipType.Composition => (null, ArrowheadStyle.FilledDiamond),
-                _ => (null, ArrowheadStyle.OpenArrow)
+                RelationshipType.Inheritance => new ArrowStyle { StrokeDashArray = null, ArrowheadStyle = ArrowheadStyle.HollowTriangle },
+                RelationshipType.Implementation => new ArrowStyle { StrokeDashArray = [4, 2], ArrowheadStyle = ArrowheadStyle.HollowTriangle },
+                RelationshipType.Dependency => new ArrowStyle { StrokeDashArray = [4, 2], ArrowheadStyle = ArrowheadStyle.OpenArrow },
+                RelationshipType.Association => new ArrowStyle { StrokeDashArray = null, ArrowheadStyle = ArrowheadStyle.OpenArrow },
+                RelationshipType.Aggregation => new ArrowStyle { StrokeDashArray = null, ArrowheadStyle = ArrowheadStyle.HollowDiamond },
+                RelationshipType.Composition => new ArrowStyle { StrokeDashArray = null, ArrowheadStyle = ArrowheadStyle.FilledDiamond },
+                _ => new ArrowStyle { StrokeDashArray = null, ArrowheadStyle = ArrowheadStyle.OpenArrow }
             };
         }
 
@@ -183,6 +183,12 @@ namespace CSharpVisualizerExtension.Rendering
             OpenArrow,
             HollowDiamond,
             FilledDiamond
+        }
+
+        private readonly struct ArrowStyle
+        {
+            public DoubleCollection StrokeDashArray { get; init; }
+            public ArrowheadStyle ArrowheadStyle { get; init; }
         }
     }
 }

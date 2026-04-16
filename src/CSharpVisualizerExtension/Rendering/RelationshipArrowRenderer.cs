@@ -32,10 +32,10 @@ namespace CSharpVisualizerExtension.Rendering
                     continue; // Skip if source or target not found
                 }
 
-                var (sourceSide, targetSide) = DetermineConnectionSides(sourceBox, targetBox);
+                var connection = DetermineConnectionSides(sourceBox, targetBox);
 
-                var start = sourceBox.GetConnectionPoint(sourceSide);
-                var end = targetBox.GetConnectionPoint(targetSide);
+                var start = sourceBox.GetConnectionPoint(connection.SourceSide);
+                var end = targetBox.GetConnectionPoint(connection.TargetSide);
 
                 RelationshipArrow.Draw(canvas, start, end, relationship.Type);
             }
@@ -48,7 +48,7 @@ namespace CSharpVisualizerExtension.Rendering
         /// <param name="source">The source element box.</param>
         /// <param name="target">The target element box.</param>
         /// <returns>A tuple of the source and target connection sides.</returns>
-        private static (ConnectionSide sourceSide, ConnectionSide targetSide) DetermineConnectionSides(
+        private static Connection DetermineConnectionSides(
             UmlElementBox source,
             UmlElementBox target)
         {
@@ -74,15 +74,29 @@ namespace CSharpVisualizerExtension.Rendering
             // If the vertical distance is greater, connect top/bottom
             if (deltaY >= deltaX)
             {
-                return sourceCenterY < targetCenterY
-                    ? (ConnectionSide.Bottom, ConnectionSide.Top)    // Source above target
-                    : (ConnectionSide.Top, ConnectionSide.Bottom);   // Source below target
+                var isSourceAbove = sourceCenterY < targetCenterY;
+
+                return new Connection
+                {
+                    SourceSide = isSourceAbove ? ConnectionSide.Bottom : ConnectionSide.Top,
+                    TargetSide = isSourceAbove ? ConnectionSide.Top : ConnectionSide.Bottom
+                };
             }
 
             // Otherwise connect left/right
-            return sourceCenterX < targetCenterX
-                ? (ConnectionSide.Right, ConnectionSide.Left)    // Source left of target
-                : (ConnectionSide.Left, ConnectionSide.Right);   // Source right of target
+            var isSourceLeft = sourceCenterX < targetCenterX;
+            return new Connection
+            {
+                SourceSide = isSourceLeft ? ConnectionSide.Right : ConnectionSide.Left,
+                TargetSide = isSourceLeft ? ConnectionSide.Left : ConnectionSide.Right
+            };
+        }
+
+        private readonly struct Connection
+        {
+            public ConnectionSide SourceSide { get; init; }
+            public ConnectionSide TargetSide { get; init; }
+            
         }
     }
 }
