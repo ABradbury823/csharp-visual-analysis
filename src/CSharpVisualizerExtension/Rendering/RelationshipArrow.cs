@@ -11,6 +11,7 @@ namespace CSharpVisualizerExtension.Rendering
     /// </summary>
     public static class RelationshipArrow
     {
+        private const double ArrowStrokeThickness = 1.5;
         private const double ArrowHeadSize = 12;
         private static readonly Brush ArrowColor = SystemColors.WindowFrameBrush;
         private static readonly Brush ArrowFillColorHollow = SystemColors.InactiveBorderBrush;
@@ -23,7 +24,7 @@ namespace CSharpVisualizerExtension.Rendering
         /// <param name="start">The starting point (source).</param>
         /// <param name="end">The ending point (target).</param>
         /// <param name="relationshipType">The type of relationship to visualize.</param>
-        public static void Draw(Canvas canvas, Point start, Point end, RelationshipType relationshipType)
+        public static void Draw(Canvas canvas, Point start, Point end, RelationshipType relationshipType, bool drawBehindBoxes = true)
         {
             var arrowStyle = GetArrowStyle(relationshipType);
 
@@ -34,10 +35,14 @@ namespace CSharpVisualizerExtension.Rendering
                 X2 = end.X,
                 Y2 = end.Y,
                 Stroke = ArrowColor,
-                StrokeThickness = 1.5,
+                StrokeThickness = ArrowStrokeThickness,
                 StrokeDashArray = arrowStyle.StrokeDashArray,
                 IsHitTestVisible = false
             };
+            if (drawBehindBoxes)
+            {
+                Panel.SetZIndex(line, -1); // Ensure lines are behind other elements
+            }
             canvas.Children.Add(line);
 
             double angle = Math.Atan2(end.Y - start.Y, end.X - start.X);
@@ -108,7 +113,7 @@ namespace CSharpVisualizerExtension.Rendering
                 X2 = tip.X - ArrowHeadSize * Math.Cos(angle - Math.PI / 6),
                 Y2 = tip.Y - ArrowHeadSize * Math.Sin(angle - Math.PI / 6),
                 Stroke = ArrowColor,
-                StrokeThickness = 1.5,
+                StrokeThickness = ArrowStrokeThickness,
                 IsHitTestVisible = false
             };
             var line2 = new Line
@@ -118,7 +123,7 @@ namespace CSharpVisualizerExtension.Rendering
                 X2 = tip.X - ArrowHeadSize * Math.Cos(angle + Math.PI / 6),
                 Y2 = tip.Y - ArrowHeadSize * Math.Sin(angle + Math.PI / 6),
                 Stroke = ArrowColor,
-                StrokeThickness = 1.5,
+                StrokeThickness = ArrowStrokeThickness,
                 IsHitTestVisible = false
             };
             canvas.Children.Add(line1);
@@ -144,7 +149,7 @@ namespace CSharpVisualizerExtension.Rendering
                         tip.Y - halfSize * Math.Sin(angle + Math.PI / 2))
                 },
                 Stroke = ArrowColor,
-                StrokeThickness = 1.5,
+                StrokeThickness = ArrowStrokeThickness,
                 Fill = ArrowFillColorHollow,
                 IsHitTestVisible = false
             };
@@ -170,7 +175,7 @@ namespace CSharpVisualizerExtension.Rendering
                         tip.Y - halfSize * Math.Sin(angle + Math.PI / 2))
                 },
                 Stroke = ArrowColor,
-                StrokeThickness = 1.5,
+                StrokeThickness = ArrowStrokeThickness,
                 Fill = ArrowFillColorFilled,
                 IsHitTestVisible = false
             };
