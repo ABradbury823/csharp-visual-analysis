@@ -20,7 +20,11 @@ namespace CSharpVisualizerExtension.ToolWindows
         private const double HorizontalPadding = 40;
         private const double VerticalPadding = 40;
 
+#if DEBUG
         private const bool bDebugRendering = true;
+#else
+        private const bool bDebugRendering = false;
+#endif
 
         public VisualizerWindowControl(IProjectAnalyzerService projectAnalyzerService)
         {
