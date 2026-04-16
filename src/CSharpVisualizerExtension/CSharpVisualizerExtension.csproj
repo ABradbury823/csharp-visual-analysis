@@ -46,6 +46,8 @@
     <WarningLevel>4</WarningLevel>
   </PropertyGroup>
   <ItemGroup>
+    <Compile Include="Rendering\RelationshipArrow.cs" />
+    <Compile Include="Rendering\RelationshipArrowRenderer.cs" />
     <Compile Include="Controls\UmlElementBox.xaml.cs">
       <DependentUpon>UmlElementBox.xaml</DependentUpon>
     </Compile>

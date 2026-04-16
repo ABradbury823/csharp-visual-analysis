@@ -3,7 +3,9 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Markup;
 using System.Windows.Media;
+using System.Windows.Shapes;
 
 namespace CSharpVisualizerExtension.Controls
 {
@@ -30,7 +32,8 @@ namespace CSharpVisualizerExtension.Controls
         Class,
         Interface,
         Struct,
-        Enum
+        Enum,
+        Unsupported
     }
 
     /// <summary>
@@ -38,6 +41,12 @@ namespace CSharpVisualizerExtension.Controls
     /// </summary>
     public partial class UmlElementBox : UserControl
     {
+        private const double TextSize = 12;
+        private const double TextMargin = 2;
+
+        private const double DebugConnectionPointRadius = 4;
+        private const double DebugConnectionPointStrokeThickness = 1;
+
         public UmlElementBox()
         {
             InitializeComponent();
@@ -48,9 +57,9 @@ namespace CSharpVisualizerExtension.Controls
         /// <summary>
         /// Updates the UI to display the specified type data, determining the appropriate UML element kind (class, interface, struct, or enum)
         /// based on the runtime type of the provided data and configuring the display accordingly.
+        /// Creates an error display if the type data kind is not recognized or supported.
         /// </summary>
         /// <param name="typeData">The type data to display. Must not be null.</param>
-        /// <exception cref="ArgumentException">Thrown if the type data is of an unsupported kind.</exception>
         public void SetElementData(TypeData typeData)
         {
             switch (typeData)
@@ -68,28 +77,32 @@ namespace CSharpVisualizerExtension.Controls
                     ConfigureElement(UmlElementKind.Enum, ed.Name, enumMembers: ed.Members);
                     break;
                 default:
-                    throw new ArgumentException($"Unsupported TypeData kind: {typeData.GetType().Name}", nameof(typeData));
+                    ConfigureElement(UmlElementKind.Unsupported, typeData.Name, typeName: typeData.TypeKind);
+                    break;  
             }
         }
 
-        private Point GetConnectionPoint(ConnectionSide side)
+        public Point GetConnectionPoint(ConnectionSide side)
         {
             double left = Canvas.GetLeft(this);
             double top = Canvas.GetTop(this);
 
-            // Handle cases where position is not set (NaN), defaulting to 0
             if (double.IsNaN(left)) left = 0;
             if (double.IsNaN(top)) top = 0;
 
-            double centerX = left + (this.ActualWidth / 2);
-            double centerY = top + (this.ActualHeight / 2);
+            // Account for margin and border offset
+            left += Margin.Left + (border.BorderThickness.Left / 2);
+            top += Margin.Top + (border.BorderThickness.Top / 2);
+
+            double centerX = left + (ActualWidth / 2);
+            double centerY = top + (ActualHeight / 2);
 
             return side switch
             {
                 ConnectionSide.Top => new Point(centerX, top),
-                ConnectionSide.Bottom => new Point(centerX, top + this.ActualHeight),
+                ConnectionSide.Bottom => new Point(centerX, top + ActualHeight),
                 ConnectionSide.Left => new Point(left, centerY),
-                ConnectionSide.Right => new Point(left + this.ActualWidth, centerY),
+                ConnectionSide.Right => new Point(left + ActualWidth, centerY),
                 _ => new Point(centerX, centerY) // default to center if unknown side
             };
         }
@@ -102,15 +115,24 @@ namespace CSharpVisualizerExtension.Controls
         /// <param name="fields">A list of <see cref="FieldData"/> objects representing the fields of the UML element.</param>
         /// <param name="methods">A list of <see cref="MethodData"/> objects representing the methods of the UML element.</param>
         /// <param name="enumMembers">A list of <see cref="EnumMemberData"/> objects representing the enum members of the UML element.</param>
+        /// <remarks>If the UmlElementKind is Unsupported, an &lt;&lt;unsupported&gt;&gt; element is created.</remarks>
         private void ConfigureElement(
             UmlElementKind kind,
             string name,
+            string typeName = null,
             List<FieldData> fields = null,
             List<MethodData> methods = null,
             List<EnumMemberData> enumMembers = null)
         {
             ElementNameText.Text = name;
             SetStereotype(kind);
+
+            if (kind == UmlElementKind.Unsupported)
+            {
+                ElementNameText.Foreground = Brushes.Red;
+                RenderUnsupported(typeName);
+                return;
+            }
 
             if (fields != null)
             {
@@ -155,6 +177,7 @@ namespace CSharpVisualizerExtension.Controls
                 UmlElementKind.Interface => "«interface»",
                 UmlElementKind.Struct => "«struct»",
                 UmlElementKind.Enum => "«enum»",
+                UmlElementKind.Unsupported => "«unsupported»",
                 _ => string.Empty
             };
             StereotypeText.Text = stereotype;
@@ -282,6 +305,17 @@ namespace CSharpVisualizerExtension.Controls
         }
 
         /// <summary>
+        /// Displays an error message in the header section indicating that the specified element type is not supported.
+        /// </summary>
+        /// <param name="typeName">The name of the unsupported element type to display in the error message. Cannot be null.</param>
+        private void RenderUnsupported(string typeName)
+        {
+            var message = $"Unsupported element type: {typeName}";
+            var textBlock = CreateMemberText(message, isError: true);
+            HeaderSection.Children.Add(textBlock);
+        }
+
+        /// <summary>
         /// Creates a new TextBlock representing a member name, with optional formatting for static or placeholder
         /// members.
         /// </summary>
@@ -291,13 +325,13 @@ namespace CSharpVisualizerExtension.Controls
         /// <param name="isStatic">true to format the text as a static member (underlined); otherwise, false.</param>
         /// <param name="isPlaceholder">true to format the text as a placeholder (italic and gray); otherwise, false.</param>
         /// <returns>A TextBlock configured to display the specified text with formatting based on the provided options.</returns>
-        private TextBlock CreateMemberText(string text, bool isStatic = false, bool isPlaceholder = false)
+        private TextBlock CreateMemberText(string text, bool isStatic = false, bool isPlaceholder = false, bool isError = false)
         {
             var textBlock = new TextBlock
             {
                 Text = text,
-                FontSize = 12,
-                Margin = new Thickness(0, 2, 0, 2)
+                FontSize = TextSize,
+                Margin = new Thickness(0, TextMargin, 0, TextMargin)
             };
 
             if (isStatic)
@@ -306,6 +340,12 @@ namespace CSharpVisualizerExtension.Controls
             }
             else if (isPlaceholder)
             {
+                textBlock.Foreground = Brushes.Gray;
+                textBlock.FontStyle = FontStyles.Italic;
+            }
+            else if (isError)
+            {
+                border.BorderBrush = Brushes.Red;
                 textBlock.Foreground = Brushes.Gray;
                 textBlock.FontStyle = FontStyles.Italic;
             }
@@ -329,6 +369,31 @@ namespace CSharpVisualizerExtension.Controls
                 AccessModifier.Internal => "~",
                 _ => "-"
             };
+        }
+
+        /// <summary>
+        /// DEBUG: Draws small circles at all four connection points on the specified canvas.
+        /// </summary>
+        /// <param name="canvas">The parent canvas to draw debug indicators on.</param>
+        public void DrawDebugConnectionPoints(Canvas canvas)
+        {
+            foreach (ConnectionSide side in Enum.GetValues(typeof(ConnectionSide)))
+            {
+                var point = GetConnectionPoint(side);
+                var circle = new Ellipse
+                {
+                    Width = DebugConnectionPointRadius * 2,
+                    Height = DebugConnectionPointRadius * 2,
+                    Fill = Brushes.Yellow,
+                    Stroke = Brushes.LightGray,
+                    StrokeThickness = DebugConnectionPointStrokeThickness,
+                    IsHitTestVisible = false
+                };
+
+                canvas.Children.Add(circle);
+                Canvas.SetLeft(circle, point.X - DebugConnectionPointRadius);
+                Canvas.SetTop(circle, point.Y - DebugConnectionPointRadius);
+            }
         }
     }
 }
