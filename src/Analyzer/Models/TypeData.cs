@@ -9,6 +9,10 @@ namespace Analyzer.Models;
 public abstract record TypeData
 {
     /// <summary>
+    /// The kind of the type, such as class, struct, interface, or enum.
+    /// </summary>
+    public virtual string TypeKind => "UnknownType";
+    /// <summary>
     /// The simple name of the type, without any namespace information.
     /// </summary>
     public string Name { get; set; } = null!;
@@ -29,6 +33,8 @@ public abstract record TypeData
 [ExcludeFromCodeCoverage]
 public record ClassData : TypeData
 {
+    public override string TypeKind => "Class";
+
     /// <summary>
     /// The list of base types (classes and interfaces) inherited or implemented by the class.
     /// The first element in the list is the base class (if any), and the subsequent elements are implemented interfaces (if any).
@@ -57,6 +63,8 @@ public record ClassData : TypeData
 [ExcludeFromCodeCoverage]
 public record StructData : TypeData
 {
+    public override string TypeKind => "Struct";
+
     /// <summary>
     /// The list of base types implemented by the struct.
     /// Structs cannot inherit from other structs or classes, but they can implement interfaces.
@@ -85,6 +93,8 @@ public record StructData : TypeData
 [ExcludeFromCodeCoverage]
 public record InterfaceData : TypeData
 {
+    public override string TypeKind => "Interface";
+
     /// <summary>
     /// The list of base types (interfaces) inherited by the interface.
     /// Interfaces can inherit from multiple other interfaces, but they cannot inherit from classes or structs.
@@ -108,6 +118,8 @@ public record InterfaceData : TypeData
 [ExcludeFromCodeCoverage]
 public record EnumData : TypeData
 {
+    public override string TypeKind => "Enum";
+
     /// <summary>
     /// The list of members defined in the enum. Each <see cref="EnumMemberData"/> object represents a member definition found in the enum.
     /// </summary>

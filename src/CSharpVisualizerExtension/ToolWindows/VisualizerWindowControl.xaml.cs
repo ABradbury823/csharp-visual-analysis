@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 
 namespace CSharpVisualizerExtension.ToolWindows
 {
@@ -19,6 +20,10 @@ namespace CSharpVisualizerExtension.ToolWindows
         private const double StartY = 20;
         private const double HorizontalPadding = 40;
         private const double VerticalPadding = 40;
+        private readonly Size AvailableSize = new(double.PositiveInfinity, double.PositiveInfinity);
+
+        private const double UmlBoxMinWidth = 250;
+        private readonly Thickness UmlBoxMargin = new(10);
 
 #if DEBUG
         private const bool bDebugRendering = true;
@@ -79,7 +84,7 @@ namespace CSharpVisualizerExtension.ToolWindows
                     Text = "No elements to display.",
                     FontSize = 14,
                     FontStyle = FontStyles.Italic,
-                    Margin = new Thickness(20),
+                    Margin = UmlBoxMargin,
                     HorizontalAlignment = HorizontalAlignment.Center,
                     VerticalAlignment = VerticalAlignment.Center
                 };
@@ -153,37 +158,17 @@ namespace CSharpVisualizerExtension.ToolWindows
                     var type = types[i];
                     var box = new UmlElementBox
                     {
-                        Margin = new Thickness(10),
-                        MinWidth = 250
+                        Margin = UmlBoxMargin,
+                        MinWidth = UmlBoxMinWidth
                     };
 
-                    try
-                    {
-                        box.SetElementData(type);
-                    }
-                    catch (ArgumentException aex)
-                    {
-                        var errorText = new TextBlock
-                        {
-                            Text = $"Error rendering element: {aex.Message}",
-                            Foreground = System.Windows.Media.Brushes.Red,
-                            Margin = new Thickness(10)
-                        };
-
-                        int errorColumn = i % MaxColumnsPerRow;
-                        int errorRow = currentRow + (i / MaxColumnsPerRow);
-
-                        DiagramCanvas.Children.Add(errorText);
-                        Canvas.SetLeft(errorText, StartX);
-                        Canvas.SetTop(errorText, StartY);
-                        continue;
-                    }
+                    box.SetElementData(type);
 
                     int column = i % MaxColumnsPerRow;
                     int row = currentRow + (i / MaxColumnsPerRow);
 
                     // Measure the box to get DesiredSize
-                    box.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+                    box.Measure(AvailableSize);
 
                     allBoxes.Add(new BoxInfo
                     {
