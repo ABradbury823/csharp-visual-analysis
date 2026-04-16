@@ -304,6 +304,10 @@ namespace CSharpVisualizerExtension.Controls
             }
         }
 
+        /// <summary>
+        /// Displays an error message in the header section indicating that the specified element type is not supported.
+        /// </summary>
+        /// <param name="typeName">The name of the unsupported element type to display in the error message. Cannot be null.</param>
         private void RenderUnsupported(string typeName)
         {
             var message = $"Unsupported element type: {typeName}";
