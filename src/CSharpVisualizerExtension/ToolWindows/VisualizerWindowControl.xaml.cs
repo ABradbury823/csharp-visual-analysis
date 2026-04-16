@@ -17,8 +17,8 @@ namespace CSharpVisualizerExtension.ToolWindows
         private const int MaxColumnsPerRow = 4;
         private const double StartX = 20;
         private const double StartY = 20;
-        private const double HorizontalSpacing = 300;
-        private const double VerticalSpacing = 250;
+        private const double HorizontalPadding = 40;
+        private const double VerticalPadding = 40;
 
         private const bool bDebugRendering = true;
 
@@ -37,13 +37,6 @@ namespace CSharpVisualizerExtension.ToolWindows
         {
             try
             {
-                // TODO: be able to validate source code files before analysis completes
-                //if (!_projectAnalyzerService.ValidateSourceCode(sampleCode))
-                //{
-                //    await VS.MessageBox.ShowWarningAsync("Invalid Code", "Source code cannot be empty.");
-                //    return;
-                //}
-
                 var analysisResult = await _projectAnalyzerService.AnalyzeDirectoryAsync("./");
 
                 RenderAnalysisResult(analysisResult);
@@ -62,8 +55,8 @@ namespace CSharpVisualizerExtension.ToolWindows
         /// Renders UML element boxes for all types found in the analysis result onto the diagram canvas,
         /// replacing any existing content.
         /// </summary>
-        /// <remarks>Elements are rendered in order: interfaces, classes, structs, then enums. 
-        /// If the analysis result contains no elements, a placeholder message is displayed instead.</remarks>
+        /// <remarks>Elements are rendered in order: interfaces, classes, structs, then enums.
+        /// Boxes are measured before positioning so that rows and columns expand to fit content.</remarks>
         /// <param name="result">The analysis result containing classes, structs, interfaces, and enums to display. Cannot be null.</param>
         private void RenderAnalysisResult(AnalysisResult result)
         {
@@ -92,24 +85,30 @@ namespace CSharpVisualizerExtension.ToolWindows
                 return;
             }
 
-            int currentRow = 0;
+            // Collect all type groups in tier order
+            var typeGroups = new List<IReadOnlyList<TypeData>>
+            {
+                result.Interfaces,
+                result.Classes,
+                result.Structs,
+                result.Enums
+            };
 
-            // Tier 1: Interfaces
-            currentRow += RenderTypeGroup(result.Interfaces, currentRow);
+            // Create and measure all boxes first
+            var allBoxes = CreateAndMeasureBoxes(typeGroups);
 
-            // Tier 2: Classes
-            currentRow += RenderTypeGroup(result.Classes, currentRow);
+            // Calculate column widths and row heights
+            var columnWidths = CalculateColumnWidths(allBoxes);
+            var rowHeights = CalculateRowHeights(allBoxes);
 
-            // Tier 3: Structs
-            currentRow += RenderTypeGroup(result.Structs, currentRow);
+            // Position boxes on the canvas using measured sizes
+            PositionBoxes(allBoxes, columnWidths, rowHeights);
 
-            // Tier 4: Enums
-            currentRow += RenderTypeGroup(result.Enums, currentRow);
-
-            // expand canvas size for scrollable area
-            int maxRows = currentRow == 0 ? 1 : currentRow;
-            DiagramCanvas.Width = StartX + (MaxColumnsPerRow * HorizontalSpacing) + 100;
-            DiagramCanvas.Height = StartY + (maxRows * VerticalSpacing) + 100;
+            // Expand canvas to fit content
+            double totalWidth = StartX + columnWidths.Sum() + HorizontalPadding;
+            double totalHeight = StartY + rowHeights.Sum() + VerticalPadding;
+            DiagramCanvas.Width = totalWidth;
+            DiagramCanvas.Height = totalHeight;
 
             // Force layout pass so ActualWidth/ActualHeight are available for connection points
             DiagramCanvas.UpdateLayout();
@@ -128,59 +127,158 @@ namespace CSharpVisualizerExtension.ToolWindows
                 _elementLookup);
         }
 
-        private int RenderTypeGroup(IReadOnlyList<TypeData> types,  int startRow)
+        /// <summary>
+        /// Creates UML element boxes for all types, measures them, and returns them 
+        /// organized by (row, column) position.
+        /// </summary>
+        /// <returns>A list of (row, column, box, type) tuples for all successfully created boxes.</returns>
+        private List<BoxInfo> CreateAndMeasureBoxes(List<IReadOnlyList<TypeData>> typeGroups)
         {
-            if (types.Count == 0)
+            var allBoxes = new List<BoxInfo>();
+            int currentRow = 0;
+
+            foreach (var types in typeGroups)
             {
-                return 0;
-            }
-
-            for (int i = 0; i < types.Count; i++)
-            {
-                var type = types[i];
-                var box = new UmlElementBox
+                if (types.Count == 0)
                 {
-                    Margin = new Thickness(10),
-                    MinWidth = 250
-                };
-
-                try
-                {
-                    box.SetElementData(type);
-                }
-                catch (ArgumentException aex)
-                {
-                    var errorText = new TextBlock
-                    {
-                        Text = $"Error rendering element: {aex.Message}",
-                        Foreground = System.Windows.Media.Brushes.Red,
-                        Margin = new Thickness(10)
-                    };
-
-                    int errorColumn = i % MaxColumnsPerRow;
-                    int errorRow = startRow + (i / MaxColumnsPerRow);
-
-                    DiagramCanvas.Children.Add(errorText);
-                    Canvas.SetLeft(errorText, StartX + (errorColumn * HorizontalSpacing));
-                    Canvas.SetTop(errorText, StartY + (errorRow * VerticalSpacing));
                     continue;
                 }
 
-                int column = i % MaxColumnsPerRow;
-                int row = startRow + (i / MaxColumnsPerRow);
-
-                DiagramCanvas.Children.Add(box);
-                Canvas.SetLeft(box, StartX + (column * HorizontalSpacing));
-                Canvas.SetTop(box, StartY + (row * VerticalSpacing));
-
-                if(!_elementLookup.ContainsKey(type.FullyQualifiedName))
+                for (int i = 0; i < types.Count; i++)
                 {
-                    _elementLookup.Add(type.FullyQualifiedName, box);
+                    var type = types[i];
+                    var box = new UmlElementBox
+                    {
+                        Margin = new Thickness(10),
+                        MinWidth = 250
+                    };
+
+                    try
+                    {
+                        box.SetElementData(type);
+                    }
+                    catch (ArgumentException aex)
+                    {
+                        var errorText = new TextBlock
+                        {
+                            Text = $"Error rendering element: {aex.Message}",
+                            Foreground = System.Windows.Media.Brushes.Red,
+                            Margin = new Thickness(10)
+                        };
+
+                        int errorColumn = i % MaxColumnsPerRow;
+                        int errorRow = currentRow + (i / MaxColumnsPerRow);
+
+                        DiagramCanvas.Children.Add(errorText);
+                        Canvas.SetLeft(errorText, StartX);
+                        Canvas.SetTop(errorText, StartY);
+                        continue;
+                    }
+
+                    int column = i % MaxColumnsPerRow;
+                    int row = currentRow + (i / MaxColumnsPerRow);
+
+                    // Measure the box to get DesiredSize
+                    box.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));
+
+                    allBoxes.Add(new BoxInfo
+                    {
+                        Row = row,
+                        Column = column,
+                        Box = box,
+                        Type = type
+                    });
+                }
+
+                int rowsUsed = (types.Count + MaxColumnsPerRow - 1) / MaxColumnsPerRow;
+                currentRow += rowsUsed;
+            }
+
+            return allBoxes;
+        }
+
+        /// <summary>
+        /// Calculates the width of each column based on the widest box in that column,
+        /// plus horizontal padding.
+        /// </summary>
+        private double[] CalculateColumnWidths(List<BoxInfo> allBoxes)
+        {
+            var columnWidths = new double[MaxColumnsPerRow];
+
+            foreach (var boxInfo in allBoxes)
+            {
+                double boxWidth = boxInfo.Box.DesiredSize.Width + HorizontalPadding;
+                if (boxWidth > columnWidths[boxInfo.Column])
+                {
+                    columnWidths[boxInfo.Column] = boxWidth;
                 }
             }
 
-            int rowsUsed = (types.Count + MaxColumnsPerRow - 1) / MaxColumnsPerRow;
-            return rowsUsed;
+            return columnWidths;
+        }
+
+        /// <summary>
+        /// Calculates the height of each row based on the tallest box in that row,
+        /// plus vertical padding.
+        /// </summary>
+        private double[] CalculateRowHeights(List<BoxInfo> allBoxes)
+        {
+            int maxRow = allBoxes.Count > 0 ? allBoxes.Max(b => b.Row) + 1 : 0;
+            var rowHeights = new double[maxRow];
+
+            foreach (var boxInfo in allBoxes)
+            {
+                double boxHeight = boxInfo.Box.DesiredSize.Height + VerticalPadding;
+                if (boxHeight > rowHeights[boxInfo.Row])
+                {
+                    rowHeights[boxInfo.Row] = boxHeight;
+                }
+            }
+
+            return rowHeights;
+        }
+
+        /// <summary>
+        /// Positions all boxes on the canvas using the precomputed column widths and row heights.
+        /// </summary>
+        private void PositionBoxes(List<BoxInfo> allBoxes, double[] columnWidths, double[] rowHeights)
+        {
+            foreach (var boxInfo in allBoxes)
+            {
+                // Sum widths of all preceding columns
+                double x = StartX;
+                for (int c = 0; c < boxInfo.Column; c++)
+                {
+                    x += columnWidths[c];
+                }
+
+                // Sum heights of all preceding rows
+                double y = StartY;
+                for (int r = 0; r < boxInfo.Row; r++)
+                {
+                    y += rowHeights[r];
+                }
+
+                DiagramCanvas.Children.Add(boxInfo.Box);
+                Canvas.SetLeft(boxInfo.Box, x);
+                Canvas.SetTop(boxInfo.Box, y);
+
+                if (!_elementLookup.ContainsKey(boxInfo.Type.FullyQualifiedName))
+                {
+                    _elementLookup.Add(boxInfo.Type.FullyQualifiedName, boxInfo.Box);
+                }
+            }
+        }
+
+        /// <summary>
+        /// Struct to hold a UML element box along with its associated type data and grid position.
+        /// </summary>
+        private struct BoxInfo
+        {
+            public UmlElementBox Box { get; set; }
+            public TypeData Type { get; set; }
+            public int Row { get; set; }
+            public int Column { get; set; }
         }
     }
 }
