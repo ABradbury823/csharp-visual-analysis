@@ -4,7 +4,7 @@ using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Shapes;
 
-namespace CSharpVisualizerExtension.Controls
+namespace CSharpVisualizerExtension.Rendering
 {
     /// <summary>
     /// Renders a UML relationship arrow (line + arrowhead) directly onto a parent canvas.
@@ -12,6 +12,9 @@ namespace CSharpVisualizerExtension.Controls
     public static class RelationshipArrow
     {
         private const double ArrowHeadSize = 12;
+        private static readonly Brush ArrowColor = SystemColors.WindowFrameBrush;
+        private static readonly Brush ArrowFillColorHollow = SystemColors.InactiveBorderBrush;
+        private static readonly Brush ArrowFillColorFilled = SystemColors.ActiveBorderBrush;
 
         /// <summary>
         /// Draws a relationship arrow on the specified canvas between the start and end points.
@@ -30,7 +33,7 @@ namespace CSharpVisualizerExtension.Controls
                 Y1 = start.Y,
                 X2 = end.X,
                 Y2 = end.Y,
-                Stroke = Brushes.Black,
+                Stroke = ArrowColor,
                 StrokeThickness = 1.5,
                 StrokeDashArray = strokeDashArray,
                 IsHitTestVisible = false
@@ -88,9 +91,9 @@ namespace CSharpVisualizerExtension.Controls
                         tip.X - ArrowHeadSize * Math.Cos(angle + Math.PI / 6),
                         tip.Y - ArrowHeadSize * Math.Sin(angle + Math.PI / 6))
                 },
-                Stroke = Brushes.Black,
+                Stroke = ArrowColor,
                 StrokeThickness = 1.5,
-                Fill = Brushes.White,
+                Fill = ArrowFillColorHollow,
                 IsHitTestVisible = false
             };
             canvas.Children.Add(triangle);
@@ -104,7 +107,7 @@ namespace CSharpVisualizerExtension.Controls
                 Y1 = tip.Y,
                 X2 = tip.X - ArrowHeadSize * Math.Cos(angle - Math.PI / 6),
                 Y2 = tip.Y - ArrowHeadSize * Math.Sin(angle - Math.PI / 6),
-                Stroke = Brushes.Black,
+                Stroke = ArrowColor,
                 StrokeThickness = 1.5,
                 IsHitTestVisible = false
             };
@@ -114,7 +117,7 @@ namespace CSharpVisualizerExtension.Controls
                 Y1 = tip.Y,
                 X2 = tip.X - ArrowHeadSize * Math.Cos(angle + Math.PI / 6),
                 Y2 = tip.Y - ArrowHeadSize * Math.Sin(angle + Math.PI / 6),
-                Stroke = Brushes.Black,
+                Stroke = ArrowColor,
                 StrokeThickness = 1.5,
                 IsHitTestVisible = false
             };
@@ -140,9 +143,9 @@ namespace CSharpVisualizerExtension.Controls
                         tip.X - halfSize * Math.Cos(angle + Math.PI / 2),
                         tip.Y - halfSize * Math.Sin(angle + Math.PI / 2))
                 },
-                Stroke = Brushes.Black,
+                Stroke = ArrowColor,
                 StrokeThickness = 1.5,
-                Fill = Brushes.White,
+                Fill = ArrowFillColorHollow,
                 IsHitTestVisible = false
             };
             canvas.Children.Add(diamond);
@@ -166,9 +169,9 @@ namespace CSharpVisualizerExtension.Controls
                         tip.X - halfSize * Math.Cos(angle + Math.PI / 2),
                         tip.Y - halfSize * Math.Sin(angle + Math.PI / 2))
                 },
-                Stroke = Brushes.Black,
+                Stroke = ArrowColor,
                 StrokeThickness = 1.5,
-                Fill = Brushes.Black,
+                Fill = ArrowFillColorFilled,
                 IsHitTestVisible = false
             };
             canvas.Children.Add(diamond);
