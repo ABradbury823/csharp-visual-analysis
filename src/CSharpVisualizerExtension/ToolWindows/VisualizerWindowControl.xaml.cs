@@ -1,5 +1,6 @@
 ﻿using Analyzer.Models;
 using CSharpVisualizerExtension.Controls;
+using CSharpVisualizerExtension.Rendering;
 using CSharpVisualizerExtension.Services;
 using System.Collections.Generic;
 using System.Linq;
@@ -107,6 +108,14 @@ namespace CSharpVisualizerExtension.ToolWindows
             int maxRows = currentRow == 0 ? 1 : currentRow;
             DiagramCanvas.Width = StartX + (MaxColumnsPerRow * HorizontalSpacing) + 100;
             DiagramCanvas.Height = StartY + (maxRows * VerticalSpacing) + 100;
+
+            // Force layout pass so ActualWidth/ActualHeight are available for connection points
+            DiagramCanvas.UpdateLayout();
+
+            RelationshipArrowRenderer.RenderRelationships(
+                DiagramCanvas,
+                result.Relationships,
+                _elementLookup);
         }
 
         private int RenderTypeGroup(IReadOnlyList<TypeData> types,  int startRow)

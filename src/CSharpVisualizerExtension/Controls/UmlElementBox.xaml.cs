@@ -72,7 +72,7 @@ namespace CSharpVisualizerExtension.Controls
             }
         }
 
-        private Point GetConnectionPoint(ConnectionSide side)
+        public Point GetConnectionPoint(ConnectionSide side)
         {
             double left = Canvas.GetLeft(this);
             double top = Canvas.GetTop(this);
