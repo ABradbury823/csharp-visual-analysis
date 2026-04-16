@@ -330,5 +330,32 @@ namespace CSharpVisualizerExtension.Controls
                 _ => "-"
             };
         }
+
+        /// <summary>
+        /// DEBUG: Draws small circles at all four connection points on the specified canvas.
+        /// </summary>
+        /// <param name="canvas">The parent canvas to draw debug indicators on.</param>
+        public void DrawDebugConnectionPoints(Canvas canvas)
+        {
+            const double radius = 4;
+
+            foreach (ConnectionSide side in System.Enum.GetValues(typeof(ConnectionSide)))
+            {
+                var point = GetConnectionPoint(side);
+                var circle = new System.Windows.Shapes.Ellipse
+                {
+                    Width = radius * 2,
+                    Height = radius * 2,
+                    Fill = Brushes.Yellow,
+                    Stroke = Brushes.LightGray,
+                    StrokeThickness = 1,
+                    IsHitTestVisible = false
+                };
+
+                canvas.Children.Add(circle);
+                Canvas.SetLeft(circle, point.X - radius);
+                Canvas.SetTop(circle, point.Y - radius);
+            }
+        }
     }
 }

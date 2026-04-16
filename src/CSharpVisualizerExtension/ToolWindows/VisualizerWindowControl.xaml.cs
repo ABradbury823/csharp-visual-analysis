@@ -20,6 +20,8 @@ namespace CSharpVisualizerExtension.ToolWindows
         private const double HorizontalSpacing = 300;
         private const double VerticalSpacing = 250;
 
+        private const bool bDebugRendering = true;
+
         public VisualizerWindowControl(IProjectAnalyzerService projectAnalyzerService)
         {
             InitializeComponent();
@@ -111,6 +113,14 @@ namespace CSharpVisualizerExtension.ToolWindows
 
             // Force layout pass so ActualWidth/ActualHeight are available for connection points
             DiagramCanvas.UpdateLayout();
+
+            if (bDebugRendering)
+            {
+                foreach (var box in _elementLookup.Values)
+                {
+                    box.DrawDebugConnectionPoints(DiagramCanvas);
+                }
+            }
 
             RelationshipArrowRenderer.RenderRelationships(
                 DiagramCanvas,
