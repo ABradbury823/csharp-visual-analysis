@@ -4,6 +4,7 @@ using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using System.Windows.Shapes;
 
 namespace CSharpVisualizerExtension.Controls
 {
@@ -77,19 +78,22 @@ namespace CSharpVisualizerExtension.Controls
             double left = Canvas.GetLeft(this);
             double top = Canvas.GetTop(this);
 
-            // Handle cases where position is not set (NaN), defaulting to 0
             if (double.IsNaN(left)) left = 0;
             if (double.IsNaN(top)) top = 0;
 
-            double centerX = left + (this.ActualWidth / 2);
-            double centerY = top + (this.ActualHeight / 2);
+            // Account for margin and border offset
+            left += Margin.Left + (border.BorderThickness.Left / 2);
+            top += Margin.Top + (border.BorderThickness.Top / 2);
+
+            double centerX = left + (ActualWidth / 2);
+            double centerY = top + (ActualHeight / 2);
 
             return side switch
             {
                 ConnectionSide.Top => new Point(centerX, top),
-                ConnectionSide.Bottom => new Point(centerX, top + this.ActualHeight),
+                ConnectionSide.Bottom => new Point(centerX, top + ActualHeight),
                 ConnectionSide.Left => new Point(left, centerY),
-                ConnectionSide.Right => new Point(left + this.ActualWidth, centerY),
+                ConnectionSide.Right => new Point(left + ActualWidth, centerY),
                 _ => new Point(centerX, centerY) // default to center if unknown side
             };
         }
@@ -339,10 +343,10 @@ namespace CSharpVisualizerExtension.Controls
         {
             const double radius = 4;
 
-            foreach (ConnectionSide side in System.Enum.GetValues(typeof(ConnectionSide)))
+            foreach (ConnectionSide side in Enum.GetValues(typeof(ConnectionSide)))
             {
                 var point = GetConnectionPoint(side);
-                var circle = new System.Windows.Shapes.Ellipse
+                var circle = new Ellipse
                 {
                     Width = radius * 2,
                     Height = radius * 2,
