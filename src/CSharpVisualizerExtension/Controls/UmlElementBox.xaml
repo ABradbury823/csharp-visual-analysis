@@ -16,16 +16,12 @@
             BorderBrush="{DynamicResource {x:Static vsshell:VsBrushes.ToolWindowBorderKey}}">
         <Grid>
             <Grid.RowDefinitions>
-                <RowDefinition Height="Auto"/>
-                <!-- Header (stereotype + name) -->
-                <RowDefinition Height="Auto"/>
-                <!-- Separator -->
-                <RowDefinition Height="Auto"/>
-                <!-- Fields section -->
-                <RowDefinition Height="Auto"/>
-                <!-- Methods section -->
-                <RowDefinition Height="Auto"/>
-                <!-- Enum members section (hidden by default) -->
+                <RowDefinition Height="Auto"/> <!-- Header (stereotype + name) -->
+                <RowDefinition Height="Auto"/> <!-- Separator -->
+                <RowDefinition Height="Auto"/> <!-- Fields section -->
+                <RowDefinition Height="Auto"/> <!-- Properties section -->
+                <RowDefinition Height="Auto"/> <!-- Methods section -->
+                <RowDefinition Height="Auto"/> <!-- Enum members section (hidden by default) -->
             </Grid.RowDefinitions>
 
             <!-- Element Header Section -->
@@ -63,15 +59,26 @@
                            Fill="{DynamicResource {x:Static vsshell:VsBrushes.ToolWindowBorderKey}}" />
             </StackPanel>
 
+            <!-- Properties Section (hidden by enums) -->
+            <StackPanel Grid.Row="3" x:Name="PropertiesSection">
+                <StackPanel  x:Name="PropertiesPanel" Margin="8,6">
+                    <!-- Properties will be added dynamically in code-behind -->
+                </StackPanel>
+
+                <!-- Separator after properties -->
+                <Rectangle Height="1" 
+               Fill="{DynamicResource {x:Static vsshell:VsBrushes.ToolWindowBorderKey}}" />
+            </StackPanel>
+
 
             <!-- Methods Section (hidden by enums) -->
-            <StackPanel Grid.Row="3" x:Name="MethodsSection">
+            <StackPanel Grid.Row="4" x:Name="MethodsSection">
                 <StackPanel x:Name="MethodsPanel" Margin="8,6">
                     <!-- Methods will be added dynamically in code-behind -->
                 </StackPanel>
             </StackPanel>
 
-            <StackPanel Grid.Row="4" x:Name="EnumMembersSection" Visibility="Collapsed">
+            <StackPanel Grid.Row="5" x:Name="EnumMembersSection" Visibility="Collapsed">
                 <StackPanel x:Name="EnumMembersPanel" Margin="8,6">
                     <!-- Enum members will be added dynamically in code-behind -->
                 </StackPanel>
