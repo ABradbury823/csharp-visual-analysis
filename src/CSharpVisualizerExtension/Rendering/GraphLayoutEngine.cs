@@ -5,12 +5,14 @@ using System.Linq;
 namespace CSharpVisualizerExtension.Rendering
 {
     /// <summary>
-    /// Assigns grid positions to types using a layered graph layout approach.
+    /// Assigns grid positions to types using a layered graph layout approach with component clustering.
     /// Hierarchy edges (inheritance/implementation) flow top-down;
     /// dependency edges keep related nodes close horizontally.
     /// </summary>
     public static class GraphLayoutEngine
     {
+        private const int MaxColumnsPreferred = 6;
+
         /// <summary>
         /// Computes (row, column) positions for every type based on relationships.
         /// </summary>
@@ -20,12 +22,10 @@ namespace CSharpVisualizerExtension.Rendering
         {
             var typeNames = new HashSet<string>(allTypes.Select(t => t.FullyQualifiedName));
 
-            // Build adjacency: parent → children (hierarchy edges)
+            // Build adjacency graphs
             var hierarchyChildren = new Dictionary<string, List<string>>();
             var hierarchyParents = new Dictionary<string, List<string>>();
-
-            // Build adjacency: dependency/association edges (bidirectional for proximity)
-            var dependencyNeighbors = new Dictionary<string, List<string>>();
+            var dependencyNeighbors = new Dictionary<string, HashSet<string>>();
 
             foreach (string name in typeNames)
             {
@@ -43,7 +43,6 @@ namespace CSharpVisualizerExtension.Rendering
 
                 if (rel.Type == RelationshipType.Inheritance || rel.Type == RelationshipType.Implementation)
                 {
-                    // Target is the base/interface, Source is the derived/implementor
                     hierarchyChildren[rel.Target].Add(rel.Source);
                     hierarchyParents[rel.Source].Add(rel.Target);
                 }
@@ -54,40 +53,174 @@ namespace CSharpVisualizerExtension.Rendering
                 }
             }
 
-            // --- Layer Assignment via longest-path from roots ---
-            var layers = AssignLayers(typeNames, hierarchyChildren, hierarchyParents);
+            // Partition into components based on hierarchy + strong dependencies
+            var components = FindComponents(typeNames, hierarchyChildren, hierarchyParents, dependencyNeighbors);
 
-            // --- Order nodes within each layer to reduce crossings ---
-            var orderedLayers = OrderWithinLayers(layers, hierarchyChildren, dependencyNeighbors);
+            // Lay out each component independently, then pack them into the grid
+            return PackComponents(components, hierarchyChildren, hierarchyParents, dependencyNeighbors);
+        }
 
-            // --- Build final positions ---
-            var positions = new Dictionary<string, GridPosition>();
-            for (int row = 0; row < orderedLayers.Count; row++)
+        /// <summary>
+        /// Finds connected components considering both hierarchy and dependency edges.
+        /// </summary>
+        private static List<List<string>> FindComponents(
+            HashSet<string> typeNames,
+            Dictionary<string, List<string>> hierarchyChildren,
+            Dictionary<string, List<string>> hierarchyParents,
+            Dictionary<string, HashSet<string>> dependencyNeighbors)
+        {
+            var visited = new HashSet<string>();
+            var components = new List<List<string>>();
+
+            foreach (string typeName in typeNames)
             {
-                for (int col = 0; col < orderedLayers[row].Count; col++)
+                if (visited.Contains(typeName))
                 {
-                    positions[orderedLayers[row][col]] = new GridPosition { Row = row, Column = col };
+                    continue;
                 }
+
+                var component = new List<string>();
+                var queue = new Queue<string>();
+                queue.Enqueue(typeName);
+                visited.Add(typeName);
+
+                while (queue.Count > 0)
+                {
+                    string current = queue.Dequeue();
+                    component.Add(current);
+
+                    // Traverse hierarchy edges
+                    foreach (string child in hierarchyChildren[current])
+                    {
+                        if (!visited.Contains(child))
+                        {
+                            visited.Add(child);
+                            queue.Enqueue(child);
+                        }
+                    }
+
+                    foreach (string parent in hierarchyParents[current])
+                    {
+                        if (!visited.Contains(parent))
+                        {
+                            visited.Add(parent);
+                            queue.Enqueue(parent);
+                        }
+                    }
+
+                    // Traverse strong dependency edges (bidirectional)
+                    foreach (string neighbor in dependencyNeighbors[current])
+                    {
+                        if (!visited.Contains(neighbor))
+                        {
+                            visited.Add(neighbor);
+                            queue.Enqueue(neighbor);
+                        }
+                    }
+                }
+
+                components.Add(component);
+            }
+
+            // Sort components by size descending (place larger components first)
+            components.Sort((a, b) => b.Count.CompareTo(a.Count));
+
+            return components;
+        }
+
+        /// <summary>
+        /// Lays out each component and packs them into a multi-row grid.
+        /// </summary>
+        private static Dictionary<string, GridPosition> PackComponents(
+            List<List<string>> components,
+            Dictionary<string, List<string>> hierarchyChildren,
+            Dictionary<string, List<string>> hierarchyParents,
+            Dictionary<string, HashSet<string>> dependencyNeighbors)
+        {
+            var componentLayouts = new List<ComponentLayout>();
+
+            foreach (var component in components)
+            {
+                var componentSet = new HashSet<string>(component);
+                var layers = AssignLayers(componentSet, hierarchyChildren, hierarchyParents);
+                var orderedLayers = OrderWithinLayers(layers, hierarchyChildren, dependencyNeighbors);
+
+                int width = orderedLayers.Count > 0 ? orderedLayers.Max(layer => layer.Count) : 0;
+                int height = orderedLayers.Count;
+
+                componentLayouts.Add(new ComponentLayout
+                {
+                    Layers = orderedLayers,
+                    Width = width,
+                    Height = height
+                });
+            }
+
+            // Pack components into rows with max width constraint
+            return PackComponentsIntoGrid(componentLayouts, MaxColumnsPreferred);
+        }
+
+        /// <summary>
+        /// Packs component layouts into a multi-row grid respecting max width.
+        /// </summary>
+        private static Dictionary<string, GridPosition> PackComponentsIntoGrid(
+            List<ComponentLayout> componentLayouts,
+            int maxColumns)
+        {
+            var positions = new Dictionary<string, GridPosition>();
+            int currentRowOffset = 0;
+            int currentColOffset = 0;
+            int currentRowMaxHeight = 0;
+
+            foreach (var layout in componentLayouts)
+            {
+                // Check if this component fits in the current row
+                if (currentColOffset > 0 && currentColOffset + layout.Width > maxColumns)
+                {
+                    // Move to next row
+                    currentRowOffset += currentRowMaxHeight;
+                    currentColOffset = 0;
+                    currentRowMaxHeight = 0;
+                }
+
+                // Place component
+                for (int layerIdx = 0; layerIdx < layout.Layers.Count; layerIdx++)
+                {
+                    for (int nodeIdx = 0; nodeIdx < layout.Layers[layerIdx].Count; nodeIdx++)
+                    {
+                        string typeName = layout.Layers[layerIdx][nodeIdx];
+                        int row = currentRowOffset + layerIdx;
+                        int col = currentColOffset + nodeIdx;
+                        positions[typeName] = new GridPosition { Row = row, Column = col };
+                    }
+                }
+
+                currentColOffset += layout.Width;
+                currentRowMaxHeight = Math.Max(currentRowMaxHeight, layout.Height);
             }
 
             return positions;
         }
 
         /// <summary>
-        /// Assigns each type to a layer (row). Roots (no parents) go to layer 0.
+        /// Assigns each type to a layer (row) within a component. Roots go to layer 0.
         /// Each child is placed at max(parent layers) + 1.
         /// </summary>
         private static List<List<string>> AssignLayers(
-            HashSet<string> typeNames,
+            HashSet<string> component,
             Dictionary<string, List<string>> hierarchyChildren,
             Dictionary<string, List<string>> hierarchyParents)
         {
             var depth = new Dictionary<string, int>();
 
-            // BFS from roots
-            var roots = typeNames.Where(t => hierarchyParents[t].Count == 0).ToList();
+            // Find roots within this component
+            var roots = component.Where(t => hierarchyParents[t].All(p => !component.Contains(p))).ToList();
 
-            // Assign depth 0 to roots, then propagate
+            if (roots.Count == 0)
+            {
+                roots = component.ToList();
+            }
+
             var queue = new Queue<string>(roots);
             foreach (string root in roots)
             {
@@ -99,6 +232,11 @@ namespace CSharpVisualizerExtension.Rendering
                 string current = queue.Dequeue();
                 foreach (string child in hierarchyChildren[current])
                 {
+                    if (!component.Contains(child))
+                    {
+                        continue;
+                    }
+
                     int newDepth = depth[current] + 1;
                     if (!depth.ContainsKey(child) || newDepth > depth[child])
                     {
@@ -108,8 +246,8 @@ namespace CSharpVisualizerExtension.Rendering
                 }
             }
 
-            // Any disconnected nodes not yet assigned get depth 0
-            foreach (string name in typeNames)
+            // Any disconnected nodes get depth 0
+            foreach (string name in component)
             {
                 if (!depth.ContainsKey(name))
                 {
@@ -130,13 +268,17 @@ namespace CSharpVisualizerExtension.Rendering
 
         /// <summary>
         /// Orders nodes within each layer using barycenter heuristic to reduce edge crossings.
-        /// Nodes are sorted by the average column position of their connected nodes in adjacent layers.
         /// </summary>
         private static List<List<string>> OrderWithinLayers(
             List<List<string>> layers,
             Dictionary<string, List<string>> hierarchyChildren,
-            Dictionary<string, List<string>> dependencyNeighbors)
+            Dictionary<string, HashSet<string>> dependencyNeighbors)
         {
+            if (layers.Count == 0)
+            {
+                return layers;
+            }
+
             // Build position lookup
             var position = new Dictionary<string, int>();
             for (int i = 0; i < layers.Count; i++)
@@ -147,17 +289,17 @@ namespace CSharpVisualizerExtension.Rendering
                 }
             }
 
-            // Sweep down then up a few times (2 iterations is usually sufficient)
+            // Sweep down then up (2 iterations)
             for (int iteration = 0; iteration < 2; iteration++)
             {
-                // Down sweep: order layer[i] based on parents in layer[i-1]
+                // Down sweep
                 for (int i = 1; i < layers.Count; i++)
                 {
                     layers[i] = SortLayerByBarycenter(layers[i], position, hierarchyChildren, dependencyNeighbors, isParentLookup: true);
                     UpdatePositions(layers[i], position);
                 }
 
-                // Up sweep: order layer[i] based on children in layer[i+1]
+                // Up sweep
                 for (int i = layers.Count - 2; i >= 0; i--)
                 {
                     layers[i] = SortLayerByBarycenter(layers[i], position, hierarchyChildren, dependencyNeighbors, isParentLookup: false);
@@ -172,19 +314,17 @@ namespace CSharpVisualizerExtension.Rendering
             List<string> layer,
             Dictionary<string, int> position,
             Dictionary<string, List<string>> hierarchyChildren,
-            Dictionary<string, List<string>> dependencyNeighbors,
+            Dictionary<string, HashSet<string>> dependencyNeighbors,
             bool isParentLookup)
         {
             var barycenters = new Dictionary<string, double>();
 
             foreach (string node in layer)
             {
-                // Collect connected nodes in adjacent layers
                 var connected = new List<string>();
 
                 if (isParentLookup)
                 {
-                    // Look at nodes that have this node as a child (i.e., parents)
                     foreach (var kvp in hierarchyChildren)
                     {
                         if (kvp.Value.Contains(node))
@@ -205,12 +345,11 @@ namespace CSharpVisualizerExtension.Rendering
                     barycenters[node] = connected
                         .Where(c => position.ContainsKey(c))
                         .Select(c => (double)position[c])
-                        .DefaultIfEmpty(0)
+                        .DefaultIfEmpty(position.ContainsKey(node) ? position[node] : 0)
                         .Average();
                 }
                 else
                 {
-                    // Keep original position for disconnected nodes
                     barycenters[node] = position.ContainsKey(node) ? position[node] : 0;
                 }
             }
@@ -226,10 +365,17 @@ namespace CSharpVisualizerExtension.Rendering
             }
         }
 
-        public readonly struct GridPosition
+        public struct GridPosition
         {
-            public int Row { get; init; }
-            public int Column { get; init; }
+            public int Row { get; set; }
+            public int Column { get; set; }
+        }
+
+        private struct ComponentLayout
+        {
+            public List<List<string>> Layers { get; set; }
+            public int Width { get; set; }
+            public int Height { get; set; }
         }
     }
 }
