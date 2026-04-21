@@ -134,7 +134,7 @@ namespace CSharpVisualizerExtension.Rendering
 
             // Use center points for non-diagonal connections
 
-            // top-botom connection if vertical offset is greater than horizontal
+            // top-bottom connection if vertical offset is greater than horizontal
             if (absDeltaY >= absDeltaX)
             {
                 var isSourceAbove = sourceCenterY < targetCenterY;

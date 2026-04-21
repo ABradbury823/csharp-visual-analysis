@@ -56,8 +56,6 @@ namespace CSharpVisualizerExtension.Controls
             InitializeComponent();
         }
 
-        // TODO: does not currently display properties, but could be added in the future by adding a new section for properties and rendering them similarly to fields and methods
-
         /// <summary>
         /// Updates the UI to display the specified type data, determining the appropriate UML element kind (class, interface, struct, or enum)
         /// based on the runtime type of the provided data and configuring the display accordingly.
@@ -236,7 +234,7 @@ namespace CSharpVisualizerExtension.Controls
                     modifiers = $" {{{modifiers}}}";
                 }
                 var defaultValue = string.IsNullOrEmpty(field.DefaultValue) ? "" : $" = {field.DefaultValue}";
-                var displayText = $"{visibility} {field.Name} : {field.Type}{defaultValue} {modifiers}";
+                var displayText = $"{visibility} {field.Name} : {field.Type}{defaultValue}{modifiers}";
 
                 var textBlock = CreateMemberText(displayText, field.IsStatic);
                 FieldsPanel.Children.Add(textBlock);
@@ -247,7 +245,7 @@ namespace CSharpVisualizerExtension.Controls
         /// Returns a comma-separated list of modifiers that apply to the specified field.
         /// </summary>
         /// <param name="field">The field for which to retrieve the applicable modifiers.</param>
-        /// <returns>A comma-separated string containing the modifiers for the field, such as "static", "readonly", or "const".
+        /// <returns>A comma-separated string containing the modifiers for the field, such as "readonly" or "const".
         /// Returns an empty string if the field has no modifiers.</returns>
         private string GetFieldModifiers(FieldData field)
         {

@@ -119,6 +119,21 @@ public class RelationshipResolver : IRelationshipResolver
             allAncestors[type] = GetAllAncestors(type, baseClasses);
         }
 
+        // Precompute relationship lookup for O(1) existence checks
+        var relationshipLookup = new Dictionary<RelationshipGroup, RelationshipType>();
+
+        foreach (var rel in relationships)
+        {
+            if (rel.Type != RelationshipType.Inheritance && rel.Type != RelationshipType.Implementation)
+            {
+                var key = new RelationshipGroup(rel.Source, rel.Target, rel.Type);
+                if (!relationshipLookup.ContainsKey(key))
+                {
+                    relationshipLookup[key] = rel.Type;
+                }
+            }
+        }
+
         // Filter out redundant dependency/association relationships
         var filtered = new List<RelationshipData>();
 
@@ -139,13 +154,8 @@ public class RelationshipResolver : IRelationshipResolver
             {
                 foreach (var ancestor in ancestors)
                 {
-                    // Check if ancestor -> same target with same or compatible type
-                    bool ancestorHasSameRelationship = relationships.Any(r =>
-                        r.Source == ancestor &&
-                        r.Target == rel.Target &&
-                        IsCompatibleRelationshipType(r.Type, rel.Type));
-
-                    if (ancestorHasSameRelationship)
+                    var key = new RelationshipGroup(ancestor, rel.Target, rel.Type);
+                    if (relationshipLookup.ContainsKey(key))
                     {
                         isRedundant = true;
                         break;
@@ -200,25 +210,50 @@ public class RelationshipResolver : IRelationshipResolver
     }
 
     /// <summary>
-    /// Determines if two relationship types are compatible for redundancy filtering.
-    /// Structural relationships (Association, Aggregation, Composition) are treated as interchangeable.
+    /// Groups relationship types into compatible categories for redundancy filtering.
+    /// Structural relationships (Association, Aggregation, Composition, Dependency) are treated as interchangeable.
     /// </summary>
-    private static bool IsCompatibleRelationshipType(RelationshipType type1, RelationshipType type2)
+    private static RelationshipTypeGroup GetRelationshipTypeGroup(RelationshipType type)
     {
-        if (type1 == type2)
+        switch (type)
         {
-            return true;
+            case RelationshipType.Association:
+            case RelationshipType.Aggregation:
+            case RelationshipType.Composition:
+            case RelationshipType.Dependency:
+                return RelationshipTypeGroup.Structural;
+            default:
+                return RelationshipTypeGroup.Other;
         }
+    }
 
-        // Treat all structural relationships as equivalent for filtering purposes
-        var structuralTypes = new[]
+    /// <summary>
+    /// Defines groups of relationship types that are treated as compatible for redundancy filtering.
+    /// </summary>
+    private enum RelationshipTypeGroup
+    {
+        /// <summary>
+        /// Structural relationships: Association, Aggregation, Composition, Dependency.
+        /// These are treated as interchangeable when determining redundancy.
+        /// </summary>
+        Structural,
+
+        /// <summary>
+        /// Other relationship types (e.g., Inheritance, Implementation).
+        /// </summary>
+        Other
+    }
+
+    private struct RelationshipGroup
+    {
+        public string Source { get; }
+        public string Target { get; }
+        public RelationshipTypeGroup TypeGroup { get; }
+        public RelationshipGroup(string source, string target, RelationshipType type)
         {
-            RelationshipType.Association,
-            RelationshipType.Aggregation,
-            RelationshipType.Composition,
-            RelationshipType.Dependency
-        };
-
-        return structuralTypes.Contains(type1) && structuralTypes.Contains(type2);
+            Source = source;
+            Target = target;
+            TypeGroup = GetRelationshipTypeGroup(type);
+        }
     }
 }
