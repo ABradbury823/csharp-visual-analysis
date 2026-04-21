@@ -22,8 +22,8 @@
                 BorderThickness="0,0,0,1" 
                 BorderBrush="{DynamicResource {x:Static vsshell:VsBrushes.PanelBorderKey}}" >
             <StackPanel Orientation="Horizontal">
-                <Button Content="Analyze Project"
-                    Click="AnalyzeButton_Click"/>
+                <Button Content="Generate Class Diagram"
+                    Click="GenerateButton_Click"/>
             </StackPanel>
         </Border>
 
