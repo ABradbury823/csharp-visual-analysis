@@ -27,14 +27,14 @@ namespace CSharpVisualizerExtension.Rendering
             var hierarchyParents = new Dictionary<string, List<string>>();
             var dependencyNeighbors = new Dictionary<string, HashSet<string>>();
 
-            foreach (string name in typeNames)
+            foreach (var name in typeNames)
             {
                 hierarchyChildren[name] = [];
                 hierarchyParents[name] = [];
                 dependencyNeighbors[name] = [];
             }
 
-            foreach (RelationshipData rel in relationships)
+            foreach (var rel in relationships)
             {
                 if (!typeNames.Contains(rel.Source) || !typeNames.Contains(rel.Target))
                 {
@@ -72,7 +72,7 @@ namespace CSharpVisualizerExtension.Rendering
             var visited = new HashSet<string>();
             var components = new List<List<string>>();
 
-            foreach (string typeName in typeNames)
+            foreach (var typeName in typeNames)
             {
                 if (visited.Contains(typeName))
                 {
@@ -86,11 +86,11 @@ namespace CSharpVisualizerExtension.Rendering
 
                 while (queue.Count > 0)
                 {
-                    string current = queue.Dequeue();
+                    var current = queue.Dequeue();
                     component.Add(current);
 
                     // Traverse hierarchy edges
-                    foreach (string child in hierarchyChildren[current])
+                    foreach (var child in hierarchyChildren[current])
                     {
                         if (!visited.Contains(child))
                         {
@@ -99,7 +99,7 @@ namespace CSharpVisualizerExtension.Rendering
                         }
                     }
 
-                    foreach (string parent in hierarchyParents[current])
+                    foreach (var parent in hierarchyParents[current])
                     {
                         if (!visited.Contains(parent))
                         {
@@ -109,7 +109,7 @@ namespace CSharpVisualizerExtension.Rendering
                     }
 
                     // Traverse strong dependency edges (bidirectional)
-                    foreach (string neighbor in dependencyNeighbors[current])
+                    foreach (var neighbor in dependencyNeighbors[current])
                     {
                         if (!visited.Contains(neighbor))
                         {
@@ -145,8 +145,10 @@ namespace CSharpVisualizerExtension.Rendering
                 var layers = AssignLayers(componentSet, hierarchyChildren, hierarchyParents);
                 var orderedLayers = OrderWithinLayers(layers, hierarchyChildren, dependencyNeighbors);
 
-                int width = orderedLayers.Count > 0 ? orderedLayers.Max(layer => layer.Count) : 0;
-                int height = orderedLayers.Count;
+                orderedLayers = AdjustVerticalPositions(orderedLayers, hierarchyChildren, hierarchyParents, dependencyNeighbors, componentSet);
+
+                var width = orderedLayers.Count > 0 ? orderedLayers.Max(layer => layer.Count) : 0;
+                var height = orderedLayers.Count;
 
                 componentLayouts.Add(new ComponentLayout
                 {
@@ -161,6 +163,87 @@ namespace CSharpVisualizerExtension.Rendering
         }
 
         /// <summary>
+        /// Adjusts vertical positions of nodes with dependency edges to be closer to their dependencies
+        /// when there is available vertical space (no hierarchy constraint violated).
+        /// </summary>
+        private static List<List<string>> AdjustVerticalPositions(
+            List<List<string>> layers,
+            Dictionary<string, List<string>> hierarchyChildren,
+            Dictionary<string, List<string>> hierarchyParents,
+            Dictionary<string, HashSet<string>> dependencyNeighbors,
+            HashSet<string> componentNodes)
+        {
+            // Build a map of node -> current layer
+            var nodeLayer = new Dictionary<string, int>();
+            for (var i = 0; i < layers.Count; i++)
+            {
+                foreach (var node in layers[i])
+                {
+                    nodeLayer[node] = i;
+                }
+            }
+
+            // Calculate constraints for each node (min/max layer based on hierarchy)
+            var minLayer = new Dictionary<string, int>();
+            var maxLayer = new Dictionary<string, int>();
+
+            foreach (var node in componentNodes)
+            {
+                // Min layer = max(parent layers) + 1, or 0 if no parents
+                var parents = hierarchyParents[node].Where(componentNodes.Contains).ToList();
+                minLayer[node] = parents.Any() ? parents.Max(p => nodeLayer[p]) + 1 : 0;
+
+                // Max layer = min(child layers) - 1, or last layer if no children
+                var children = hierarchyChildren[node].Where(componentNodes.Contains).ToList();
+                maxLayer[node] = children.Any() ? children.Min(c => nodeLayer[c]) - 1 : layers.Count - 1;
+            }
+
+            // For each node with dependencies, try to move it closer to dependency neighbors
+            bool changed;
+            var iterations = 0;
+            const int MaxIterations = 5;
+
+            do
+            {
+                changed = false;
+                iterations++;
+
+                foreach (var node in componentNodes)
+                {
+                    var neighbors = dependencyNeighbors[node].Where(componentNodes.Contains).ToList();
+                    if (neighbors.Count == 0)
+                    {
+                        continue;
+                    }
+
+                    var currentLayer = nodeLayer[node];
+
+                    // Calculate ideal layer (average of dependency neighbors)
+                    var avgNeighborLayer = neighbors.Select(n => nodeLayer[n]).Average();
+                    var idealLayer = (int)Math.Round(avgNeighborLayer);
+
+                    // Clamp to constraints
+                    var targetLayer = Math.Max(minLayer[node], Math.Min(maxLayer[node], idealLayer));
+
+                    if (targetLayer != currentLayer)
+                    {
+                        // Move node to target layer
+                        layers[currentLayer].Remove(node);
+                        layers[targetLayer].Add(node);
+                        nodeLayer[node] = targetLayer;
+                        changed = true;
+                    }
+                }
+            }
+            while (changed && iterations < MaxIterations);
+
+            // Remove empty layers
+            layers = layers.Where(layer => layer.Count > 0).ToList();
+
+            return layers;
+        }
+
+        /// <summary>
         /// Packs component layouts into a multi-row grid respecting max width.
         /// </summary>
         private static Dictionary<string, GridPosition> PackComponentsIntoGrid(
@@ -168,9 +251,9 @@ namespace CSharpVisualizerExtension.Rendering
             int maxColumns)
         {
             var positions = new Dictionary<string, GridPosition>();
-            int currentRowOffset = 0;
-            int currentColOffset = 0;
-            int currentRowMaxHeight = 0;
+            var currentRowOffset = 0;
+            var currentColOffset = 0;
+            var currentRowMaxHeight = 0;
 
             foreach (var layout in componentLayouts)
             {
@@ -184,13 +267,13 @@ namespace CSharpVisualizerExtension.Rendering
                 }
 
                 // Place component
-                for (int layerIdx = 0; layerIdx < layout.Layers.Count; layerIdx++)
+                for (var layerIdx = 0; layerIdx < layout.Layers.Count; layerIdx++)
                 {
-                    for (int nodeIdx = 0; nodeIdx < layout.Layers[layerIdx].Count; nodeIdx++)
+                    for (var nodeIdx = 0; nodeIdx < layout.Layers[layerIdx].Count; nodeIdx++)
                     {
-                        string typeName = layout.Layers[layerIdx][nodeIdx];
-                        int row = currentRowOffset + layerIdx;
-                        int col = currentColOffset + nodeIdx;
+                        var typeName = layout.Layers[layerIdx][nodeIdx];
+                        var row = currentRowOffset + layerIdx;
+                        var col = currentColOffset + nodeIdx;
                         positions[typeName] = new GridPosition { Row = row, Column = col };
                     }
                 }
@@ -229,15 +312,15 @@ namespace CSharpVisualizerExtension.Rendering
 
             while (queue.Count > 0)
             {
-                string current = queue.Dequeue();
-                foreach (string child in hierarchyChildren[current])
+                var current = queue.Dequeue();
+                foreach (var child in hierarchyChildren[current])
                 {
                     if (!component.Contains(child))
                     {
                         continue;
                     }
 
-                    int newDepth = depth[current] + 1;
+                    var newDepth = depth[current] + 1;
                     if (!depth.ContainsKey(child) || newDepth > depth[child])
                     {
                         depth[child] = newDepth;
@@ -247,7 +330,7 @@ namespace CSharpVisualizerExtension.Rendering
             }
 
             // Any disconnected nodes get depth 0
-            foreach (string name in component)
+            foreach (var name in component)
             {
                 if (!depth.ContainsKey(name))
                 {
@@ -256,9 +339,9 @@ namespace CSharpVisualizerExtension.Rendering
             }
 
             // Group by layer
-            int maxDepth = depth.Values.DefaultIfEmpty(0).Max();
+            var maxDepth = depth.Values.DefaultIfEmpty(0).Max();
             var layers = new List<List<string>>();
-            for (int i = 0; i <= maxDepth; i++)
+            for (var i = 0; i <= maxDepth; i++)
             {
                 layers.Add(depth.Where(kv => kv.Value == i).Select(kv => kv.Key).ToList());
             }
@@ -290,17 +373,17 @@ namespace CSharpVisualizerExtension.Rendering
             }
 
             // Sweep down then up (2 iterations)
-            for (int iteration = 0; iteration < 2; iteration++)
+            for (var iteration = 0; iteration < 2; iteration++)
             {
                 // Down sweep
-                for (int i = 1; i < layers.Count; i++)
+                for (var i = 1; i < layers.Count; i++)
                 {
                     layers[i] = SortLayerByBarycenter(layers[i], position, hierarchyChildren, dependencyNeighbors, isParentLookup: true);
                     UpdatePositions(layers[i], position);
                 }
 
                 // Up sweep
-                for (int i = layers.Count - 2; i >= 0; i--)
+                for (var i = layers.Count - 2; i >= 0; i--)
                 {
                     layers[i] = SortLayerByBarycenter(layers[i], position, hierarchyChildren, dependencyNeighbors, isParentLookup: false);
                     UpdatePositions(layers[i], position);
@@ -319,7 +402,7 @@ namespace CSharpVisualizerExtension.Rendering
         {
             var barycenters = new Dictionary<string, double>();
 
-            foreach (string node in layer)
+            foreach (var node in layer)
             {
                 var connected = new List<string>();
 
