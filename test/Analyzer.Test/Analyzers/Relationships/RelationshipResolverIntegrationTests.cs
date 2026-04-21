@@ -234,4 +234,63 @@ public class RelationshipResolverIntegrationTests
             r.Target == "App.DependencyType" &&
             r.Type == RelationshipType.Dependency);
     }
+
+    [Fact]
+    public void ResolveRelationships_ShouldFilterOutRelationships_WhenBaseAndDerivedHaveSameMemberTypeReference()
+    {
+        // Arrange
+        var result = new AnalysisResult
+        {
+            Classes =
+            [
+                new ClassData
+                {
+                    Name = "BaseClass",
+                    Namespace = "App",
+                    Fields =
+                    [
+                        new FieldData
+                        {
+                            Name = "_dep",
+                            Type = "DependencyType"
+                        }
+                    ]
+                },
+                new ClassData
+                {
+                    Name = "DerivedClass",
+                    Namespace = "App",
+                    BaseTypes = ["BaseClass"],
+                    Fields =
+                    [
+                        new FieldData
+                        {
+                            Name = "_dep",
+                            Type = "DependencyType"
+                        }
+                    ]
+                },
+                new ClassData
+                {
+                    Name = "DependencyType",
+                    Namespace = "App"
+                }
+            ]
+        };
+        var resolver = new RelationshipResolver(new TypeNameResolver());
+
+        // Act
+        var relationships = resolver.ResolveRelationships(result);
+
+        // Assert
+        relationships.Count.ShouldBe(2);
+        relationships.ShouldContain(r =>
+            r.Source == "App.BaseClass" &&
+            r.Target == "App.DependencyType" &&
+            r.Type == RelationshipType.Dependency);
+        relationships.ShouldContain(r =>
+            r.Source == "App.DerivedClass" &&
+            r.Target == "App.BaseClass" &&
+            r.Type == RelationshipType.Inheritance);
+    }
 }
