@@ -20,7 +20,11 @@ namespace CSharpVisualizerExtension.Controls
         Top,
         Bottom,
         Left,
-        Right
+        Right,
+        TopLeft,
+        TopRight,
+        BottomLeft,
+        BottomRight
     }
 
     /// <summary>
@@ -94,15 +98,22 @@ namespace CSharpVisualizerExtension.Controls
             left += Margin.Left + (border.BorderThickness.Left / 2);
             top += Margin.Top + (border.BorderThickness.Top / 2);
 
-            double centerX = left + (ActualWidth / 2);
-            double centerY = top + (ActualHeight / 2);
+            double width = ActualWidth - border.BorderThickness.Right;
+            double height = ActualHeight - border.BorderThickness.Bottom;
+
+            double centerX = left + (width / 2);
+            double centerY = top + (height / 2);
 
             return side switch
             {
                 ConnectionSide.Top => new Point(centerX, top),
-                ConnectionSide.Bottom => new Point(centerX, top + ActualHeight),
+                ConnectionSide.Bottom => new Point(centerX, top + height),
                 ConnectionSide.Left => new Point(left, centerY),
-                ConnectionSide.Right => new Point(left + ActualWidth, centerY),
+                ConnectionSide.Right => new Point(left + width, centerY),
+                ConnectionSide.TopLeft => new Point(left, top),
+                ConnectionSide.TopRight => new Point(left + width, top),
+                ConnectionSide.BottomLeft => new Point(left, top + height),
+                ConnectionSide.BottomRight => new Point(left + width, top + height),
                 _ => new Point(centerX, centerY) // default to center if unknown side
             };
         }
