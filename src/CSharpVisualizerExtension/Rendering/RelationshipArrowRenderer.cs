@@ -99,7 +99,7 @@ namespace CSharpVisualizerExtension.Rendering
                     // Right side (top-right or bottom-right depending on vertical offset)
                     return new Connection
                     {
-                        SourceSide = deltaY < 0 ? ConnectionSide.TopRight : ConnectionSide.BottomRight,
+                        SourceSide = ConnectionSide.Right,
                         TargetSide = deltaY < 0 ? ConnectionSide.BottomLeft : ConnectionSide.TopLeft
                     };
                 }
@@ -108,7 +108,7 @@ namespace CSharpVisualizerExtension.Rendering
                     // Bottom side (bottom-right or bottom-left depending on horizontal offset)
                     return new Connection
                     {
-                        SourceSide = deltaX > 0 ? ConnectionSide.BottomRight : ConnectionSide.BottomLeft,
+                        SourceSide = ConnectionSide.Bottom,
                         TargetSide = deltaX > 0 ? ConnectionSide.TopLeft : ConnectionSide.TopRight
                     };
                 }
@@ -117,7 +117,7 @@ namespace CSharpVisualizerExtension.Rendering
                     // Left side (bottom-left or top-left depending on vertical offset)
                     return new Connection
                     {
-                        SourceSide = deltaY > 0 ? ConnectionSide.BottomLeft : ConnectionSide.TopLeft,
+                        SourceSide = ConnectionSide.Left,
                         TargetSide = deltaY > 0 ? ConnectionSide.TopRight : ConnectionSide.BottomRight
                     };
                 }
@@ -126,8 +126,8 @@ namespace CSharpVisualizerExtension.Rendering
                     // Top side (top-left or top-right depending on horizontal offset)
                     return new Connection
                     {
-                        SourceSide = deltaX < 0 ? ConnectionSide.TopLeft : ConnectionSide.TopRight,
-                        TargetSide = deltaX < 0 ? ConnectionSide.BottomRight : ConnectionSide.BottomLeft
+                        SourceSide = ConnectionSide.Top,
+                        TargetSide = deltaX < 0 ? ConnectionSide.BottomRight: ConnectionSide.BottomLeft
                     };
                 }
             }
