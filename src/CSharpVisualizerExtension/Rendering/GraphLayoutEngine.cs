@@ -11,7 +11,8 @@ namespace CSharpVisualizerExtension.Rendering
     /// </summary>
     public static class GraphLayoutEngine
     {
-        private const int MaxColumnsPreferred = 6;
+        private const int MaxColumnsPreferred = 4;
+        private const int MaxComponentWidth = 3;
 
         /// <summary>
         /// Computes (row, column) positions for every type based on relationships.
@@ -36,11 +37,6 @@ namespace CSharpVisualizerExtension.Rendering
 
             foreach (var rel in relationships)
             {
-                if (!typeNames.Contains(rel.Source) || !typeNames.Contains(rel.Target))
-                {
-                    continue;
-                }
-
                 if (rel.Type == RelationshipType.Inheritance || rel.Type == RelationshipType.Implementation)
                 {
                     hierarchyChildren[rel.Target].Add(rel.Source);
@@ -53,21 +49,21 @@ namespace CSharpVisualizerExtension.Rendering
                 }
             }
 
-            // Partition into components based on hierarchy + strong dependencies
-            var components = FindComponents(typeNames, hierarchyChildren, hierarchyParents, dependencyNeighbors);
+            var components = FindHierarchyComponents(typeNames, hierarchyChildren, hierarchyParents);
 
-            // Lay out each component independently, then pack them into the grid
+            components = OrderComponentsByDependencies(components, dependencyNeighbors);
+
             return PackComponents(components, hierarchyChildren, hierarchyParents, dependencyNeighbors);
         }
 
         /// <summary>
-        /// Finds connected components considering both hierarchy and dependency edges.
+        /// Finds connected components using ONLY hierarchy edges (inheritance/implementation).
+        /// Each disconnected hierarchy tree becomes its own component.
         /// </summary>
-        private static List<List<string>> FindComponents(
+        private static List<List<string>> FindHierarchyComponents(
             HashSet<string> typeNames,
             Dictionary<string, List<string>> hierarchyChildren,
-            Dictionary<string, List<string>> hierarchyParents,
-            Dictionary<string, HashSet<string>> dependencyNeighbors)
+            Dictionary<string, List<string>> hierarchyParents)
         {
             var visited = new HashSet<string>();
             var components = new List<List<string>>();
@@ -89,7 +85,7 @@ namespace CSharpVisualizerExtension.Rendering
                     var current = queue.Dequeue();
                     component.Add(current);
 
-                    // Traverse hierarchy edges
+                    // Only traverse hierarchy edges (NOT dependencies)
                     foreach (var child in hierarchyChildren[current])
                     {
                         if (!visited.Contains(child))
@@ -107,25 +103,58 @@ namespace CSharpVisualizerExtension.Rendering
                             queue.Enqueue(parent);
                         }
                     }
-
-                    // Traverse strong dependency edges (bidirectional)
-                    foreach (var neighbor in dependencyNeighbors[current])
-                    {
-                        if (!visited.Contains(neighbor))
-                        {
-                            visited.Add(neighbor);
-                            queue.Enqueue(neighbor);
-                        }
-                    }
                 }
 
                 components.Add(component);
             }
 
-            // Sort components by size descending (place larger components first)
-            components.Sort((a, b) => b.Count.CompareTo(a.Count));
-
             return components;
+        }
+
+        /// <summary>
+        /// Orders components to place highly connected components near each other.
+        /// Uses a greedy approach: start with the largest component, then repeatedly
+        /// pick the component with the most dependencies to already-placed components.
+        /// </summary>
+        private static List<List<string>> OrderComponentsByDependencies(
+            List<List<string>> components,
+            Dictionary<string, HashSet<string>> dependencyNeighbors)
+        {
+            if (components.Count <= 1)
+            {
+                return components;
+            }
+
+            var ordered = new List<List<string>>();
+            var remaining = new HashSet<List<string>>(components);
+
+            // Start with the largest component (most types)
+            var first = components.OrderByDescending(c => c.Count).First();
+            ordered.Add(first);
+            remaining.Remove(first);
+
+            // Add components with most connections to already-placed components
+            while (remaining.Count > 0)
+            {
+                var placedTypes = new HashSet<string>(ordered.SelectMany(c => c));
+
+                var next = remaining
+                    .Select(comp => new
+                    {
+                        Component = comp,
+                        ConnectionScore = comp.Sum(type =>
+                            dependencyNeighbors[type].Count(dep => placedTypes.Contains(dep)))
+                    })
+                    .OrderByDescending(x => x.ConnectionScore)
+                    .ThenByDescending(x => x.Component.Count)
+                    .First()
+                    .Component;
+
+                ordered.Add(next);
+                remaining.Remove(next);
+            }
+
+            return ordered;
         }
 
         /// <summary>
@@ -145,10 +174,19 @@ namespace CSharpVisualizerExtension.Rendering
                 var layers = AssignLayers(componentSet, hierarchyChildren, hierarchyParents);
                 var orderedLayers = OrderWithinLayers(layers, hierarchyChildren, dependencyNeighbors);
 
+                // Adjust vertical positions to minimize dependency distances
                 orderedLayers = AdjustVerticalPositions(orderedLayers, hierarchyChildren, hierarchyParents, dependencyNeighbors, componentSet);
 
                 var width = orderedLayers.Count > 0 ? orderedLayers.Max(layer => layer.Count) : 0;
                 var height = orderedLayers.Count;
+
+                // Clamp width to prevent extremely wide single components
+                if (width > MaxComponentWidth)
+                {
+                    orderedLayers = WrapWideComponent(orderedLayers, MaxComponentWidth);
+                    width = MaxComponentWidth;
+                    height = orderedLayers.Count;
+                }
 
                 componentLayouts.Add(new ComponentLayout
                 {
@@ -158,13 +196,40 @@ namespace CSharpVisualizerExtension.Rendering
                 });
             }
 
-            // Pack components into rows with max width constraint
             return PackComponentsIntoGrid(componentLayouts, MaxColumnsPreferred);
         }
 
         /// <summary>
+        /// Wraps a wide component by redistributing nodes across additional rows.
+        /// Maintains layer ordering (top layers stay above bottom layers).
+        /// </summary>
+        private static List<List<string>> WrapWideComponent(List<List<string>> layers, int maxWidth)
+        {
+            var newLayers = new List<List<string>>();
+
+            foreach (var layer in layers)
+            {
+                if (layer.Count <= maxWidth)
+                {
+                    newLayers.Add(layer);
+                }
+                else
+                {
+                    // Split wide layer into multiple rows
+                    for (int i = 0; i < layer.Count; i += maxWidth)
+                    {
+                        var chunk = layer.Skip(i).Take(maxWidth).ToList();
+                        newLayers.Add(chunk);
+                    }
+                }
+            }
+
+            return newLayers;
+        }
+
+        /// <summary>
         /// Adjusts vertical positions of nodes with dependency edges to be closer to their dependencies
-        /// when there is available vertical space (no hierarchy constraint violated).
+        /// when there is available vertical space.
         /// </summary>
         private static List<List<string>> AdjustVerticalPositions(
             List<List<string>> layers,
@@ -173,17 +238,22 @@ namespace CSharpVisualizerExtension.Rendering
             Dictionary<string, HashSet<string>> dependencyNeighbors,
             HashSet<string> componentNodes)
         {
+            if (layers.Count <= 1)
+            {
+                return layers;
+            }
+
             // Build a map of node -> current layer
             var nodeLayer = new Dictionary<string, int>();
-            for (var i = 0; i < layers.Count; i++)
+            for (int i = 0; i < layers.Count; i++)
             {
-                foreach (var node in layers[i])
+                foreach (string node in layers[i])
                 {
                     nodeLayer[node] = i;
                 }
             }
 
-            // Calculate constraints for each node (min/max layer based on hierarchy)
+            // Calculate hierarchy constraints for each node (min/max layer)
             var minLayer = new Dictionary<string, int>();
             var maxLayer = new Dictionary<string, int>();
 
@@ -200,8 +270,8 @@ namespace CSharpVisualizerExtension.Rendering
 
             // For each node with dependencies, try to move it closer to dependency neighbors
             bool changed;
-            var iterations = 0;
-            const int MaxIterations = 5;
+            int iterations = 0;
+            const int MaxIterations = 3;
 
             do
             {
@@ -222,7 +292,7 @@ namespace CSharpVisualizerExtension.Rendering
                     var avgNeighborLayer = neighbors.Select(n => nodeLayer[n]).Average();
                     var idealLayer = (int)Math.Round(avgNeighborLayer);
 
-                    // Clamp to constraints
+                    // Clamp ideal layer within hierarchy constraints
                     var targetLayer = Math.Max(minLayer[node], Math.Min(maxLayer[node], idealLayer));
 
                     if (targetLayer != currentLayer)
@@ -257,10 +327,9 @@ namespace CSharpVisualizerExtension.Rendering
 
             foreach (var layout in componentLayouts)
             {
-                // Check if this component fits in the current row
+                // If the current component doesn't fit in the remaining columns, move to the next row
                 if (currentColOffset > 0 && currentColOffset + layout.Width > maxColumns)
                 {
-                    // Move to next row
                     currentRowOffset += currentRowMaxHeight;
                     currentColOffset = 0;
                     currentRowMaxHeight = 0;
@@ -310,6 +379,7 @@ namespace CSharpVisualizerExtension.Rendering
                 depth[root] = 0;
             }
 
+            // BFS to assign depth based on hierarchy
             while (queue.Count > 0)
             {
                 var current = queue.Dequeue();
@@ -350,7 +420,8 @@ namespace CSharpVisualizerExtension.Rendering
         }
 
         /// <summary>
-        /// Orders nodes within each layer using barycenter heuristic to reduce edge crossings.
+        /// Orders nodes within each layer using barycenter heuristic (center of mass)
+        /// to reduce edge crossings.
         /// </summary>
         private static List<List<string>> OrderWithinLayers(
             List<List<string>> layers,
@@ -372,17 +443,17 @@ namespace CSharpVisualizerExtension.Rendering
                 }
             }
 
-            // Sweep down then up (2 iterations)
+            // Perform refinement sweeps with center of mass calculation
             for (var iteration = 0; iteration < 2; iteration++)
             {
-                // Down sweep
+                // Down sweep (look up to parents)
                 for (var i = 1; i < layers.Count; i++)
                 {
                     layers[i] = SortLayerByBarycenter(layers[i], position, hierarchyChildren, dependencyNeighbors, isParentLookup: true);
                     UpdatePositions(layers[i], position);
                 }
 
-                // Up sweep
+                // Up sweep (look down to children)
                 for (var i = layers.Count - 2; i >= 0; i--)
                 {
                     layers[i] = SortLayerByBarycenter(layers[i], position, hierarchyChildren, dependencyNeighbors, isParentLookup: false);
@@ -393,6 +464,15 @@ namespace CSharpVisualizerExtension.Rendering
             return layers;
         }
 
+        /// <summary>
+        /// Sorts a single layer of nodes based on the average position of their connected neighbors
+        /// </summary>
+        /// <param name="layer">The layer of nodes to sort.</param>
+        /// <param name="position">A dictionary mapping node names to their current positions.</param>
+        /// <param name="hierarchyChildren">A dictionary mapping parent nodes to their child nodes.</param>
+        /// <param name="dependencyNeighbors">A dictionary mapping nodes to their dependency neighbors.</param>
+        /// <param name="isParentLookup">Indicates whether to look up parents or children for barycenter calculation.</param>
+        /// <returns>The sorted list of nodes for the layer.</returns>
         private static List<string> SortLayerByBarycenter(
             List<string> layer,
             Dictionary<string, int> position,
@@ -408,6 +488,7 @@ namespace CSharpVisualizerExtension.Rendering
 
                 if (isParentLookup)
                 {
+                    // Look up parents (nodes in the layer above)
                     foreach (var kvp in hierarchyChildren)
                     {
                         if (kvp.Value.Contains(node))
@@ -418,6 +499,7 @@ namespace CSharpVisualizerExtension.Rendering
                 }
                 else
                 {
+                    // Look up children (nodes in the layer below)
                     connected.AddRange(hierarchyChildren[node]);
                 }
 
