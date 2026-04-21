@@ -42,7 +42,7 @@ namespace CSharpVisualizerExtension.ToolWindows
             "Usage",
             "VSTHRD100:Avoid async void methods",
             Justification = "Event handler method requires void return type. Exceptions are handled in method.")]
-        private async void AnalyzeButton_Click(object sender, RoutedEventArgs e)
+        private async void GenerateButton_Click(object sender, RoutedEventArgs e)
         {
             try
             {
@@ -94,23 +94,40 @@ namespace CSharpVisualizerExtension.ToolWindows
                 return;
             }
 
-            // Collect all type groups in tier order
-            var typeGroups = new List<IReadOnlyList<TypeData>>
+            // Use graph layout to compute positions
+            var typeList = allTypes.ToList();
+            var positions = GraphLayoutEngine.ComputeLayout(typeList, result.Relationships);
+            var typeLookup = typeList.ToDictionary(t => t.FullyQualifiedName);
+
+            // Create and measure all boxes with graph-assigned positions
+            var allBoxes = new List<BoxInfo>();
+            foreach (var kvp in positions)
             {
-                result.Interfaces,
-                result.Classes,
-                result.Structs,
-                result.Enums
-            };
+                if (!typeLookup.TryGetValue(kvp.Key, out TypeData type))
+                {
+                    continue;
+                }
 
-            // Create and measure all boxes first
-            var allBoxes = CreateAndMeasureBoxes(typeGroups);
+                var box = new UmlElementBox
+                {
+                    Margin = UmlBoxMargin,
+                    MinWidth = UmlBoxMinWidth
+                };
+                box.SetElementData(type);
+                box.Measure(AvailableSize);
 
-            // Calculate column widths and row heights
+                allBoxes.Add(new BoxInfo
+                {
+                    Row = kvp.Value.Row,
+                    Column = kvp.Value.Column,
+                    Box = box,
+                    Type = type
+                });
+            }
+
             var columnWidths = CalculateColumnWidths(allBoxes);
             var rowHeights = CalculateRowHeights(allBoxes);
 
-            // Position boxes on the canvas using measured sizes
             PositionBoxes(allBoxes, columnWidths, rowHeights);
 
             // Expand canvas to fit content
@@ -119,7 +136,6 @@ namespace CSharpVisualizerExtension.ToolWindows
             DiagramCanvas.Width = totalWidth;
             DiagramCanvas.Height = totalHeight;
 
-            // Force layout pass so ActualWidth/ActualHeight are available for connection points
             DiagramCanvas.UpdateLayout();
 
             if (bDebugRendering)
@@ -192,7 +208,8 @@ namespace CSharpVisualizerExtension.ToolWindows
         /// </summary>
         private double[] CalculateColumnWidths(List<BoxInfo> allBoxes)
         {
-            var columnWidths = new double[MaxColumnsPerRow];
+            int maxCol = allBoxes.Count > 0 ? allBoxes.Max(b => b.Column) + 1 : 0;
+            var columnWidths = new double[maxCol];
 
             foreach (var boxInfo in allBoxes)
             {

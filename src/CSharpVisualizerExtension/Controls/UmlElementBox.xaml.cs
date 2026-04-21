@@ -20,7 +20,11 @@ namespace CSharpVisualizerExtension.Controls
         Top,
         Bottom,
         Left,
-        Right
+        Right,
+        TopLeft,
+        TopRight,
+        BottomLeft,
+        BottomRight
     }
 
     /// <summary>
@@ -52,8 +56,6 @@ namespace CSharpVisualizerExtension.Controls
             InitializeComponent();
         }
 
-        // TODO: does not currently display properties, but could be added in the future by adding a new section for properties and rendering them similarly to fields and methods
-
         /// <summary>
         /// Updates the UI to display the specified type data, determining the appropriate UML element kind (class, interface, struct, or enum)
         /// based on the runtime type of the provided data and configuring the display accordingly.
@@ -65,13 +67,13 @@ namespace CSharpVisualizerExtension.Controls
             switch (typeData)
             {
                 case ClassData cd:
-                    ConfigureElement(UmlElementKind.Class, cd.Name, fields: cd.Fields, methods: cd.Methods);
+                    ConfigureElement(UmlElementKind.Class, cd.Name, fields: cd.Fields, properties: cd.Properties, methods: cd.Methods);
                     break;
                 case StructData sd:
-                    ConfigureElement(UmlElementKind.Struct, sd.Name, fields: sd.Fields, methods: sd.Methods);
+                    ConfigureElement(UmlElementKind.Struct, sd.Name, fields: sd.Fields, properties: sd.Properties, methods: sd.Methods);
                     break;
                 case InterfaceData id:
-                    ConfigureElement(UmlElementKind.Interface, id.Name, methods: id.Methods);
+                    ConfigureElement(UmlElementKind.Interface, id.Name, properties: id.Properties, methods: id.Methods);
                     break;
                 case EnumData ed:
                     ConfigureElement(UmlElementKind.Enum, ed.Name, enumMembers: ed.Members);
@@ -94,15 +96,22 @@ namespace CSharpVisualizerExtension.Controls
             left += Margin.Left + (border.BorderThickness.Left / 2);
             top += Margin.Top + (border.BorderThickness.Top / 2);
 
-            double centerX = left + (ActualWidth / 2);
-            double centerY = top + (ActualHeight / 2);
+            double width = ActualWidth - border.BorderThickness.Right;
+            double height = ActualHeight - border.BorderThickness.Bottom;
+
+            double centerX = left + (width / 2);
+            double centerY = top + (height / 2);
 
             return side switch
             {
                 ConnectionSide.Top => new Point(centerX, top),
-                ConnectionSide.Bottom => new Point(centerX, top + ActualHeight),
+                ConnectionSide.Bottom => new Point(centerX, top + height),
                 ConnectionSide.Left => new Point(left, centerY),
-                ConnectionSide.Right => new Point(left + ActualWidth, centerY),
+                ConnectionSide.Right => new Point(left + width, centerY),
+                ConnectionSide.TopLeft => new Point(left, top),
+                ConnectionSide.TopRight => new Point(left + width, top),
+                ConnectionSide.BottomLeft => new Point(left, top + height),
+                ConnectionSide.BottomRight => new Point(left + width, top + height),
                 _ => new Point(centerX, centerY) // default to center if unknown side
             };
         }
@@ -112,7 +121,9 @@ namespace CSharpVisualizerExtension.Controls
         /// </summary>
         /// <param name="kind">The kind of UML element to display.</param>
         /// <param name="name">The name of the UML element.</param>
+        /// <param name="typeName">The type name to display for unsupported elements. Should be null for supported kinds.</param>
         /// <param name="fields">A list of <see cref="FieldData"/> objects representing the fields of the UML element.</param>
+        /// <param name="properties">A list of <see cref="PropertyData"/> objects representing the properties of the UML element.</param>
         /// <param name="methods">A list of <see cref="MethodData"/> objects representing the methods of the UML element.</param>
         /// <param name="enumMembers">A list of <see cref="EnumMemberData"/> objects representing the enum members of the UML element.</param>
         /// <remarks>If the UmlElementKind is Unsupported, an &lt;&lt;unsupported&gt;&gt; element is created.</remarks>
@@ -121,6 +132,7 @@ namespace CSharpVisualizerExtension.Controls
             string name,
             string typeName = null,
             List<FieldData> fields = null,
+            List<PropertyData> properties = null,
             List<MethodData> methods = null,
             List<EnumMemberData> enumMembers = null)
         {
@@ -142,6 +154,16 @@ namespace CSharpVisualizerExtension.Controls
             else
             {
                 FieldsSection.Visibility = System.Windows.Visibility.Collapsed;
+            }
+
+            if (properties != null)
+            {
+                PropertiesSection.Visibility = System.Windows.Visibility.Visible;
+                RenderProperties(properties);
+            }
+            else
+            {
+                PropertiesSection.Visibility = System.Windows.Visibility.Collapsed;
             }
 
             if (methods != null)
@@ -172,7 +194,7 @@ namespace CSharpVisualizerExtension.Controls
         /// <param name="kind">The kind of UML element for which to set the stereotype.</param>
         private void SetStereotype(UmlElementKind kind)
         {
-            string stereotype = kind switch
+            var stereotype = kind switch
             {
                 UmlElementKind.Interface => "«interface»",
                 UmlElementKind.Struct => "«struct»",
@@ -205,13 +227,14 @@ namespace CSharpVisualizerExtension.Controls
 
             foreach (var field in fields)
             {
-                string visibility = GetVisibilitySymbol(field.Visibility);
-                string modifiers = GetFieldModifiers(field);
+                var visibility = GetVisibilitySymbol(field.Visibility);
+                var modifiers = GetFieldModifiers(field);
                 if (!string.IsNullOrEmpty(modifiers))
                 {
                     modifiers = $" {{{modifiers}}}";
                 }
-                string displayText = $"{visibility} {field.Name} : {field.Type}{modifiers}";
+                var defaultValue = string.IsNullOrEmpty(field.DefaultValue) ? "" : $" = {field.DefaultValue}";
+                var displayText = $"{visibility} {field.Name} : {field.Type}{defaultValue}{modifiers}";
 
                 var textBlock = CreateMemberText(displayText, field.IsStatic);
                 FieldsPanel.Children.Add(textBlock);
@@ -222,17 +245,68 @@ namespace CSharpVisualizerExtension.Controls
         /// Returns a comma-separated list of modifiers that apply to the specified field.
         /// </summary>
         /// <param name="field">The field for which to retrieve the applicable modifiers.</param>
-        /// <returns>A comma-separated string containing the modifiers for the field, such as "static", "readonly", or "const".
+        /// <returns>A comma-separated string containing the modifiers for the field, such as "readonly" or "const".
         /// Returns an empty string if the field has no modifiers.</returns>
         private string GetFieldModifiers(FieldData field)
         {
             var modifiers = new List<string>();
 
-            if (field.IsStatic) modifiers.Add("static");
             if (field.IsReadOnly) modifiers.Add("readonly");
             if (field.IsConstant) modifiers.Add("const");
 
             return string.Join(", ", modifiers);
+        }
+
+        /// <summary>
+        /// Renders the specified collection of properties in the properties panel, displaying each property's name, visibility,
+        /// accessors, type, and default value (if available).
+        /// </summary>
+        /// <param name="properties">A list of property metadata objects to display. Cannot be null.</param>
+        private void RenderProperties(List<PropertyData> properties)
+        {
+            PropertiesPanel.Children.Clear();
+
+            if (properties.Count == 0)
+            {
+                PropertiesPanel.Children.Add(CreateMemberText("(no properties)", isPlaceholder: true));
+                return;
+            }
+
+            foreach (var property in properties)
+            {
+                var visibility = GetVisibilitySymbol(property.Visibility);
+                var accessors = FormatPropertyAccessors(property.Accessors);
+                // format: + <<accessors>> Name : Type[ = DefaultValue]
+                var displayText = $"{visibility} {accessors} {property.Name} : {property.Type}" +
+                    $"{(string.IsNullOrEmpty(property.DefaultValue) ? "" : $" = {property.DefaultValue}")}";
+                var textBlock = CreateMemberText(displayText, property.IsStatic);
+                PropertiesPanel.Children.Add(textBlock);
+            }
+        }
+
+        /// <summary>
+        /// Formats a list of property accessors into a single string representation suitable for display.
+        /// </summary>
+        /// <param name="accessors">A list of <see cref="AccessorData"/> objects representing the accessors to format. Each object should
+        /// specify the accessor type and visibility.</param>
+        /// <returns>A string representation of the accessors in the format &lt;&lt;[visibility] get [visibility] set ...&gt;&gt;. 
+        /// Returns an empty string if the list is empty.</returns>
+        private string FormatPropertyAccessors(List<AccessorData> accessors)
+        {
+            // format: <<[visibility] get>> <<[visibility] set ...>>
+            var accessorString = string.Join(" ", accessors.Select(a =>
+            {
+                var accessorSymbol = a.Type switch
+                {
+                    AccessorType.Get => "get",
+                    AccessorType.Set => "set",
+                    AccessorType.Init => "init",
+                    _ => "unknown"
+                };
+                var visibility = GetVisibilitySymbol(a.Visibility);
+                return $"<<{visibility} {accessorSymbol}>>";
+            }));
+            return accessorString;
         }
 
         /// <summary>
@@ -253,9 +327,9 @@ namespace CSharpVisualizerExtension.Controls
 
             foreach (var method in methods)
             {
-                string visibility = GetVisibilitySymbol(method.Visibility);
-                string parameters = FormatMethodParameters(method.Parameters);
-                string displayText = $"{visibility} {method.Name}({parameters})" +
+                var visibility = GetVisibilitySymbol(method.Visibility);
+                var parameters = FormatMethodParameters(method.Parameters);
+                var displayText = $"{visibility} {method.Name}({parameters})" +
                     // only show return type if it's not void or unknown
                     $"{(method.ReturnType != null && method.ReturnType != "void" ? $" : {method.ReturnType}" : "")}";
 
@@ -297,8 +371,8 @@ namespace CSharpVisualizerExtension.Controls
 
             foreach (var member in enumMembers)
             {
-                string displayText = member.Name +
-                    (member.Value != null ? $" = {member.Value}" : "");
+                var value = string.IsNullOrEmpty(member.Value) ? "" : $" = {member.Value}";
+                var displayText = member.Name + value;
                 var textBlock = CreateMemberText(displayText);
                 EnumMembersPanel.Children.Add(textBlock);
             }

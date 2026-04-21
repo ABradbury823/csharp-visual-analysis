@@ -85,6 +85,175 @@ public class RelationshipResolver : IRelationshipResolver
                 existingPairs));
         }
 
-        return relationships;
+        return FilterRedundantRelationships(relationships);
+    }
+
+    /// <summary>
+    /// Filters out redundant dependency/association relationships where both a base class 
+    /// and its derived class have the same relationship to a target.
+    /// Keeps only the relationship from the base class (ancestor in the hierarchy).
+    /// </summary>
+    private static List<RelationshipData> FilterRedundantRelationships(
+        List<RelationshipData> relationships)
+    {
+        // Build inheritance hierarchy map: derived -> bases
+        var baseClasses = new Dictionary<string, HashSet<string>>();
+
+        foreach (var rel in relationships)
+        {
+            if (rel.Type == RelationshipType.Inheritance || rel.Type == RelationshipType.Implementation)
+            {
+                if (!baseClasses.TryGetValue(rel.Source, out HashSet<string>? baseSet))
+                {
+                    baseSet = [];
+                    baseClasses[rel.Source] = baseSet;
+                }
+
+                baseSet.Add(rel.Target);
+            }
+        }
+
+        var allAncestors = new Dictionary<string, HashSet<string>>();
+        foreach (var type in baseClasses.Keys)
+        {
+            allAncestors[type] = GetAllAncestors(type, baseClasses);
+        }
+
+        // Precompute relationship lookup for O(1) existence checks
+        var relationshipLookup = new Dictionary<RelationshipGroup, RelationshipType>();
+
+        foreach (var rel in relationships)
+        {
+            if (rel.Type != RelationshipType.Inheritance && rel.Type != RelationshipType.Implementation)
+            {
+                var key = new RelationshipGroup(rel.Source, rel.Target, rel.Type);
+                if (!relationshipLookup.ContainsKey(key))
+                {
+                    relationshipLookup[key] = rel.Type;
+                }
+            }
+        }
+
+        // Filter out redundant dependency/association relationships
+        var filtered = new List<RelationshipData>();
+
+        foreach (var rel in relationships)
+        {
+            // Always keep hierarchy relationships
+            if (rel.Type == RelationshipType.Inheritance || rel.Type == RelationshipType.Implementation)
+            {
+                filtered.Add(rel);
+                continue;
+            }
+
+            // For dependency/association/aggregation/composition:
+            // Check if any ancestor of the source already has this relationship
+            bool isRedundant = false;
+
+            if (allAncestors.TryGetValue(rel.Source, out var ancestors))
+            {
+                foreach (var ancestor in ancestors)
+                {
+                    var key = new RelationshipGroup(ancestor, rel.Target, rel.Type);
+                    if (relationshipLookup.ContainsKey(key))
+                    {
+                        isRedundant = true;
+                        break;
+                    }
+                }
+            }
+
+            if (!isRedundant)
+            {
+                filtered.Add(rel);
+            }
+        }
+
+        return filtered;
+    }
+
+    /// <summary>
+    /// Computes all ancestors (base classes/interfaces) of a type.
+    /// </summary>
+    private static HashSet<string> GetAllAncestors(
+        string type,
+        Dictionary<string, HashSet<string>> baseClasses)
+    {
+        var ancestors = new HashSet<string>();
+        var queue = new Queue<string>();
+
+        if (baseClasses.TryGetValue(type, out var directBases))
+        {
+            foreach (var baseType in directBases)
+            {
+                queue.Enqueue(baseType);
+                ancestors.Add(baseType);
+            }
+        }
+
+        while (queue.Count > 0)
+        {
+            var current = queue.Dequeue();
+            if (baseClasses.TryGetValue(current, out var currentBases))
+            {
+                foreach (var baseType in currentBases)
+                {
+                    if (ancestors.Add(baseType))
+                    {
+                        queue.Enqueue(baseType);
+                    }
+                }
+            }
+        }
+
+        return ancestors;
+    }
+
+    /// <summary>
+    /// Groups relationship types into compatible categories for redundancy filtering.
+    /// Structural relationships (Association, Aggregation, Composition, Dependency) are treated as interchangeable.
+    /// </summary>
+    private static RelationshipTypeGroup GetRelationshipTypeGroup(RelationshipType type)
+    {
+        switch (type)
+        {
+            case RelationshipType.Association:
+            case RelationshipType.Aggregation:
+            case RelationshipType.Composition:
+            case RelationshipType.Dependency:
+                return RelationshipTypeGroup.Structural;
+            default:
+                return RelationshipTypeGroup.Other;
+        }
+    }
+
+    /// <summary>
+    /// Defines groups of relationship types that are treated as compatible for redundancy filtering.
+    /// </summary>
+    private enum RelationshipTypeGroup
+    {
+        /// <summary>
+        /// Structural relationships: Association, Aggregation, Composition, Dependency.
+        /// These are treated as interchangeable when determining redundancy.
+        /// </summary>
+        Structural,
+
+        /// <summary>
+        /// Other relationship types (e.g., Inheritance, Implementation).
+        /// </summary>
+        Other
+    }
+
+    private struct RelationshipGroup
+    {
+        public string Source { get; }
+        public string Target { get; }
+        public RelationshipTypeGroup TypeGroup { get; }
+        public RelationshipGroup(string source, string target, RelationshipType type)
+        {
+            Source = source;
+            Target = target;
+            TypeGroup = GetRelationshipTypeGroup(type);
+        }
     }
 }
