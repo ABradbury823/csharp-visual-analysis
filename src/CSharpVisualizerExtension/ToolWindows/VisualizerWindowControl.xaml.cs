@@ -25,12 +25,6 @@ namespace CSharpVisualizerExtension.ToolWindows
         private const double UmlBoxMinWidth = 250;
         private readonly Thickness UmlBoxMargin = new(10);
 
-#if DEBUG
-        private const bool bDebugRendering = true;
-#else
-        private const bool bDebugRendering = false;
-#endif
-
         public VisualizerWindowControl(IProjectAnalyzerService projectAnalyzerService)
         {
             InitializeComponent();
@@ -138,13 +132,12 @@ namespace CSharpVisualizerExtension.ToolWindows
 
             DiagramCanvas.UpdateLayout();
 
-            if (bDebugRendering)
+#if DEBUG
+            foreach (var box in _elementLookup.Values)
             {
-                foreach (var box in _elementLookup.Values)
-                {
-                    box.DrawDebugConnectionPoints(DiagramCanvas);
-                }
+                box.DrawDebugConnectionPoints(DiagramCanvas);
             }
+#endif
 
             RelationshipArrowRenderer.RenderRelationships(
                 DiagramCanvas,
