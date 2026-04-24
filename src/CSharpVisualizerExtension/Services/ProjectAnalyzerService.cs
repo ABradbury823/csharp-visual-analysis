@@ -1,6 +1,7 @@
 ﻿using Analyzer.Analyzers;
 using Analyzer.Models;
 using System.IO;
+using System.Linq;
 using System.Threading.Tasks;
 
 namespace CSharpVisualizerExtension.Services
@@ -56,7 +57,8 @@ namespace CSharpVisualizerExtension.Services
             }
 
             var projectAnalysisResult = new AnalysisResult();
-            var csFiles = Directory.GetFiles(directoryPath, "*.cs", SearchOption.AllDirectories);
+            var csFiles = Directory.GetFiles(directoryPath, "*.cs", SearchOption.AllDirectories)
+                .Where(f => !f.Contains("\\bin\\") && !f.Contains("\\obj\\"));
 
             foreach (var file in csFiles)
             {
