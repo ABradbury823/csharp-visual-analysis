@@ -2,10 +2,8 @@ name: Create Release Tag
 
 on:
   workflow_dispatch:
+    # checkov:skip=CKV_GHA_7:The input is a choice and not a free-form string, so it does not pose a risk of injection.
     inputs:
-      tag_name:
-        description: "The name of the tag to create (e.g., v1.0.0)."
-        required: true
       release_type:
         description: "The type of release (e.g., major, minor, patch)."
         required: true
@@ -24,10 +22,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
-          ref: ${{ github.ref }}
           fetch-depth: 0
+          persist-credentials: false
 
       - name: Get latest tag and compute next version
         id: version
@@ -47,7 +45,7 @@ jobs:
             MINOR=$(echo "$VERSION" | cut -d. -f2)
             PATCH=$(echo "$VERSION" | cut -d. -f3)
 
-            case "${{ github.event.inputs.release_type }}" in
+            case "$RELEASE_TYPE" in
               major)
                 MAJOR=$((MAJOR + 1))
                 MINOR=0
@@ -67,11 +65,14 @@ jobs:
 
           echo "next_version=$NEXT_VERSION" >> "$GITHUB_OUTPUT"
           echo "tag_name=v${NEXT_VERSION}" >> "$GITHUB_OUTPUT"
+        env:
+          RELEASE_TYPE: ${{ github.event.inputs.release_type }}
 
       - name: Create and push tag
         run: |
-          TAG="${{ steps.version.outputs.tag_name }}"
+          TAG="${TAG_NAME}"
           git tag "$TAG"
           git push origin "$TAG"
           echo "Created and pushed tag: $TAG"
-
+        env:
+          TAG_NAME: ${{ steps.version.outputs.tag_name }}
