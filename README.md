@@ -34,6 +34,7 @@ Follow these steps to run the extension locally for development and testing:
 
 ## Known Issues
 
-- The extension does not currently support targeting specific projects. It analyzes all class files in the opened directory.
+- Certain object types are not supported by the analysis and are currently ignored in the analysis result.
+  - This is most noticeable with `records` that do not have an explicit `class` or `struct` modifier, which is a common syntax for defining data model objects in C# projects.
 - There are cases where duplicate type names (i.e. specific generated files typically found in `\bin` or `\obj` directories) can appear in the analysis result, which will throw an error when generating the class diagram. The extension filters out files in `\bin` and `\obj` directories, but these duplicate cases may occur if the build output directories are changed.
 - Opening a `.slnx` solution file when the visualizer is already open causes the visualizer to display the path name of each project in the _Select Project_ ComboBox instead of the project name.
