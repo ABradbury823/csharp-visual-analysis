@@ -2,6 +2,10 @@ name: Build and Test
 
 on:
   workflow_call:
+    outputs:
+      artifact-id:
+        description: "The ID of the uploaded artifact containing the built VSIX file."
+        value: ${{ jobs.build.outputs.artifact-id }}
 
 permissions: {}
 
@@ -16,7 +20,10 @@ jobs:
     name: Build and Test Solution
     runs-on: windows-latest
     permissions:
+      artifact-metadata: write
       contents: read
+    outputs:
+      artifact-id: ${{ steps.upload-artifact.outputs.artifact-id }}
     steps:
       - name: Checkout code
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
@@ -45,8 +52,8 @@ jobs:
 
       - name: Build C# Visualizer Extension
         run: |
-          msbuild src/CSharpVisualizerExtension/CSharpVisualizerExtension.csproj /p:Configuration=${{ env.CONFIGURATION }} /m
-          msbuild ${{ env.VISUALIZER_EXTENSION_TEST_PROJECT_PATH }} /p:Configuration=${{ env.CONFIGURATION }} /m
+          msbuild src/CSharpVisualizerExtension/CSharpVisualizerExtension.csproj /v:m /p:Configuration=${{ env.CONFIGURATION }} /m
+          msbuild ${{ env.VISUALIZER_EXTENSION_TEST_PROJECT_PATH }} /v:m /p:Configuration=${{ env.CONFIGURATION }} /m
 
       - name: Run Analyzer Tests
         run: >
@@ -67,3 +74,10 @@ jobs:
           --logger "trx;LogFileName=CSharpVisualizerExtensionTests.trx"
           --logger "console;verbosity=normal"
           --results-directory "TestResults/CSharpVisualizerExtension"
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        id: upload-artifact
+        with:
+          name: ${{ github.event.repository.name }}.vsix
+          path: ${{ github.workspace }}/src/CSharpVisualizerExtension/bin/${{ env.CONFIGURATION }}/*.vsix

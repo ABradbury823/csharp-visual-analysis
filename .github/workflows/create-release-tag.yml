@@ -1,0 +1,78 @@
+name: Create Release Tag
+
+on:
+  workflow_dispatch:
+    # checkov:skip=CKV_GHA_7:The input is a choice and not a free-form string, so it does not pose a risk of injection.
+    inputs:
+      release_type:
+        description: "The type of release (e.g., major, minor, patch)."
+        required: true
+        type: choice
+        default: patch
+        options:
+          - major
+          - minor
+          - patch
+
+permissions:
+  contents: write
+
+jobs:
+  create-release-tag:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Get latest tag and compute next version
+        id: version
+        run: |
+          # Fetch all tags
+          git fetch --tags
+
+          # Get the latest semantic version tag, or default to 1.0.0
+          LATEST_TAG=$(git tag --list 'v[0-9]*.[0-9]*.[0-9]*' | sort -V | tail -n 1)
+
+          if [ -z "$LATEST_TAG" ]; then
+            NEXT_VERSION="1.0.0"
+          else
+            # Strip leading 'v' if present
+            VERSION="${LATEST_TAG#v}"
+            MAJOR=$(echo "$VERSION" | cut -d. -f1)
+            MINOR=$(echo "$VERSION" | cut -d. -f2)
+            PATCH=$(echo "$VERSION" | cut -d. -f3)
+
+            case "$RELEASE_TYPE" in
+              major)
+                MAJOR=$((MAJOR + 1))
+                MINOR=0
+                PATCH=0
+                ;;
+              minor)
+                MINOR=$((MINOR + 1))
+                PATCH=0
+                ;;
+              patch)
+                PATCH=$((PATCH + 1))
+                ;;
+            esac
+
+            NEXT_VERSION="${MAJOR}.${MINOR}.${PATCH}"
+          fi
+
+          echo "next_version=$NEXT_VERSION" >> "$GITHUB_OUTPUT"
+          echo "tag_name=v${NEXT_VERSION}" >> "$GITHUB_OUTPUT"
+        env:
+          RELEASE_TYPE: ${{ github.event.inputs.release_type }}
+
+      - name: Create and push tag
+        run: |
+          TAG="${TAG_NAME}"
+          git tag "$TAG"
+          git push origin "$TAG"
+          echo "Created and pushed tag: $TAG"
+        env:
+          TAG_NAME: ${{ steps.version.outputs.tag_name }}
