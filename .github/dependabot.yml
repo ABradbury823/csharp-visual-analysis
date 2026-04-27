@@ -21,6 +21,7 @@ updates:
     directories:
       - "/src/Analyzer"
       - "/test/Analyzer.Test"
+      - "/test/CSharpVisualizerExtension.Test"
     registries:
       - nuget-feed
     schedule:
@@ -35,7 +36,6 @@ updates:
   - package-ecosystem: "dotnet-sdk"
     directories:
       - "/src/CSharpVisualizerExtension"
-      - "/test/CSharpVisualizerExtension.Test"
     schedule:
       interval: "monthly"
     cooldown:
