@@ -32,7 +32,7 @@ namespace CSharpVisualizerExtension.ToolWindows
         protected override void OnInitialized(EventArgs e)
         {
             base.OnInitialized(e);
-
+            
             // Subscribe to solution events to refresh the project list and reset the diagram when solutions are opened or closed
             VS.Events.SolutionEvents.OnAfterOpenSolution += OnSolutionOpened;
             VS.Events.SolutionEvents.OnAfterCloseSolution += OnSolutionClosed;
@@ -71,6 +71,9 @@ namespace CSharpVisualizerExtension.ToolWindows
 
             var projects = await VS.Solutions.GetAllProjectsAsync();
 
+            // Only get C# projects
+            projects = projects.Where(p => p.FullPath.EndsWith(".csproj"));
+
             if (projects == null || projects.Count() == 0)
             {
                 await VS.MessageBox.ShowWarningAsync("There is not a C# project in the solution.",
@@ -87,15 +90,17 @@ namespace CSharpVisualizerExtension.ToolWindows
             {
                 var comboBoxItem = new ComboBoxItem
                 {
-                    Content = project.Name,
+                    Content = project.Text,
                     Tag = project
                 };
                 ProjectComboBox.Items.Add(comboBoxItem);
             }
             ProjectComboBox.SelectedIndex = 0;
             ProjectComboBox.IsEnabled = true;
+            ProjectComboBox.ToolTip = "Select a C# project in the current solution to analyze.";
+
             GenerateButton.IsEnabled = true;
-            GenerateButton.ToolTip = "Click to generate UML diagram for the selected project.";
+            GenerateButton.ToolTip = "Click to generate UML diagram for the selected C# project.";
         }
 
         /// <summary>
@@ -104,16 +109,18 @@ namespace CSharpVisualizerExtension.ToolWindows
         private void ResetWindow()
         {
             DiagramCanvas.Children.Clear();
+            _elementLookup.Clear();
 
             GenerateButton.IsEnabled = false;
-            GenerateButton.ToolTip = "No projects found in solution. Please open a solution with C# projects to enable diagram generation.";
+            GenerateButton.ToolTip = "No C# projects found in solution. Please open a solution with C# projects to enable diagram generation.";
             
             ProjectComboBox.Items.Clear();
             ProjectComboBox.IsEnabled = false;
+            ProjectComboBox.ToolTip = "No C# projects found in solution. Please open a solution with C# projects to select a project for analysis.";
 
             var placeholderComboBoxItem = new ComboBoxItem
             {
-                Content = "No projects found in solution",
+                Content = "No C# projects found in solution",
                 IsEnabled = false
             };
             ProjectComboBox.Items.Add(placeholderComboBoxItem);
@@ -133,10 +140,20 @@ namespace CSharpVisualizerExtension.ToolWindows
             {
                 // extract the project's directory from its full path and analyze it to get all types and relationships for the diagram
                 var selectedProject = (ProjectComboBox.SelectedItem as ComboBoxItem)?.Tag as Project;
+                if (selectedProject == null)
+                {
+                    await VS.MessageBox.ShowErrorAsync("No Project Selected",
+                        "Please select a valid project before generating the diagram.");
+                }
+
                 var projectDirectory = System.IO.Path.GetDirectoryName(selectedProject.FullPath);
                 var analysisResult = await _projectAnalyzerService.AnalyzeDirectoryAsync(projectDirectory);
 
                 RenderAnalysisResult(analysisResult);
+            }
+            catch (System.IO.DirectoryNotFoundException dnex)
+            {
+                await VS.MessageBox.ShowErrorAsync("Invalid Path", dnex.Message);
             }
             catch (System.IO.IOException iex)
             {
