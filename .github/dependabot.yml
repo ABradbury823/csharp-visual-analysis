@@ -18,10 +18,7 @@ updates:
           - "*"
 
   - package-ecosystem: nuget
-    directories:
-      - "/src/Analyzer"
-      - "/test/Analyzer.Test"
-      - "/test/CSharpVisualizerExtension.Test"
+    directory: "/"
     registries:
       - nuget-feed
     schedule:
@@ -30,17 +27,5 @@ updates:
       default-days: 7
     groups:
       NuGet Packages:
-        patterns:
-          - "*"
-
-  - package-ecosystem: "dotnet-sdk"
-    directories:
-      - "/src/CSharpVisualizerExtension"
-    schedule:
-      interval: "monthly"
-    cooldown:
-      default-days: 7
-    groups:
-      .NET SDK:
         patterns:
           - "*"
