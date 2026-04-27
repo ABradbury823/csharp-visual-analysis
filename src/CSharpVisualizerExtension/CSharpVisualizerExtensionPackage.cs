@@ -19,11 +19,6 @@ namespace CSharpVisualizerExtension
     {
         protected override async Task InitializeAsync(CancellationToken cancellationToken, IProgress<ServiceProgressData> progress)
         {
-            // make sure that tooltips are shown even when controls are disabled
-            ToolTipService.ShowOnDisabledProperty.OverrideMetadata(
-                typeof(FrameworkElement),
-                new FrameworkPropertyMetadata(true));
-
             await this.RegisterCommandsAsync();
             this.RegisterToolWindows();
         }
