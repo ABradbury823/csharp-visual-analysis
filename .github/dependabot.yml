@@ -12,6 +12,10 @@ updates:
       interval: "monthly"
     cooldown:
       default-days: 7
+    groups:
+      GitHub Actions:
+        patterns:
+          - "*"
 
   - package-ecosystem: nuget
     directories:
@@ -23,6 +27,10 @@ updates:
       interval: "monthly"
     cooldown:
       default-days: 7
+    groups:
+      NuGet Packages:
+        patterns:
+          - "*"
 
   - package-ecosystem: "dotnet-sdk"
     directories:
@@ -32,3 +40,7 @@ updates:
       interval: "monthly"
     cooldown:
       default-days: 7
+    groups:
+      .NET SDK:
+        patterns:
+          - "*"
