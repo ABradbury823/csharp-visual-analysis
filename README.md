@@ -13,11 +13,13 @@ Visual Studio extension for analyzing C# projects and creating a UML class diagr
 
 ## Installation
 
-Prerequisites: Visual Studio 2022
+Prerequisites: Visual Studio 2022 or later
 
 The extension is available as a Visual Studio extension package (.vsix). To install the extension, download the latest release from the [Releases](https://github.com/ABradbury823/csharp-visual-analysis/releases) page.
 
 Once the .vsix file is downloaded, double-click it and follow the prompts to install the extension into Visual Studio. After installation, you may need to restart Visual Studio for the extension to be available.
+
+The extension can be uninstalled at any time by using Visual Studio's extension management window under **Extensions > Manage Extensions**.
 
 ## Running Locally
 
