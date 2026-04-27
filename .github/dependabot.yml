@@ -7,7 +7,6 @@ registries:
 
 updates:
   - package-ecosystem: github-actions
-    name: "GitHub Actions"
     directory: "/"
     schedule:
       interval: "monthly"
@@ -15,7 +14,6 @@ updates:
       default-days: 7
 
   - package-ecosystem: nuget
-    name: "NuGet"
     directories:
       - "/src/Analyzer"
       - "/test/Analyzer.Test"
@@ -27,7 +25,6 @@ updates:
       default-days: 7
 
   - package-ecosystem: "dotnet-sdk"
-    name: "Dotnet SDK"
     directories:
       - "/src/CSharpVisualizerExtension"
       - "/test/CSharpVisualizerExtension.Test"
