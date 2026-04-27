@@ -6,7 +6,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Media;
 
 namespace CSharpVisualizerExtension.ToolWindows
 {
@@ -14,8 +13,6 @@ namespace CSharpVisualizerExtension.ToolWindows
     {
         private readonly IProjectAnalyzerService _projectAnalyzerService;
         private readonly Dictionary<string, UmlElementBox> _elementLookup = [];
-
-        private const int MaxColumnsPerRow = 4;
         private const double StartX = 20;
         private const double StartY = 20;
         private const double HorizontalPadding = 40;
@@ -32,17 +29,131 @@ namespace CSharpVisualizerExtension.ToolWindows
             _projectAnalyzerService = projectAnalyzerService;
         }
 
-        [System.Diagnostics.CodeAnalysis.SuppressMessage(
-            "Usage",
-            "VSTHRD100:Avoid async void methods",
-            Justification = "Event handler method requires void return type. Exceptions are handled in method.")]
+        protected override void OnInitialized(EventArgs e)
+        {
+            base.OnInitialized(e);
+            
+            // Subscribe to solution events to refresh the project list and reset the diagram when solutions are opened or closed
+            VS.Events.SolutionEvents.OnAfterOpenSolution += OnSolutionOpened;
+            VS.Events.SolutionEvents.OnAfterCloseSolution += OnSolutionClosed;
+
+            // attempt to initialize the window in case a solution is already open when the tool window is created
+            _ = InitializeWindowAsync();
+        }
+
+        private void OnSolutionOpened(Solution solution)
+        {
+            _ = InitializeWindowAsync();
+        }
+
+        private void OnSolutionClosed()
+        {
+            ResetWindow();
+        }
+
+        /// <summary>
+        /// Initializes the window by checking for an open solution, retrieving projects, and populating the project selection combo box.
+        /// </summary>
+        /// <returns></returns>
+        private async Task InitializeWindowAsync()
+        {
+            // switch to main thread to set UI elements
+            await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
+            ResetWindow();
+
+            // awaited calls are run on background threads
+            
+            if(await VS.Solutions.IsOpenAsync() == false)
+            {
+                Console.WriteLine("No solution is open");
+                return;
+            }
+
+            var projects = await VS.Solutions.GetAllProjectsAsync();
+
+            // Only get C# projects
+            projects = projects.Where(p => p.FullPath.EndsWith(".csproj"));
+
+            if (projects == null || projects.Count() == 0)
+            {
+                await VS.MessageBox.ShowWarningAsync("There is not a C# project in the solution.",
+                    "Class diagram generation will not be available.");
+                return;
+            }
+
+            // Return to main thread to update UI with project list
+            await ThreadHelper.JoinableTaskFactory.SwitchToMainThreadAsync();
+
+            ProjectComboBox.Items.Clear();
+
+            foreach (var project in projects)
+            {
+                var comboBoxItem = new ComboBoxItem
+                {
+                    Content = project.Text,
+                    Tag = project
+                };
+                ProjectComboBox.Items.Add(comboBoxItem);
+            }
+            ProjectComboBox.SelectedIndex = 0;
+            ProjectComboBox.IsEnabled = true;
+            ProjectComboBox.ToolTip = "Select a C# project in the current solution to analyze.";
+
+            GenerateButton.IsEnabled = true;
+            GenerateButton.ToolTip = "Click to generate UML diagram for the selected C# project.";
+        }
+
+        /// <summary>
+        /// Reset the contents of the diagram canvas and disable controls, showing placeholder text when no solution or projects are available.
+        /// </summary>
+        private void ResetWindow()
+        {
+            DiagramCanvas.Children.Clear();
+            _elementLookup.Clear();
+
+            GenerateButton.IsEnabled = false;
+            GenerateButton.ToolTip = "No C# projects found in solution. Please open a solution with C# projects to enable diagram generation.";
+            
+            ProjectComboBox.Items.Clear();
+            ProjectComboBox.IsEnabled = false;
+            ProjectComboBox.ToolTip = "No C# projects found in solution. Please open a solution with C# projects to select a project for analysis.";
+
+            var placeholderComboBoxItem = new ComboBoxItem
+            {
+                Content = "No C# projects found in solution",
+                IsEnabled = false
+            };
+            ProjectComboBox.Items.Add(placeholderComboBoxItem);
+            ProjectComboBox.SelectedIndex = 0;
+        }
+
         private async void GenerateButton_Click(object sender, RoutedEventArgs e)
         {
+            // make sure solution is open before trying to analyze
+            if(await VS.Solutions.IsOpenAsync() == false)
+            {
+                await VS.MessageBox.ShowErrorAsync("No Solution Open", "Please open a solution before generating the diagram.");
+                return;
+            }
+
             try
             {
-                var analysisResult = await _projectAnalyzerService.AnalyzeDirectoryAsync("./");
+                // extract the project's directory from its full path and analyze it to get all types and relationships for the diagram
+                var selectedProject = (ProjectComboBox.SelectedItem as ComboBoxItem)?.Tag as Project;
+                if (selectedProject == null)
+                {
+                    await VS.MessageBox.ShowErrorAsync("No Project Selected",
+                        "Please select a valid project before generating the diagram.");
+                }
+
+                var projectDirectory = System.IO.Path.GetDirectoryName(selectedProject.FullPath);
+                var analysisResult = await _projectAnalyzerService.AnalyzeDirectoryAsync(projectDirectory);
 
                 RenderAnalysisResult(analysisResult);
+            }
+            catch (System.IO.DirectoryNotFoundException dnex)
+            {
+                await VS.MessageBox.ShowErrorAsync("Invalid Path", dnex.Message);
             }
             catch (System.IO.IOException iex)
             {
@@ -143,56 +254,6 @@ namespace CSharpVisualizerExtension.ToolWindows
                 DiagramCanvas,
                 result.Relationships,
                 _elementLookup);
-        }
-
-        /// <summary>
-        /// Creates UML element boxes for all types, measures them, and returns them 
-        /// organized by (row, column) position.
-        /// </summary>
-        /// <returns>A list of (row, column, box, type) tuples for all successfully created boxes.</returns>
-        private List<BoxInfo> CreateAndMeasureBoxes(List<IReadOnlyList<TypeData>> typeGroups)
-        {
-            var allBoxes = new List<BoxInfo>();
-            int currentRow = 0;
-
-            foreach (var types in typeGroups)
-            {
-                if (types.Count == 0)
-                {
-                    continue;
-                }
-
-                for (int i = 0; i < types.Count; i++)
-                {
-                    var type = types[i];
-                    var box = new UmlElementBox
-                    {
-                        Margin = UmlBoxMargin,
-                        MinWidth = UmlBoxMinWidth
-                    };
-
-                    box.SetElementData(type);
-
-                    int column = i % MaxColumnsPerRow;
-                    int row = currentRow + (i / MaxColumnsPerRow);
-
-                    // Measure the box to get DesiredSize
-                    box.Measure(AvailableSize);
-
-                    allBoxes.Add(new BoxInfo
-                    {
-                        Row = row,
-                        Column = column,
-                        Box = box,
-                        Type = type
-                    });
-                }
-
-                int rowsUsed = (types.Count + MaxColumnsPerRow - 1) / MaxColumnsPerRow;
-                currentRow += rowsUsed;
-            }
-
-            return allBoxes;
         }
 
         /// <summary>

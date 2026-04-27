@@ -8,7 +8,7 @@
              toolkit:Themes.UseVsTheme="True"
              mc:Ignorable="d"
              d:DesignHeight="300"
-             d:DesignWidth="300"
+             d:DesignWidth="600"
              Name="VisualizerWindow">
     <Grid>
         <Grid.RowDefinitions>
@@ -22,8 +22,21 @@
                 BorderThickness="0,0,0,1" 
                 BorderBrush="{DynamicResource {x:Static vsshell:VsBrushes.PanelBorderKey}}" >
             <StackPanel Orientation="Horizontal">
-                <Button Content="Generate Class Diagram"
-                    Click="GenerateButton_Click"/>
+                <Button Content="Generate Class Diagram" 
+                        x:Name="GenerateButton" 
+                        ToolTipService.ShowOnDisabled="True"
+                        Click="GenerateButton_Click"/>
+                <StackPanel Orientation="Horizontal" Margin="20,0,0,0" VerticalAlignment="Center">
+                    <TextBlock Text="Project:" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                    <ComboBox x:Name="ProjectComboBox" 
+                              SelectedIndex="0" 
+                              IsEnabled="False" 
+                              IsReadOnly="True"
+                              ToolTipService.ShowOnDisabled="True">
+                        <!-- ComboBox items are created at runtime -->
+                    </ComboBox>
+                </StackPanel>
+
             </StackPanel>
         </Border>
 

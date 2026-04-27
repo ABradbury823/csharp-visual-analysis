@@ -5,6 +5,8 @@ global using Task = System.Threading.Tasks.Task;
 using CSharpVisualizerExtension.ToolWindows;
 using System.Runtime.InteropServices;
 using System.Threading;
+using System.Windows;
+using System.Windows.Controls;
 
 namespace CSharpVisualizerExtension
 {
