@@ -9,8 +9,23 @@ on:
 permissions: {}
 
 jobs:
+  tag_check:
+    name: Only Release on Tag
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Check if Ref is a Tag
+        id: check_ref
+        run: |
+          if [[ "${GITHUB_REF_TYPE}" != "tag" ]]; then
+            echo "This workflow only runs on tag pushes. Current ref: ${GITHUB_REF}"
+            exit 1
+          fi
+
   build_and_test:
     name: Build and Test
+    needs: tag_check
     uses: ./.github/workflows/build-test.yml
     permissions:
       artifact-metadata: write
@@ -28,17 +43,17 @@ jobs:
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           fetch-depth: 0
-          persist-credentials: false
+          persist-credentials: true
 
       - name: Download Artifact
         uses: actions/download-artifact@3e5f45b2cfb9172054b4087a40e8e0b5a5461e7c # v8.0.1
         id: download-artifact
         with:
-          artifact-ids: ${{ needs.build_and_test.outputs.artifact-id }}
+          name: ${{ vars.EXTENSION_NAME }}.vsix
 
       - name: Create Release
-        uses: softprops/action-gh-release@b4309332981a82ec1c5618f44dd2e27cc8bfbfda # v3.0.0
-        with:
-          generate_release_notes: true
-          working_directory: ${{ steps.download-artifact.outputs.download-path}}
-          files: "*.vsix"
+        run: |
+          gh release create "$REF_NAME" "$FILE_NAME" --generate-notes
+        env:
+          FILE_NAME: ${{ steps.download-artifact.outputs.download-path }}/${{ vars.EXTENSION_NAME }}.vsix
+          REF_NAME: ${{ github.ref_name }}
