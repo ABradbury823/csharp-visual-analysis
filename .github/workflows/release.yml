@@ -53,6 +53,7 @@ jobs:
 
       - name: Create Release
         run: |
-          gh release create "${{ github.ref_name }}" "$FILE_NAME" --generate-notes
+          gh release create "$REF_NAME" "$FILE_NAME" --generate-notes
         env:
           FILE_NAME: ${{ steps.download-artifact.outputs.download-path }}/${{ vars.EXTENSION_NAME }}.vsix
+          REF_NAME: ${{ github.ref_name }}
