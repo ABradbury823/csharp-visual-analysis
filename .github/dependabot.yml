@@ -29,3 +29,17 @@ updates:
       NuGet Packages:
         patterns:
           - "*"
+
+  - package-ecosystem: "dotnet-sdk"
+    name: "Dotnet SDK"
+    directories:
+      - "/src/CSharpVisualizerExtension"
+      - "/test/CSharpVisualizerExtension.Test"
+    schedule:
+      interval: "monthly"
+    cooldown:
+      default-days: 7
+    groups:
+      Dotnet SDK:
+        patterns:
+          - "*"

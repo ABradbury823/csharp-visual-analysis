@@ -23,7 +23,7 @@ The extension can be uninstalled at any time by using Visual Studio's extension 
 
 ## Running Locally
 
-Prerequistes: Windows is required to build the source code.
+Prerequisites: Windows is required to build the source code.
 
 Follow these steps to run the extension locally for development and testing:
 
