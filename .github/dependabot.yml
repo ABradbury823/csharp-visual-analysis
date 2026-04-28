@@ -31,10 +31,7 @@ updates:
           - "*"
 
   - package-ecosystem: "dotnet-sdk"
-    name: "Dotnet SDK"
-    directories:
-      - "/src/CSharpVisualizerExtension"
-      - "/test/CSharpVisualizerExtension.Test"
+    directory: "/"
     schedule:
       interval: "monthly"
     cooldown:
