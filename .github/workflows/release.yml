@@ -51,15 +51,10 @@ jobs:
         with:
           name: ${{ vars.EXTENSION_NAME }}.vsix
 
-      - name: List Downloaded Files
-        run: |
-          echo "Downloaded files:"
-          ls -la "${{ steps.download-artifact.outputs.path }}"
-
       - name: Create Release
         run: |
           gh release create "$REF_NAME" "${EXTENSION_FILE}" --generate-notes
         env:
-          EXTENSION_FILE: "${{ steps.download-artifact.outputs.path }}/${{ vars.EXTENSION_NAME }}.vsix"
+          EXTENSION_FILE: "${{ github.workspace }}/${{ vars.EXTENSION_NAME }}.vsix"
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REF_NAME: ${{ github.ref_name }}
