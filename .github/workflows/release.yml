@@ -50,15 +50,16 @@ jobs:
         id: download-artifact
         with:
           name: ${{ vars.EXTENSION_NAME }}.vsix
-          path: dist
 
-      - name: Verify VSIX exists
-        run: ls -la dist
+      - name: List Downloaded Files
+        run: |
+          echo "Downloaded files:"
+          ls -la "${{ steps.download-artifact.outputs.path }}"
 
       - name: Create Release
         run: |
-          gh release create "$REF_NAME" "dist/${EXTENSION_NAME}.vsix" --generate-notes
+          gh release create "$REF_NAME" "${EXTENSION_FILE}" --generate-notes
         env:
-          EXTENSION_NAME: ${{ vars.EXTENSION_NAME }}
+          EXTENSION_FILE: "${{ steps.download-artifact.outputs.path }}/${{ vars.EXTENSION_NAME }}.vsix"
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REF_NAME: ${{ github.ref_name }}
