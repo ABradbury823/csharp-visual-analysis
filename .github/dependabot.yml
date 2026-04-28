@@ -29,6 +29,8 @@ updates:
       NuGet Packages:
         patterns:
           - "*"
+    ignore:
+      - dependency-name: "Microsoft.CodeAnalysis.CSharp.Workspaces"
 
   - package-ecosystem: "dotnet-sdk"
     directory: "/"
